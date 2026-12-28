@@ -1,0 +1,90 @@
+# TACTICAL PLANNING WG SIMULATOR — Estado del proyecto y plan de trabajo
+
+Actualizado: 28-12-2026 · Rama de trabajo: `claude/brave-volta-wi9od6` · Repositorio: `efebausalop/PROYECTOS-CLAUDE`, carpeta `wargaming-coa/`
+
+## 1. Estado actual
+
+| Producto | Estado | Dónde |
+|---|---|---|
+| **App v0.3** | **Operativa y probada.** Datos de planeamiento, ORBAT, preparación, planes por turno, confrontación por células, adjudicación, registros, roles, IA (manual / API / claude.ai), estadística Monte Carlo, 10 plantillas tácticas, ES/EN, nombre y escudo. | `index.html`, `css/`, `js/`, `img/` |
+| Manual de instrucciones | Hecho (11 páginas A4, describe la v0.3). | `docs/manual.html` y `docs/Manual_TACTICAL_PLANNING_WG_SIMULATOR.pdf` |
+| Demo de concepto v0.4 | Maqueta navegable con datos de MAR AZUL dibujados a mano (plano, superposición en el tiempo, acotación por método, turnos). No es la herramienta. | `v04-en-desarrollo/mesa-demo.html` |
+| Especificación v0.4 | Completa (unas 2.000 líneas). Ambiciosa: pensada para 10 agentes en paralelo. | `v04-en-desarrollo/SPEC-v04.md` |
+| Módulos v0.4 | `time.js` (análisis de tiempos «H+12», «D-1»…) y `geo.js` (geometría) hechos y con pruebas. `map.js` (dibujo del plano) a medias y sin probar. Ninguno se carga en la app. | `v04-en-desarrollo/` |
+| Enlace publicado | App v0.3 con nombre, escudo y manual. | claude.ai/artifact/CZMqvBogZG1S4yhj3xVN5Q |
+
+Lo que **no** existe todavía: el plano integrado en la app, las trayectorias, la regla de tiempos, la acotación automática por método y la generación de turnos sobre el plano.
+
+## 2. Forma de trabajo
+
+- **Tirada semanal:** jueves de 00:30 a 02:59 (hora peninsular española), antes del reinicio de créditos de las 03:00. Una sesión automática nueva arranca a las 00:30, lee este fichero y ejecuta el siguiente paquete pendiente.
+- **Sesiones a demanda:** cuando el usuario lo pida, se continúa por el mismo orden.
+- **Reglas de cada tirada:**
+  1. Leer la sección 4 (bitácora) y la tarea del sprint en curso; no rehacer lo hecho.
+  2. Trabajar en pasos pequeños que queden probados. La app de `index.html` **nunca** queda rota en la rama: lo nuevo entra detrás de un interruptor «Plano (beta)» o en `v04-en-desarrollo/` hasta que funcione.
+  3. Guardar (commit + push) cada 30–40 minutos y siempre antes de las 02:50.
+  4. No empezar trabajo grande después de las 02:20. A las 02:45, cerrar: pruebas, commit, push y entrada en la bitácora.
+  5. Gasto ajustado: un solo agente (la propia sesión), sin flujos multiagente salvo petición expresa.
+  6. Cada sprint termina con una **prueba práctica**: si el resultado no aporta utilidad real al Paso 4, se anota y se corrige el enfoque en el siguiente sprint.
+
+## 3. Plan por tiradas (≈ 2 h 20 min útiles cada una)
+
+### Sprint 1 — Prueba práctica de utilidad y decisión de enfoque
+Objetivo: comprobar, con casos reales de clase, si el producto sirve para el Paso 4 tal como está y si el enfoque de la v0.4 (plano + tiempo + acotación) es el correcto antes de invertir más.
+
+Protocolo (la sesión lo ejecuta con Playwright sobre la app y la demo, actuando como alumno y como árbitro):
+1. **Caso A — Anfibio (MAR AZUL):** confrontar COA 1 contra ECOA 1 y ECOA 2 hasta conclusiones. Medir: número de pantallas y acciones hasta adjudicar el primer turno; tiempo estimado de un sindicato; productos obtenidos.
+2. **Caso B — Retardo (TRYZUB):** confrontar un turno con las tres células y comprobar si el motor y el árbitro dan resultados coherentes con la doctrina (ratios mínimos, bajas BCTP).
+3. **Caso C — Operación nueva desde una orden escrita corta** (redactar una orden tipo examen de 1 página, asalto anfibio de batallón): crear la operación con plantilla, cargarla (IA en modo manual simulado o a mano) y llegar a un turno adjudicado. Medir fricciones.
+4. **Comparar con la demo v0.4:** ¿qué preguntas del árbitro y del comandante responde el plano que la v0.3 no responde? ¿Qué se tarda más o menos?
+5. Lista de comprobación de los productos del Paso 4 (APP-28 Anexo D): COA refinada, matriz de sincronización, DSO/DST con DP y NAI, supuestos y CCIR actualizados, riesgos y ramas, estimaciones actualizadas, exposición al comandante. Para cada uno: ¿lo produce la app?, ¿se puede exportar o enseñar en clase?
+
+Criterios de decisión (se anotan en la bitácora con evidencias):
+- **Seguir con la v0.4 reducida** si el plano y la regla de tiempos responden preguntas que la v0.3 no responde (dónde y cuándo se produce el contacto, si las NAI se activan a tiempo para cada DP, qué cae dentro de cada turno).
+- **Cambiar de enfoque** si las fricciones principales están en otro sitio (por ejemplo, cargar el planeamiento, generar los productos del Paso 4 o la exposición final). Entonces los sprints 2–7 se reordenan hacia esas fricciones.
+
+Entregable: `docs/prueba-practica-1.md` con resultados, capturas y la decisión; bitácora actualizada.
+
+### Sprint 2 — Base del plano dentro de la app (beta)
+- Integrar `time.js` y `geo.js` en la app (cargados, con sus pruebas pasando).
+- Esquema automático simplificado: sectores en bandas, líneas de fase en profundidad, NAI y objetivos situados a partir de las medidas de control (versión reducida de la SPEC §4.6–4.11).
+- Vista «Plano (beta)» detrás de un interruptor, con TRYZUB y MAR AZUL.
+- Prueba práctica: ¿reconoce un alumno su operación en el esquema sin explicaciones?
+
+### Sprint 3 — Regla de tiempos y superposición
+- Ventanas de tiempo de fases, turnos, NAI y DP (SPEC §4.2).
+- Trayectorias de unidades a partir de los planes por turno; cursor de tiempo y reproducción.
+- COA azul y ECOA roja superpuestas, con selector de pareja.
+- Prueba práctica: lectura de «situación a H+x» frente a la hoja de confrontación.
+
+### Sprint 4 — Matriz de sincronización sobre el plano
+- Acciones por función (fuegos, inteligencia, ingenieros, sostenimiento, personal, protección, mando y control) con su ventana y lugar; iconos en el plano y franjas en la regla.
+- Comprobación DP ↔ NAI (NAI tardía, sin NAI, que se cierra antes) — SPEC §4.19.
+- Prueba práctica: detectar en TRYZUB los fallos de NAI/DP conocidos (DP-B4, DP-B6, DP-2).
+
+### Sprint 5 — Método y acotación
+- Elegir método (caja, fajas, avenida, eventos críticos) con recomendación razonada.
+- Acotación automática de terreno y tiempo, máscara en el plano y ventana en la regla; lista de acciones dentro.
+- Prueba práctica: ¿coincide la acotación propuesta con la que haría un profesor?
+
+### Sprint 6 — Generación de turnos y confrontación sobre el plano
+- Turnos manuales, por fases y por acciones clave, con vista previa de cambios y deshacer.
+- Pasos del turno sobre el plano (acción, reacción, contrarreacción, árbitro) con el resultado del motor en el punto de contacto.
+- Prueba práctica: jugar un turno completo de MAR AZUL solo desde el plano.
+
+### Sprint 7 — Edición del esquema y fondo de carta
+- Arrastrar líneas, áreas y unidades; corregir ubicaciones dudosas.
+- Imagen de la carta como fondo (reducida y guardada en el navegador).
+- Prueba práctica: montar una operación nueva sobre una carta escaneada.
+
+### Sprint 8 — Cierre de la v0.4
+- Pruebas completas (escritorio y móvil, claro y oscuro, ES/EN), manual actualizado con las nuevas pantallas y su PDF, publicación del enlace y ejecutables en un solo archivo.
+- Prueba práctica final con los tres casos del sprint 1 y comparación de tiempos.
+
+Si algún sprint no cabe en una tirada, se parte y se continúa en la siguiente: la bitácora indica exactamente por dónde seguir.
+
+## 4. Bitácora
+
+| Fecha | Sesión | Hecho | Siguiente paso |
+|---|---|---|---|
+| 28-12-2026 | A demanda | Estado del proyecto y plan de trabajo; tirada semanal programada (jueves 00:30–02:59). | Sprint 1, punto 1 (caso A — MAR AZUL). |
