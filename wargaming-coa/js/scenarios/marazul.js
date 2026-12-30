@@ -41,9 +41,9 @@
       U('mr-at', 'R', 'Cía C/C', 'antitank', 'company', 'AT Bn', 0.33, 0, 'Defensa contracarro')
     ];
     op.turns = [
-      { id: 'm1', m: 'box', label: 'BOX A', title: 'Asalto a las playas (H-Hour)', time: 'H → H+4', ce: '', sim: true },
-      { id: 'm2', m: 'critical', label: 'KEY EVENT 1', title: 'Contraataque de la reserva móvil enemiga', time: 'H+4 → H+12', ce: '', sim: true },
-      { id: 'm3', m: 'avenue', label: 'SEGMENT 1', title: 'Explotación al OBJ ALFA', time: 'H+12 → H+24', ce: '', sim: true }
+      { id: 'm1', m: 'box', label: 'BOX A', title: 'Asalto a las playas (H-Hour)', time: 'H → H+4', ce: 'CE1', sim: true },
+      { id: 'm2', m: 'critical', label: 'KEY EVENT 1', title: 'Contraataque de la reserva móvil enemiga', time: 'H+4 → H+12', ce: 'CE2', sim: true },
+      { id: 'm3', m: 'avenue', label: 'SEGMENT 1', title: 'Explotación al OBJ ALFA', time: 'H+12 → H+24', ce: 'CE3', sim: true }
     ];
     op.prep = Object.assign(op.prep, { coa: 'COA-1', acoa: 'ECOA-1', initiative: 'blue', methods: { critical: true, belt: false, box: true, avenue: true } });
     op.coas = [
@@ -73,8 +73,47 @@
         m3: { pre: '', r: 'Restos de la brigada defienden el aeródromo.', place: P('I', ['mr-tk', ['mr-3', 60], 'mr-at']) } } },
       { id: 'ECOA-2', name: 'ECOA 2 — Defensa en profundidad con reserva móvil', tag: 'MDCOA', lik: 35, text: 'Pantalla ligera en la playa; defensa principal en el interior; la reserva móvil golpea en el momento de máxima vulnerabilidad (segunda oleada).', bySector: {}, plan: {
         m1: { pre: '', r: 'Pantalla en playas y repliegue a la línea principal.', place: P('V', [['mr-1', 25]]).concat(P('A', [['mr-2', 25]])) },
-        m2: { pre: '', r: 'La reserva móvil avanza por el eje interior y golpea la segunda oleada en VERDE.', place: P('I', ['mr-tk']).concat(P('V', ['mr-3', 'mr-at'])) },
+        m2: { pre: '', r: 'La reserva móvil avanza por el eje interior y golpea la segunda oleada en VERDE.', place: P('V', ['mr-tk', 'mr-3', 'mr-at']) },
         m3: { pre: '', r: 'Defensa preparada del aeródromo.', place: P('I', ['mr-1', 'mr-2', 'mr-at', ['mr-tk', 60]]) } } }
+    ];
+    /* Elementos del Paso 4 para la enseñanza: eventos críticos, DP, NAI, CCIR, HPT, supuestos y criterios (didácticos) */
+    op.ces = [
+      { id: 'CE1', title: 'Asalto a las playas', step: 'F1', dc: 'Playas aseguradas', dp: 'DP-1', ccir: 'PIR-2', r: { 'ECOA-1': 'Fuego desde las posiciones de playa; minado en la línea de agua.', 'ECOA-2': 'Pantalla en las playas y repliegue a la línea principal.' }, cr: 'Fuego naval sobre las defensas de playa; Grupo Acorazado en segunda oleada por VERDE.' },
+      { id: 'CE2', title: 'Contraataque de la reserva móvil', step: 'F2', dc: 'Cabeza de playa mantenida', dp: 'DP-2', ccir: 'PIR-1', r: { 'ECOA-1': 'Bn Carros y Bn Inf 3 contraatacan VERDE hacia H+6.', 'ECOA-2': 'La reserva móvil golpea la segunda oleada en VERDE.' }, cr: 'Apoyo aéreo cercano sobre la reserva en NAI-1; carros en defensa de la cabeza de playa.' },
+      { id: 'CE3', title: 'Conquista del OBJ ALFA', step: 'F3', dc: 'OBJ ALFA', dp: 'DP-3', ccir: 'PIR-3', r: { 'ECOA-1': 'Restos de la brigada defienden el aeródromo.', 'ECOA-2': 'Defensa preparada del aeródromo.' }, cr: 'Ataque con el Grupo Acorazado y el 1.er BIM; 3.er BIM en reserva.' }
+    ];
+    op.prep.ceSel = ['CE1', 'CE2', 'CE3']; op.prep.dpSel = ['DP-1', 'DP-2', 'DP-3'];
+    op.reg = {
+      nai: [
+        { id: 'NAI-1', loc: 'Eje de la reserva móvil (interior)', ind: 'Movimiento del Bn Carros hacia la costa', ccir: 'PIR-1', col: 'UAS / reconocimiento', time: 'H → H+10', st: 'ACTIVE' },
+        { id: 'NAI-2', loc: 'Playa ÁMBAR', ind: 'Refuerzo o repliegue de la defensa de playa', ccir: 'PIR-2', col: 'Observadores avanzados', time: 'H → H+6', st: 'ACTIVE' },
+        { id: 'NAI-3', loc: 'OBJ ALFA (aeródromo)', ind: 'Entidad de la defensa del aeródromo', ccir: 'PIR-3', col: 'Reconocimiento', time: 'H+10 → H+24', st: 'ACTIVE' }
+      ],
+      tai: [{ id: 'TAI-1', loc: 'Eje de la reserva móvil (interior)', tgt: 'HPT-1', means: 'Apoyo aéreo cercano / fuego naval', dp: 'DP-2', eff: 'Destruir', st: 'PLANNED' }],
+      hpt: [{ id: 'HPT-1', tgt: 'Bn Carros (reserva móvil)', when: 'F2', how: 'Apoyo aéreo cercano', eff: 'Destroy', tai: 'TAI-1', st: 'PLANNED' }],
+      hvt: [{ id: 'HVT-1', tgt: 'Reserva móvil enemiga', val: 'Única capacidad de contraataque sobre la cabeza de playa', xs: '', means: 'Apoyo aéreo', st: 'PLANNED' }],
+      dp: [
+        { id: 'DP-1', side: 'BLUE', dec: 'Desembarcar la segunda oleada (Grupo Acorazado) por VERDE', trg: 'Playa VERDE asegurada', nai: 'NAI-2', ccir: 'PIR-2', dc: 'Playas aseguradas', win: 'H+1 → H+3', st: 'WATCH' },
+        { id: 'DP-2', side: 'BLUE', dec: 'Empeñar el 3.er BIM y el apoyo aéreo contra la reserva móvil', trg: 'La reserva se mueve hacia la costa', nai: 'NAI-1', ccir: 'PIR-1', dc: 'Cabeza de playa mantenida', win: 'H+3 → H+6', st: 'WATCH' },
+        { id: 'DP-3', side: 'BLUE', dec: 'Iniciar la explotación al OBJ ALFA', trg: 'Contraataque rechazado', nai: 'NAI-3', ccir: 'PIR-3', dc: 'OBJ ALFA', win: 'H+11 → H+13', st: 'WATCH' }
+      ],
+      ccir: [
+        { id: 'PIR-1', type: 'PIR', q: '¿Cuándo y por qué eje contraataca la reserva móvil?', feeds: 'DP-2', nai: 'NAI-1', st: 'OPEN' },
+        { id: 'PIR-2', type: 'PIR', q: '¿Defiende el enemigo en la línea de agua o en profundidad?', feeds: 'DP-1', nai: 'NAI-2', st: 'OPEN' },
+        { id: 'PIR-3', type: 'PIR', q: '¿Con qué entidad defiende el enemigo el aeródromo?', feeds: 'DP-3', nai: 'NAI-3', st: 'OPEN' },
+        { id: 'FFIR-1', type: 'FFIR', q: 'Potencia de un BIM de primera oleada por debajo del 70 %', feeds: 'DP-1', nai: '', st: 'OPEN' },
+        { id: 'EEFI-1', type: 'EEFI', q: 'Playa elegida para el esfuerzo principal y Hora H', feeds: '', nai: '', st: 'OPEN' }
+      ]
+    };
+    op.prep.assumptions = [
+      { id: 'A1', text: 'El estado de la mar permite el movimiento buque-costa en H.', fail: 'Retrasar la Hora H o cambiar a la playa de reserva.', status: 'UNTESTED' },
+      { id: 'A2', text: 'Se dispone de fuego naval de apoyo y apoyo aéreo cercano hasta H+12.', fail: 'Menor ratio en el asalto y en el rechazo del contraataque.', status: 'UNTESTED' }
+    ];
+    op.inputs.criteria = [
+      { id: 'C1', name: 'Masa en el punto decisivo', w: 3, q: '¿Alcanza la COA el ratio mínimo en la playa del esfuerzo principal?' },
+      { id: 'C2', name: 'Riesgo / bajas', w: 3, q: '¿Se mantienen los BIM de primera oleada por encima del FFIR-1?' },
+      { id: 'C3', name: 'Tiempo', w: 2, q: '¿Se conquista el OBJ ALFA antes de D+1?' },
+      { id: 'C4', name: 'Flexibilidad', w: 2, q: '¿Queda reserva frente a la COA enemiga más peligrosa?' }
     ];
     op.ui.planTurn = 'm1';
     return op;

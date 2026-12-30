@@ -191,6 +191,9 @@
      Los turnos con sim === false se evalúan pero no cambian el estado de las fuerzas. */
   function runPath(op, coa, ecoa, cfg, game) {
     const umap = unitMap(op), str = initialStr(op);
+    /* Conjunto fijo de unidades rojas que la ECOA empeña en algún turno: la potencia roja se promedia siempre sobre él
+       (si se promediaran sólo las del turno, la curva «subiría» al cambiar las unidades en contacto). */
+    const allRed = new Set(); activeTurns(op).forEach(t => buildEngagements(op, coa, ecoa, t.id).engs.forEach(x => x.red.forEach(b => allRed.add(b.u))));
     const turns = [], steps = [{ label: '0', id: null, str: Object.assign({}, str) }];
     activeTurns(op).forEach((t, i) => {
       const built = buildEngagements(op, coa, ecoa, t.id);
@@ -215,7 +218,7 @@
       results.forEach(o => { o.x.blue.forEach(b => { blueIds.add(b.u); if (o.x.eng.me) meIds.add(b.u); }); o.x.red.forEach(b => redIds.add(b.u)); });
       const avg = ids => { const a = [...ids]; return a.length ? a.reduce((acc, id) => acc + (endStr[id] || 0), 0) / a.length : null; };
       turns.push({ t, index: i, counts, results, warnings: built.warnings, startStr, endStr, suggested: worstME(results),
-        bcpCalc: avg(meIds.size ? meIds : blueIds), rcpCalc: avg(redIds) });
+        bcpCalc: avg(meIds.size ? meIds : blueIds), rcpCalc: avg(allRed.size ? allRed : redIds), rcpTurn: avg(redIds) });
       if (counts) steps.push({ label: t.label, id: t.id, str: Object.assign({}, str) });
     });
     return { turns, steps, umap };
@@ -272,7 +275,7 @@
     const meanB = avg(bl), meanR = avg(rl);
     const pS = ok / n, pDC = dcAll / n, pF = breach / n, w = cfg.score;
     const score = 100 * (w.wSuccess * pS + w.wCP * meanB + w.wFFIR * (1 - pF)) / ((+w.wSuccess + +w.wCP + +w.wFFIR) || 1);
-    return { n, turns: turns.map(t => t.id), engs, end, pSuccess: pS, pDC, pFFIR: pF, pUnit, meanBlueCP: meanB, meanRedCP: meanR, score, engagedBlue: bl, engagedRed: rl, hasPlan: nEng > 0 };
+    return { n, turns: turns.map(t => t.id), engs, end, pSuccess: pS, pDC, pFFIR: pF, pUnit, meanBlueCP: meanB, meanRedCP: meanR, score, engagedBlue: bl, engagedRed: rl, hasPlan: nEng > 0, hasRed: rl.length > 0 };
   }
 
   function analyseAll(op, cfg) {

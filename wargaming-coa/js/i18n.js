@@ -1057,3 +1057,9 @@ Object.assign(window.WGI18N.en, {
 "Ataque en zona urbana": "Urban attack",
 "Repliegue / ruptura del contacto": "Withdrawal / break contact"
 });
+/* ---------- v0.3.1: avisos de la estadística ---------- */
+Object.assign(window.WGI18N.en, {
+"La COA enemiga no tiene despliegue por turnos: sin contacto, no se puede valorar": "The enemy COA has no turn deployment: no contact, it cannot be assessed",
+"La COA enemiga no tiene despliegue por turnos: no hay contacto y el resultado no se puede valorar. Complete su despliegue en «Planes COA / ECOA».": "The enemy COA has no turn deployment: there is no contact and the result cannot be assessed. Complete its deployment in “COA / ECOA plans”."
+});
+Object.assign(window.WGI18N.en, { "sólo ECOA valoradas": "assessed ECOAs only" });
