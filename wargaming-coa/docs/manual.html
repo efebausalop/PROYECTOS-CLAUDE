@@ -22,7 +22,7 @@ p { margin: 0 0 6px; }
 .cover h1 { font-size: 30pt; margin-top: 10mm; }
 .cover .sub { font-size: 13pt; color: var(--ink2); }
 .cover .meta { margin-top: 18mm; font-size: 10pt; color: var(--ink2); }
-.shot { width: 100%; border: 1px solid var(--line); border-radius: 4px; display: block; margin: 6px 0 8px; }
+.shot { width: 100%; max-height: 92mm; object-fit: contain; object-position: left top; border: 1px solid var(--line); border-radius: 4px; display: block; margin: 6px 0 8px; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .steps li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; }
@@ -47,13 +47,13 @@ th { background: var(--navy); color: #fff; font-family: var(--h); letter-spacing
   <h1>TACTICAL PLANNING WG SIMULATOR</h1>
   <p class="sub">Manual de instrucciones · Confrontación de líneas de acción (Paso 4 OTAN)</p>
   <p class="sub">Departamento de Guerra Anfibia · EIMGAF</p>
-  <p class="meta">Versión 0.3 · AJP-5(A) · APP-28(B) Anexo D · CGSC ST 100-3 · FM 5-0 / 6-0<br>Uso didáctico</p>
+  <p class="meta">Versión 0.3.1 · AJP-5(A) · APP-28(B) Anexo D · CGSC ST 100-3 · FM 5-0 / 6-0<br>Uso didáctico</p>
 </section>
 
 <section class="page">
   <h2><span class="n">0</span>Qué es y cómo se recorre</h2>
   <p>La herramienta guía al Estado Mayor por el <b>Paso 4 del planeamiento (análisis y confrontación de COA)</b>: enfrenta cada línea de acción propia (BLUE COA) con las del adversario obtenidas en el IPOE (RED COA / ECOA), adjudica cada turno con datos empíricos (equivalentes de fuerza, tablas de bajas BCTP, ratios mínimos de planeamiento, Monte Carlo) y genera los productos del paso.</p>
-  <div class="flow"><div><b>1</b>Datos</div><div><b>2</b>ORBAT</div><div><b>3</b>Preparación</div><div><b>4</b>Planes</div><div><b>⚔</b>Confrontación</div><div><b>∑</b>Resultados</div></div>
+  <div class="flow"><div><b>1</b>Datos</div><div><b>2</b>ORBAT</div><div><b>3</b>Preparación</div><div><b>4</b>Planes</div><div><b>⚔</b>Confrontación</div><div><b>∑</b>Productos</div></div>
   <ol class="steps">
     <li><span>Abra <span class="k">index.html</span> en Chrome, Edge o Firefox (no requiere instalación) o el enlace publicado. Se carga el ejemplo <b>Operación TRYZUB</b>.</span></li>
     <li><span>Siga la <b>barra lateral de arriba abajo</b>: cada sección muestra una insignia con su estado (por ejemplo, % de preparación o turnos adjudicados).</span></li>
@@ -148,7 +148,28 @@ th { background: var(--navy); color: #fff; font-family: var(--h); letter-spacing
 </section>
 
 <section class="page">
-  <h2><span class="n">7</span>Cómo calcula el motor y glosario</h2>
+  <h2><span class="n">7</span>Productos del Paso 4: DSM, matriz y exposición</h2>
+  <h3>Matriz de apoyo a la decisión (DSM)</h3>
+  <img class="shot" src="img/dsm.jpg" alt="Matriz de apoyo a la decisión">
+  <p>En <b>Resumen y evaluación</b>. Une cada DP con la NAI que lo dispara, el CCIR que responde, la DC y su ventana, y comprueba sola los fallos típicos: <b>DP sin NAI</b>, <b>NAI que se abre tarde</b> o <b>se cierra antes</b> de la ventana del DP, NAI que no se abre con margen y CCIR vigilado en otra NAI. Botón <b>⬇ CSV</b> para llevarla a una hoja de cálculo.</p>
+  <h3>Matriz de sincronización</h3>
+  <img class="shot" src="img/sync.jpg" alt="Matriz de sincronización">
+  <p><b>✦ Rellenar casillas vacías con lo deducible del plan</b> completa fuegos (HPT, TAI), vigilancia (NAI activas), mando y control (DP abiertos), ingenieros, maniobra y bajas del motor. Lo marca «(auto)» para que el EM lo revise y lo complete; nunca sobrescribe lo escrito. <b>⬇ CSV</b> la exporta.</p>
+</section>
+
+<section class="page">
+  <h2><span class="n">8</span>Exposición al comandante</h2>
+  <img class="shot" src="img/brief.jpg" alt="Exposición al comandante">
+  <ol class="steps">
+    <li><span>Adjudique todos los turnos y complete FACDS, fortalezas, debilidades y conclusión en <b>Resumen y evaluación</b>.</span></li>
+    <li><span>Abra <b>Resultados › Exposición al comandante</b>: COA (o COA refinada), resultado de cada turno frente al motor, robustez frente a todas las COA enemigas (Monte Carlo), riesgos, incidencias de la DSM, ramas y conclusión.</span></li>
+    <li><span><b>Imprimir</b> (o guardar como PDF desde el navegador) o <b>Copiar como texto</b> para pegarlo en una presentación.</span></li>
+  </ol>
+  <div class="box gold"><b>Buenas prácticas que la app vigila:</b> el Asistente avisa de cada turno adjudicado <b>sin reacción roja</b> o sin contrarreacción azul (la confrontación se juega, no sólo se calcula) y la estadística marca como «no valorable» una COA enemiga sin despliegue por turnos.</div>
+</section>
+
+<section class="page">
+  <h2><span class="n">9</span>Cómo calcula el motor y glosario</h2>
   <ol class="steps">
     <li><span><b>FE por unidad</b> = FE del tipo (ST 100-3) × cantidad × potencia actual × % empeñado, sumados en el punto de contacto.</span></li>
     <li><span><b>Ratio efectivo</b> = FE azul ÷ FE rojo × modificadores (terreno, obstáculos, fuegos, sorpresa, moral, ISR/C2/GE).</span></li>
@@ -164,7 +185,7 @@ th { background: var(--navy); color: #fff; font-family: var(--h); letter-spacing
     <tr><td>FACDS</td><td>Factible, aceptable, completa, distinguible, adecuada</td><td>DC</td><td>Condición decisiva</td></tr>
   </table>
   <div class="box"><b>Atajos útiles:</b> «Duplicar COA con su plan» para crear variantes; «Copiar del turno anterior» en Planes; «Sugerir» en las células usa las reacciones previstas en los eventos críticos.</div>
-  <p class="small">TACTICAL PLANNING WG SIMULATOR · Departamento de Guerra Anfibia · EIMGAF · Uso didáctico.</p>
+  <p class="small">TACTICAL PLANNING WG SIMULATOR v0.3.1 · Departamento de Guerra Anfibia · EIMGAF · Uso didáctico.</p>
 </section>
 
 </body>
