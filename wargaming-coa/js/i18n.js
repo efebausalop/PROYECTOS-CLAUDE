@@ -1063,3 +1063,7 @@ Object.assign(window.WGI18N.en, {
 "La COA enemiga no tiene despliegue por turnos: no hay contacto y el resultado no se puede valorar. Complete su despliegue en «Planes COA / ECOA».": "The enemy COA has no turn deployment: there is no contact and the result cannot be assessed. Complete its deployment in “COA / ECOA plans”."
 });
 Object.assign(window.WGI18N.en, { "sólo ECOA valoradas": "assessed ECOAs only" });
+Object.assign(window.WGI18N.en, {
+"{l}: adjudicado sin reacción roja registrada. La célula roja debe jugar su reacción antes del árbitro.": "{l}: adjudicated with no red reaction recorded. The red cell must play its reaction before the arbiter.",
+"{l}: sin contrarreacción azul registrada.": "{l}: no blue counter-action recorded."
+});

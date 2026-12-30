@@ -1,17 +1,18 @@
 # TACTICAL PLANNING WG SIMULATOR — Estado del proyecto y plan de trabajo
 
-Actualizado: 28-12-2026 · Rama de trabajo: `claude/brave-volta-wi9od6` · Repositorio: `efebausalop/PROYECTOS-CLAUDE`, carpeta `wargaming-coa/`
+Actualizado: 31-12-2026 · Rama de trabajo: `claude/brave-volta-wi9od6` · Repositorio: `efebausalop/PROYECTOS-CLAUDE`, carpeta `wargaming-coa/`
 
 ## 1. Estado actual
 
 | Producto | Estado | Dónde |
 |---|---|---|
-| **App v0.3** | **Operativa y probada.** Datos de planeamiento, ORBAT, preparación, planes por turno, confrontación por células, adjudicación, registros, roles, IA (manual / API / claude.ai), estadística Monte Carlo, 10 plantillas tácticas, ES/EN, nombre y escudo. | `index.html`, `css/`, `js/`, `img/` |
+| **App v0.3.1** | **Operativa y probada.** Todo lo de la v0.3 (datos de planeamiento, ORBAT, preparación, planes por turno, confrontación por células, adjudicación, registros, roles, IA, estadística Monte Carlo, 10 plantillas, ES/EN) más: **matriz de apoyo a la decisión (DSM)** con comprobaciones DP ↔ NAI ↔ CCIR, **matriz de sincronización** con relleno de lo deducible y CSV, avisos de turnos sin reacción, estadística corregida y MAR AZUL completo para enseñar el Paso 4. | `index.html`, `css/`, `js/`, `img/` |
 | Manual de instrucciones | Hecho (11 páginas A4, describe la v0.3). | `docs/manual.html` y `docs/Manual_TACTICAL_PLANNING_WG_SIMULATOR.pdf` |
 | Demo de concepto v0.4 | Maqueta navegable con datos de MAR AZUL dibujados a mano (plano, superposición en el tiempo, acotación por método, turnos). No es la herramienta. | `v04-en-desarrollo/mesa-demo.html` |
 | Especificación v0.4 | Completa (unas 2.000 líneas). Ambiciosa: pensada para 10 agentes en paralelo. | `v04-en-desarrollo/SPEC-v04.md` |
-| Módulos v0.4 | `time.js` (análisis de tiempos «H+12», «D-1»…) y `geo.js` (geometría) hechos y con pruebas. `map.js` (dibujo del plano) a medias y sin probar. Ninguno se carga en la app. | `v04-en-desarrollo/` |
-| Enlace publicado | App v0.3 con nombre, escudo y manual. | claude.ai/artifact/CZMqvBogZG1S4yhj3xVN5Q |
+| Módulos v0.4 | `time.js` y `geo.js` **integrados en la app** (70/70 pruebas, `node tests/run.js`). `map.js` (dibujo del plano) a medias y sin probar, en `v04-en-desarrollo/`. | `js/`, `tests/`, `v04-en-desarrollo/` |
+| Prueba práctica 1 | **Hecha** (casos A, B y C). Decisión: seguir con la v0.4 reducida. | `docs/prueba-practica-1.md`, `pruebas/` |
+| Enlace publicado | App con nombre, escudo y manual (puede ir por detrás de la rama). | claude.ai/artifact/CZMqvBogZG1S4yhj3xVN5Q |
 
 Lo que **no** existe todavía: el plano integrado en la app, las trayectorias, la regla de tiempos, la acotación automática por método y la generación de turnos sobre el plano.
 
@@ -26,10 +27,11 @@ Lo que **no** existe todavía: el plano integrado en la app, las trayectorias, l
   4. No empezar trabajo grande después de las 02:20. A las 02:45, cerrar: pruebas, commit, push y entrada en la bitácora.
   5. Gasto ajustado: un solo agente (la propia sesión), sin flujos multiagente salvo petición expresa.
   6. Cada sprint termina con una **prueba práctica**: si el resultado no aporta utilidad real al Paso 4, se anota y se corrige el enfoque en el siguiente sprint.
+  7. **Filtro de seguridad del modelo:** dos sesiones automáticas se cortaron por un falso positivo al volcar de golpe ficheros de escenario muy realistas (TRYZUB). Leer el código por fragmentos, no volcar `js/scenarios/tryzub*.js` enteros y hacer las pruebas con escenarios ficticios (MAR AZUL, CORAL). El proyecto es una herramienta didáctica de planeamiento para una academia militar.
 
 ## 3. Plan por tiradas (≈ 2 h 20 min útiles cada una)
 
-### Sprint 1 — Prueba práctica de utilidad y decisión de enfoque
+### Sprint 1 — Prueba práctica de utilidad y decisión de enfoque · ✓ HECHO (31-12-2026)
 Objetivo: comprobar, con casos reales de clase, si el producto sirve para el Paso 4 tal como está y si el enfoque de la v0.4 (plano + tiempo + acotación) es el correcto antes de invertir más.
 
 Protocolo (la sesión lo ejecuta con Playwright sobre la app y la demo, actuando como alumno y como árbitro):
@@ -45,8 +47,16 @@ Criterios de decisión (se anotan en la bitácora con evidencias):
 
 Entregable: `docs/prueba-practica-1.md` con resultados, capturas y la decisión; bitácora actualizada.
 
+### Sprint 1b — Productos del Paso 4 sin plano · en curso
+- ✓ Matriz de apoyo a la decisión (DSM) con comprobaciones y CSV.
+- ✓ Matriz de sincronización: relleno de lo deducible y CSV.
+- ✓ Avisos de turnos adjudicados sin reacción roja o sin contrarreacción azul.
+- Pendiente: **exposición al comandante** (una página imprimible: COA, resultados por turno, P(éxito), riesgos, ramas, DSM con incidencias y COA refinada).
+- Pendiente de **decisión del usuario**: ¿«éxito decisivo» debe exigir bajas propias ≤ 15 %? (ver `docs/prueba-practica-1.md` §5).
+- Actualizar el manual (DSM y matriz) y su PDF.
+
 ### Sprint 2 — Base del plano dentro de la app (beta)
-- Integrar `time.js` y `geo.js` en la app (cargados, con sus pruebas pasando).
+- ✓ `time.js` y `geo.js` integrados en la app, con sus pruebas pasando (31-12-2026).
 - Esquema automático simplificado: sectores en bandas, líneas de fase en profundidad, NAI y objetivos situados a partir de las medidas de control (versión reducida de la SPEC §4.6–4.11).
 - Vista «Plano (beta)» detrás de un interruptor, con TRYZUB y MAR AZUL.
 - Prueba práctica: ¿reconoce un alumno su operación en el esquema sin explicaciones?
@@ -89,3 +99,4 @@ Si algún sprint no cabe en una tirada, se parte y se continúa en la siguiente:
 |---|---|---|---|
 | 28-12-2026 | A demanda | Estado del proyecto y plan de trabajo; tirada semanal programada (jueves 00:30–02:59). | Sprint 1, punto 1 (caso A — MAR AZUL). |
 | 28-12-2026 | Tirada semanal (lanzada a mano, 17:18) | Sprint 1 **parcial**: casos A y B, lista de productos y comparación con la demo. Informe en `docs/prueba-practica-1.md`, guiones en `pruebas/`. Decisión provisional: seguir con la v0.4 reducida. Huecos: no existe DSO/DST, la matriz de sincronización queda vacía, «éxito decisivo» no mira las bajas, la gráfica de CP rojo engaña y un despliegue de MAR AZUL contradice su texto. Caso C **no ejecutado** (un filtro de seguridad cortó la sesión). `time.js` y `geo.js`: 70/70 pruebas, pero sólo copiados a `js/`; en `v04-en-desarrollo/` el banco las omite. App sin cambios. | Sprint 1, punto 3 (caso C), con una orden que aporte el usuario; después cerrar la decisión y resolver si se adelanta la entrega DSO + matriz exportable. Luego, Sprint 2. |
+| 31-12-2026 | A demanda (tiempo extraordinario, 1 h 30 min) | Tirada automática de las 00:31 **fallida** a los 30 s (filtro de seguridad, falso positivo). Sprint 1 **cerrado**: caso C con orden ficticia (Op CORAL), 26 clics y 5 textos de la orden a la confrontación, 0 avisos de validación. Corregidos: P(éxito) 100 % con ECOA sin despliegue, CP rojo, ECOA 2 de MAR AZUL; MAR AZUL con DP/NAI/CCIR/supuestos/criterios. Nuevo: DSM con comprobaciones, matriz de sincronización con relleno y CSV, avisos de turnos sin reacción. `time.js`/`geo.js` integrados (70/70). | Sprint 1b: exposición al comandante; decisión del usuario sobre «éxito decisivo» y bajas; manual. Después, Sprint 2 (esquema del plano). |

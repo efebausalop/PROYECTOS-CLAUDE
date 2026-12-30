@@ -221,6 +221,9 @@
       const path = U.pathFor(c, e, g);
       path.turns.forEach(T => { const gt = g.turns[T.t.id] || {};
         if (!gt.res) it.push(['warn', 'wargame', t('{l}: sin adjudicar.', { l: T.t.label })]);
+        /* Confrontar de verdad: un turno adjudicado sin reacción roja o sin contrarreacción azul no se ha jugado */
+        else if (T.results.length && !String((e.plan[T.t.id] || {}).r || '').trim()) it.push(['warn', 'wargame', t('{l}: adjudicado sin reacción roja registrada. La célula roja debe jugar su reacción antes del árbitro.', { l: T.t.label })]);
+        else if (T.results.length && !String(gt.cr || '').trim()) it.push(['info', 'wargame', t('{l}: sin contrarreacción azul registrada.', { l: T.t.label })]);
         if (!gt.dp) it.push(['info', 'wargame', t('{l}: sin punto de decisión vinculado.', { l: T.t.label })]); else if (!dpIds.has(gt.dp)) it.push(['bad', 'wargame', t('{l}: {d} ya no existe en el registro de DP.', { l: T.t.label, d: gt.dp })]);
         if (gt.ccir && !ccIds.has(gt.ccir)) it.push(['bad', 'wargame', t('{l}: {d} ya no existe.', { l: T.t.label, d: gt.ccir })]);
         if (!T.results.length) it.push(['info', 'plans', t('{l}: la COA no tiene enfrentamientos en este turno.', { l: T.t.label })]);

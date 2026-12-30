@@ -1,6 +1,6 @@
 # Prueba práctica 1 — ¿Sirve la herramienta para el Paso 4? (Sprint 1)
 
-28-12-2026 · **Informe parcial: casos A y B hechos; caso C sin ejecutar.** Las pruebas las ejecuta un guion de Playwright (`pruebas/`), no alumnos: las acciones están contadas, pero los tiempos de un sindicato no se han medido.
+28-12-2026 (casos A y B) · 31-12-2026 (caso C y correcciones) · **Informe completo.** Las pruebas las ejecuta un guion de Playwright (`pruebas/`), no alumnos: las acciones están contadas, pero los tiempos de un sindicato no se han medido.
 
 ## 1. Resultados
 
@@ -28,22 +28,39 @@ P(éxito) del análisis estadístico: COA 1, 49 % y 8 %; COA 2, 96 % y 78 %.
 
 ![Turno](img/prueba-1/a1-turno.jpg) ![Resumen](img/prueba-1/a3-resumen.jpg) ![TRYZUB](img/prueba-1/b1-belt1.jpg)
 
-### Caso C — Operación nueva desde una orden corta
-**No ejecutado.** Un filtro de seguridad interrumpió la sesión al prepararlo. Falta, por tanto, medir la fricción de cargar un planeamiento nuevo, que es uno de los criterios de decisión.
+![DSM de MAR AZUL](img/prueba-1/c4-dsm.jpg)
 
-## 2. Problemas encontrados en la v0.3
-1. **Se puede «jugar» sin confrontar.** Reacción y contrarreacción son texto que el motor no usa; sólo cuentan los modificadores y la decisión del árbitro. Se llega al final sin escribir nada.
-2. **«Éxito decisivo» no mira las bajas.** Sale sólo del margen sobre el ratio mínimo. En tareas defensivas, con mínimos bajos, es casi automático.
-3. **La gráfica de CP rojo engaña.** Promedia sólo las unidades en contacto en cada turno: en A/ECOA 2 «sube» del 39 % al 67 % porque cambian las unidades, no porque se recuperen.
-4. **MAR AZUL, ECOA 2, KEY EVENT 1:** el texto dice que la reserva móvil golpea en VERDE, pero su despliegue está en el interior. No entra en el cálculo y el turno sale como éxito decisivo. La app sólo avisa de «fuerza sin oposición».
-5. **MAR AZUL no tiene DP, NAI, CCIR, supuestos ni criterios:** no sirve para enseñar esa parte del Paso 4.
+### Caso C — Operación nueva desde una orden corta (31-12-2026)
+Orden ficticia de una página (Operación CORAL: asalto anfibio de un BIM reforzado; `pruebas/caso-c/orden.md`), cargada con la IA en **modo manual**. La app generó la petición (10.418 caracteres); Claude redactó la respuesta JSON, como haría un usuario pegando la petición en claude.ai; la app la validó y la aplicó. Guion: `pruebas/practica-1-c.js`.
+
+| Paso | Acciones |
+|---|---|
+| Crear la operación con la plantilla «Asalto anfibio» | 5 clics, 1 texto |
+| Importar la orden (pegar orden → copiar petición → pegar respuesta → aplicar) | 5 clics, 2 textos · 17 apartados aplicados · **0 avisos de validación** |
+| Interpretar la ECOA 1 y la COA 1 por turnos | 8 clics, 2 textos · 0 avisos |
+| Confrontar los 3 turnos aceptando el motor | 8 clics, 2 pantallas |
+| **Total, de la orden en bruto a la confrontación adjudicada** | **26 clics y 5 textos**, sin errores |
+
+Se cargaron 11 unidades (10 con F.E.), 3 turnos, 2 NAI, 2 DP, 3 CCIR, 2 supuestos y 5 criterios. Disposición para la confrontación: 80 % (faltaban posiciones iniciales y selección de DP).
+
+**Fallo grave encontrado:** las parejas cuya ECOA no tiene despliegue por turnos daban **P(éxito) = 100 %** (todo «sin contacto» contaba como éxito), y el «ponderado por probabilidad» las promediaba. **Corregido** (ver §2).
+
+Cautela: la respuesta de la IA la redactó Claude en esta misma prueba. Mide la fricción del flujo y la validación, no la calidad de la extracción de una IA sobre órdenes reales; eso exige probar con órdenes de clase del usuario.
+
+## 2. Problemas encontrados en la v0.3 y estado
+1. **Se puede «jugar» sin confrontar.** Reacción y contrarreacción son texto que el motor no usa; sólo cuentan los modificadores y la decisión del árbitro. Se llega al final sin escribir nada. → **Mitigado:** el Asistente avisa de cada turno adjudicado sin reacción roja o sin contrarreacción azul.
+2. **«Éxito decisivo» no mira las bajas.** Sale sólo del margen sobre el ratio mínimo. En tareas defensivas, con mínimos bajos, es casi automático. → **Pendiente de decisión del usuario** (propuesta en §5).
+3. **La gráfica de CP rojo engaña.** Promediaba sólo las unidades en contacto en cada turno. → **Corregido:** se promedia siempre el mismo conjunto de unidades rojas empeñadas (MAR AZUL, ECOA 2: 94 → 78 → 67 %).
+4. **MAR AZUL, ECOA 2, KEY EVENT 1:** el texto decía que la reserva móvil golpea en VERDE, pero se desplegaba en el interior. → **Corregido** (P(éxito) COA 1 × ECOA 2: 16 %).
+5. **MAR AZUL no tenía DP, NAI, CCIR, supuestos ni criterios.** → **Corregido:** 3 eventos críticos, 3 DP, 3 NAI, TAI, HPT, HVT, 5 CCIR, 2 supuestos y 4 criterios.
+6. **Una ECOA sin despliegue daba P(éxito) = 100 %** (caso C). → **Corregido:** la celda dice «sin contacto, no se puede valorar» y el ponderado usa sólo las ECOA valoradas.
 
 ## 3. Productos del Paso 4
 | Producto | ¿Lo produce la app? | ¿Se exporta o se enseña? |
 |---|---|---|
 | COA refinada | Texto libre | JSON; impresión de la página |
-| Matriz de sincronización | Plantilla vacía, a mano o con IA | JSON e impresión; **no va en el CSV** |
-| DSO / DST (DP y NAI) | **No.** Hay registros y una casilla para marcarlo como hecho | No existe el producto |
+| Matriz de sincronización | A mano, con IA o **rellenando lo deducible del plan** (nuevo) | JSON, impresión y **CSV** (nuevo) |
+| DSM / DST (DP y NAI) | **Sí (nuevo):** matriz de apoyo a la decisión con comprobaciones automáticas. En TRYZUB detecta los tres fallos conocidos (DP-B4 sin NAI, NAI-5 se cierra antes de DP-B6, NAI-6 tardía para DP-2). La superposición gráfica (DSO) llegará con el plano | **CSV** e impresión |
 | Supuestos y CCIR | Sí, con estado | JSON e impresión |
 | Riesgos y ramas | Ramas por turno; riesgo sin apartado propio | Ramas en CSV |
 | Estimaciones | Sí, tabla por función | JSON e impresión |
@@ -56,10 +73,12 @@ Cautelas: sus datos están dibujados a mano y **no coinciden del todo con la app
 
 ![Superposición](img/prueba-1/d-sup.jpg)
 
-## 5. Decisión (provisional)
-**Seguir con la v0.4 reducida**, porque el plano y la regla de tiempos cumplen el primer criterio. La decisión queda abierta hasta hacer el caso C.
+## 5. Decisión (cerrada el 31-12-2026)
+**Seguir con la v0.4 reducida (plano + regla de tiempos)**, con dos ajustes de prioridad:
+1. Antes del plano se ha entregado lo que faltaba en los productos del Paso 4 y no lo necesita: **DSM con comprobaciones y matriz de sincronización exportable** (hecho).
+2. Cargar un planeamiento nuevo **no es la fricción principal**: 26 clics y 5 textos de la orden a la confrontación. Las fricciones reales son de **juicio y lectura**: resultados demasiado favorables en tareas defensivas, confrontación sin reacción registrada y falta de visión de conjunto en el espacio y el tiempo. El plano ataca la tercera; las otras dos necesitan decisiones de diseño.
 
-Propuesta, aún sin aplicar al plan: adelantar una entrega corta con la **tabla de apoyo a la decisión (DP ↔ NAI ↔ CCIR ↔ ventana) y la matriz de sincronización exportables**. Es el hueco más claro en los productos y no necesita el plano.
+Pregunta pendiente para el usuario (problema 2): ¿debe «éxito decisivo» exigir también un límite de bajas propias? Propuesta: éxito decisivo sólo si las bajas propias del enfrentamiento son ≤ 15 %; con más bajas, «éxito». Cambia los resultados de los ejemplos, por eso no se ha aplicado sin su conformidad.
 
 ## 6. Repetir las pruebas
-`node pruebas/practica-1-ab.js` y `node pruebas/demo-v04.js` (necesitan Playwright).
+`node pruebas/practica-1-ab.js`, `node pruebas/practica-1-c.js` y `node pruebas/demo-v04.js` (necesitan Playwright). Lógica: `node tests/run.js`.
