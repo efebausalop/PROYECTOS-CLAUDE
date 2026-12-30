@@ -159,6 +159,7 @@
     { g: 'Resultados' },
     { id: 'results', ic: '∑', l: 'Resumen y evaluación' },
     { id: 'stats', ic: '%', l: 'Análisis estadístico' },
+    { id: 'brief', ic: '▣', l: 'Exposición al comandante' },
     { id: 'data', ic: 'ƒ', l: 'Datos y método' }
   ];
   U.renderNav = function () {

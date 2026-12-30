@@ -127,6 +127,7 @@
     return h;
   };
   U.after.results = wireCharts;
+  Object.assign(U, { record, observations });
 
   /* =============================== ANÁLISIS ESTADÍSTICO =============================== */
   function heat(p) { return p >= 0.7 ? 'h-ok' : p >= 0.4 ? 'h-warn' : 'h-bad'; }
@@ -199,7 +200,7 @@
   };
 
   /* =============================== ASISTENTE =============================== */
-  const CTX = {
+  const CTX = { brief: 'Hoja para exponer al comandante. Adjudique antes todos los turnos y complete FACDS, fortalezas, debilidades y conclusión en «Resumen y evaluación»; después imprímala o cópiela como texto.',
     inputs: 'Compruebe que la intención superior, los productos de los pasos 1–3 y las estimaciones están actualizados. Toda estimación «no sostenible» debe convertirse en rama o petición al escalón superior.',
     orbat: 'Desglose las unidades hasta compañía. La potencia de combate (%) es el estado inicial y, con el tipo de F.E., alimenta el motor y la calculadora.',
     prep: 'Busque el 100 % de disposición antes del primer turno. Los eventos críticos deben corresponder a las condiciones decisivas de la COA.',

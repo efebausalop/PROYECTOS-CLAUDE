@@ -40,6 +40,7 @@
     });
   }
 
+  U.dsmRows = dsmRows;
   U.dsmCard = function (rec) {
     const o = U.op(), g = rec ? rec.g : U.game(false);
     if (!TM) return '';

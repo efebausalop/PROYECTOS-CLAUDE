@@ -1067,3 +1067,4 @@ Object.assign(window.WGI18N.en, {
 "{l}: adjudicado sin reacción roja registrada. La célula roja debe jugar su reacción antes del árbitro.": "{l}: adjudicated with no red reaction recorded. The red cell must play its reaction before the arbiter.",
 "{l}: sin contrarreacción azul registrada.": "{l}: no blue counter-action recorded."
 });
+Object.assign(window.WGI18N.en, { "Hoja para exponer al comandante. Adjudique antes todos los turnos y complete FACDS, fortalezas, debilidades y conclusión en «Resumen y evaluación»; después imprímala o cópiela como texto.": "Sheet to brief the commander. First adjudicate every turn and complete FACDS, strengths, weaknesses and conclusion in “Summary and evaluation”; then print it or copy it as text.", "Exposición al comandante": "Commander’s brief" });
