@@ -152,6 +152,7 @@
     { id: 'plans', ic: '4', l: 'Planes COA / ECOA' },
     { id: 'roles', ic: '☷', l: 'Roles y participantes' },
     { g: 'Ejecución' },
+    { id: 'plano', ic: '⌖', l: 'Plano (beta)' },
     { id: 'wargame', ic: '⚔', l: 'Confrontación' },
     { id: 'fr', ic: '⚖', l: 'Correlación de fuerzas' },
     { id: 'adj', ic: '🎲', l: 'Adjudicación' },

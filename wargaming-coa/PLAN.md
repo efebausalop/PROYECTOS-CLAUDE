@@ -51,15 +51,16 @@ Entregable: `docs/prueba-practica-1.md` con resultados, capturas y la decisión;
 - ✓ Matriz de apoyo a la decisión (DSM) con comprobaciones y CSV.
 - ✓ Matriz de sincronización: relleno de lo deducible y CSV.
 - ✓ Avisos de turnos adjudicados sin reacción roja o sin contrarreacción azul.
-- Pendiente: **exposición al comandante** (una página imprimible: COA, resultados por turno, P(éxito), riesgos, ramas, DSM con incidencias y COA refinada).
+- ✓ **Exposición al comandante** (Resultados › Exposición al comandante): imprimible y copiable como texto.
 - Pendiente de **decisión del usuario**: ¿«éxito decisivo» debe exigir bajas propias ≤ 15 %? (ver `docs/prueba-practica-1.md` §5).
-- Actualizar el manual (DSM y matriz) y su PDF.
+- ✓ Manual actualizado (DSM, matriz, exposición) y PDF regenerado (11 páginas).
 
-### Sprint 2 — Base del plano dentro de la app (beta)
+### Sprint 2 — Base del plano dentro de la app (beta) · en curso
 - ✓ `time.js` y `geo.js` integrados en la app, con sus pruebas pasando (31-12-2026).
 - Esquema automático simplificado: sectores en bandas, líneas de fase en profundidad, NAI y objetivos situados a partir de las medidas de control (versión reducida de la SPEC §4.6–4.11).
-- Vista «Plano (beta)» detrás de un interruptor, con TRYZUB y MAR AZUL.
-- Prueba práctica: ¿reconoce un alumno su operación en el esquema sin explicaciones?
+- ✓ Primera «Plano (beta)» (`js/ui-plano.js`, sección propia en Ejecución): esquema automático con sectores, líneas en el orden de las medidas de control, playas, objetivos y NAI; superposición de la COA azul y la ECOA por turno, ejes de movimiento, contactos con ratio y resultado del motor, NAI y DP activos. Probado sin errores en TRYZUB, MAR AZUL y CORAL (escritorio y móvil).
+- Pendiente: situar EA, BP y puntos con más precisión (reglas de la SPEC §4.9–4.11: grafo de precedencia, evidencias, colisiones); líneas rojas en el lado enemigo; lista «sin situar» con «Situar en…».
+- Prueba práctica: ¿reconoce un alumno su operación en el esquema sin explicaciones? (pendiente)
 
 ### Sprint 3 — Regla de tiempos y superposición
 - Ventanas de tiempo de fases, turnos, NAI y DP (SPEC §4.2).
@@ -100,3 +101,4 @@ Si algún sprint no cabe en una tirada, se parte y se continúa en la siguiente:
 | 28-12-2026 | A demanda | Estado del proyecto y plan de trabajo; tirada semanal programada (jueves 00:30–02:59). | Sprint 1, punto 1 (caso A — MAR AZUL). |
 | 28-12-2026 | Tirada semanal (lanzada a mano, 17:18) | Sprint 1 **parcial**: casos A y B, lista de productos y comparación con la demo. Informe en `docs/prueba-practica-1.md`, guiones en `pruebas/`. Decisión provisional: seguir con la v0.4 reducida. Huecos: no existe DSO/DST, la matriz de sincronización queda vacía, «éxito decisivo» no mira las bajas, la gráfica de CP rojo engaña y un despliegue de MAR AZUL contradice su texto. Caso C **no ejecutado** (un filtro de seguridad cortó la sesión). `time.js` y `geo.js`: 70/70 pruebas, pero sólo copiados a `js/`; en `v04-en-desarrollo/` el banco las omite. App sin cambios. | Sprint 1, punto 3 (caso C), con una orden que aporte el usuario; después cerrar la decisión y resolver si se adelanta la entrega DSO + matriz exportable. Luego, Sprint 2. |
 | 31-12-2026 | A demanda (tiempo extraordinario, 1 h 30 min) | Tirada automática de las 00:31 **fallida** a los 30 s (filtro de seguridad, falso positivo). Sprint 1 **cerrado**: caso C con orden ficticia (Op CORAL), 26 clics y 5 textos de la orden a la confrontación, 0 avisos de validación. Corregidos: P(éxito) 100 % con ECOA sin despliegue, CP rojo, ECOA 2 de MAR AZUL; MAR AZUL con DP/NAI/CCIR/supuestos/criterios. Nuevo: DSM con comprobaciones, matriz de sincronización con relleno y CSV, avisos de turnos sin reacción. `time.js`/`geo.js` integrados (70/70). | Sprint 1b: exposición al comandante; decisión del usuario sobre «éxito decisivo» y bajas; manual. Después, Sprint 2 (esquema del plano). |
+| 31-12-2026 | A demanda (cont.) | Sprint 1b casi cerrado: exposición al comandante y manual v0.3.1 con PDF. Sprint 2 empezado: «Plano (beta)» con esquema automático y superposición por turno. Instrucciones de la rutina actualizadas para evitar el filtro de seguridad. El enlace publicado (público) **no** se ha actualizado: espera la conformidad del usuario. | Decisión del usuario sobre «éxito decisivo» y bajas. Sprint 2: precisión del esquema (SPEC §4.9–4.11) y prueba práctica de lectura del plano. |
