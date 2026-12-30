@@ -86,8 +86,8 @@
     op.reg = {
       nai: [
         { id: 'NAI-1', loc: 'Eje de la reserva móvil (interior)', ind: 'Movimiento del Bn Carros hacia la costa', ccir: 'PIR-1', col: 'UAS / reconocimiento', time: 'H → H+10', st: 'ACTIVE' },
-        { id: 'NAI-2', loc: 'Playa ÁMBAR', ind: 'Refuerzo o repliegue de la defensa de playa', ccir: 'PIR-2', col: 'Observadores avanzados', time: 'H → H+6', st: 'ACTIVE' },
-        { id: 'NAI-3', loc: 'OBJ ALFA (aeródromo)', ind: 'Entidad de la defensa del aeródromo', ccir: 'PIR-3', col: 'Reconocimiento', time: 'H+10 → H+24', st: 'ACTIVE' }
+        { id: 'NAI-2', loc: 'Playa ÁMBAR', ind: 'Refuerzo o repliegue de la defensa de playa', ccir: 'PIR-2', col: 'Observadores avanzados', time: 'H-2 → H+6', st: 'ACTIVE' },
+        { id: 'NAI-3', loc: 'OBJ ALFA (aeródromo)', ind: 'Entidad de la defensa del aeródromo', ccir: 'PIR-3', col: 'Reconocimiento', time: 'H+8 → H+24', st: 'ACTIVE' }
       ],
       tai: [{ id: 'TAI-1', loc: 'Eje de la reserva móvil (interior)', tgt: 'HPT-1', means: 'Apoyo aéreo cercano / fuego naval', dp: 'DP-2', eff: 'Destruir', st: 'PLANNED' }],
       hpt: [{ id: 'HPT-1', tgt: 'Bn Carros (reserva móvil)', when: 'F2', how: 'Apoyo aéreo cercano', eff: 'Destroy', tai: 'TAI-1', st: 'PLANNED' }],

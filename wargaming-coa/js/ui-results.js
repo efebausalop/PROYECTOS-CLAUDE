@@ -103,7 +103,9 @@
     h += card(t('Matriz de sincronización (funciones × turnos)'), `<div class="tw"><table class="t sync"><thead><tr><th>${t('Función')}</th>${rows.map(r => `<th>${esc(r.t.label)}<div class="muted small">${esc(r.t.time)}</div></th>`).join('')}</tr></thead><tbody>
       <tr class="enemy"><th scope="row">${t('Enemigo (esperado)')}</th>${rows.map(r => `<td class="small">${esc(short(((e.plan[r.t.id] || {}).pre || (e.plan[r.t.id] || {}).r || ''), 180))}</td>`).join('')}</tr>
       ${FN.map(f => `<tr><th scope="row">${f[1]}</th>${rows.map(r => `<td>${fTa('sync.' + f[0] + '.' + r.t.id, 2, '', '', 'g')}</td>`).join('')}</tr>`).join('')}
-      <tr><th scope="row">${t('Puntos de decisión')}</th>${rows.map(r => `<td class="small">${esc(r.gt.dp)}</td>`).join('')}</tr></tbody></table></div>`, 'blue');
+      <tr><th scope="row">${t('Puntos de decisión')}</th>${rows.map(r => `<td class="small">${esc(r.gt.dp)}</td>`).join('')}</tr></tbody></table></div>`, 'blue',
+      `<button class="btn sm" data-a="syncAuto" title="${t('Rellenar casillas vacías con lo deducible del plan')}">✦ ${t('Rellenar casillas vacías con lo deducible del plan')}</button><button class="btn sm" data-a="syncCsv">⬇ CSV</button>`);
+    if (U.dsmCard) h += U.dsmCard(rec);
     const crit = o.inputs.criteria, sc = [['', '—'], ['2', '++'], ['1', '+'], ['0', '0'], ['-1', '−'], ['-2', '−−']];
     o.coas.forEach(x => { o.evalx[x.id] = o.evalx[x.id] || {}; crit.forEach(k => { o.evalx[x.id][k.id] = o.evalx[x.id][k.id] || { s: '', n: '' }; }); });
     const tot = x => crit.reduce((a, k) => a + (+o.evalx[x.id][k.id].s || 0) * (+k.w || 0), 0);
