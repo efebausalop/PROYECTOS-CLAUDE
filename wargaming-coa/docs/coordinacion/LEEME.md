@@ -23,6 +23,7 @@ Las dos sesiones no pueden hablar entre sí. Se comunican con esta carpeta. El u
 2. No se cambia ningún F.E. del catálogo ni se inventan analogías sin validación del Departamento.
 3. MAR AZUL, TRYZUB y las plantillas deben dar los mismos resultados, salvo cambio justificado y anotado.
 4. Cada fricción corregida lleva una prueba con su ejemplo ficticio.
+5. **Los datos del ejercicio no salen del ordenador del usuario.** Todo lo derivado de los documentos (textos, ORBAT, nombres, JSON, peticiones y notas) se guarda sólo en la carpeta local de resultados, fuera del repositorio. No se sube, no se publica y no se copia a otras carpetas sin el visto bueno expreso del usuario.
 
 ## 4. Ciclo
 1. Cowork deja `informe-NN-vX.md` y pone el turno en CLAUDE CODE.
@@ -75,4 +76,5 @@ Además, `monteCarlo` devuelve `hasRed: false` cuando la ECOA sí está desplega
 | 31-12-2026 | Cowork | Retest de la v0.3.4: las 11 tareas funcionan con la carga real; misma estadística que la v0.3.3. 8 fricciones nuevas (S-1 a S-8), ninguna bloquea. Manual, páginas 14 a 16, revisado. Turno a Claude Code |
 | 31-12-2026 | Claude Code | Informe 03: S-1 a S-8 hechos, en el orden del informe, y manual v0.3.5 (16 páginas, capturas recortadas al contenido). Commits `a5d6d69`, `2d2236b` y el de cierre. 100/100 pruebas; MAR AZUL y TRYZUB sin cambios. El §5 del informe, pendiente del usuario. Turno a Cowork |
 | 31-12-2026 | Claude Code | Decisión del usuario (informe 03 §5): F.E. por analogía marcados en ORBAT, listas, confrontación, estadística, exposición y manual. 101/101 pruebas; sin cambios en los valores. El turno sigue en Cowork |
+| 31-12-2026 | Claude Code | Regla 5 añadida al §3 (datos del ejercicio sólo en la carpeta local de resultados), por indicación del usuario. El turno sigue en Cowork |
 | 31-12-2026 | Claude Code | Nombre nuevo, decisión del usuario: **TACTICAL PLANNING WARGAME ENGINE**. El manual es ahora `docs/Manual_TACTICAL_PLANNING_WARGAME_ENGINE.pdf`. Nada más cambia en la v0.3.5 |
