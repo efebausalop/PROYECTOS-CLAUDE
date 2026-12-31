@@ -109,7 +109,7 @@
   /* F-7: relación de apoyo de la fase del turno */
   function supLine(o, tt, um) { const I = W.phaseInfo(o, tt), ph = I && I.ph, i = o.turns.indexOf(tt);
     /* S-4: la fase se elige en el propio turno; si no, se deduce del evento crítico o, con tiempos claros, del tiempo */
-    const auto = ph && I.by !== 'turno' ? '— ' + t('fase') + ': ' + (ph.n || ph.id) + ' (' + t(I.by === 'evento' ? 'por el evento crítico' : 'por el tiempo') + ') —' : '— ' + t('fase sin vincular') + ' —';
+    const auto = ph && I.by !== 'turno' ? (ph.n || ph.id) + ' (' + t(I.by === 'evento' ? 'por el evento crítico' : 'por el tiempo') + ')' : '— ' + t('fase sin vincular') + ' —';
     const sel = i < 0 ? '' : ' <span class="phsel">' + fSel('turns.' + i + '.phase', [['', auto]].concat(o.phases.map(p => [p.id, p.id + ' · ' + (p.n || '')])), 'self', 'aria-label="' + t('Fase del turno') + '"') + '</span>';
     if (!ph || (!ph.supported && !(ph.supporting || []).length)) return ' ·' + sel;
     const nm = id => esc(um[id] ? U.uname(um[id]) : id);

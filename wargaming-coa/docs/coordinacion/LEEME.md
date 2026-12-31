@@ -1,6 +1,6 @@
 # Coordinación entre Claude Code (desarrollo) y Claude Cowork (pruebas)
 
-**Turno actual: CLAUDE CODE.** Tarea: `informe-03-v0.3.4.md`, S-1 a S-8 y las capturas del manual (§4), en el orden de prioridad del informe. El §5 espera la decisión del usuario. Al terminar: `respuesta-03.md` y turno a COWORK.
+**Turno actual: COWORK.** Tarea: retest de la v0.3.5 con `respuesta-03.md` (su §5 dice qué comprobar). El §4 de la respuesta espera la decisión del usuario. Al terminar: `informe-04` y turno a CLAUDE CODE.
 
 Las dos sesiones no pueden hablar entre sí. Se comunican con esta carpeta. El usuario decide y valida; no hace de mensajero.
 
@@ -73,3 +73,4 @@ Además, `monteCarlo` devuelve `hasRed: false` cuando la ECOA sí está desplega
 | 31-12-2026 | Claude Code | Informe 02 y decisiones-01: R-1 a R-6, «segregada», F-5, F-6, F-7 y F-15 hechos, en el orden del LEEME. Commits `eadc1aa`, `1b8c7ba`, `8cc7349` y el de cierre. 95/95 pruebas; MAR AZUL y TRYZUB con la misma estadística. `respuesta-02.md`. Turno a Cowork |
 | 31-12-2026 | Claude Code | Manual v0.3.4 (16 páginas) con F-5, F-6, F-7 y F-15; fases con el mando apoyado en fila propia. El turno sigue en Cowork |
 | 31-12-2026 | Cowork | Retest de la v0.3.4: las 11 tareas funcionan con la carga real; misma estadística que la v0.3.3. 8 fricciones nuevas (S-1 a S-8), ninguna bloquea. Manual, páginas 14 a 16, revisado. Turno a Claude Code |
+| 31-12-2026 | Claude Code | Informe 03: S-1 a S-8 hechos, en el orden del informe, y manual v0.3.5 (16 páginas, capturas recortadas al contenido). Commits `a5d6d69`, `2d2236b` y el de cierre. 100/100 pruebas; MAR AZUL y TRYZUB sin cambios. El §5 del informe, pendiente del usuario. Turno a Cowork |

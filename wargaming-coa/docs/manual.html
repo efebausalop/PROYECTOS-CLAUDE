@@ -38,6 +38,7 @@ th { background: var(--navy); color: #fff; font-family: var(--h); letter-spacing
 .k { font-family: var(--h); font-weight: 700; color: var(--navy); }
 .small { font-size: 9pt; color: var(--ink2); }
 .shot.s80 { max-height: 80mm; } .shot.s60 { max-height: 60mm; }
+.shot.fit { width: auto; max-width: 100%; height: auto; } /* el marco se ajusta a la captura: sin franja en blanco */
 .grid2.mid { align-items: center; }
 @media screen { body { max-width: 210mm; margin: 0 auto; padding: 10mm; background: #f2f4f7; } .page { background: #fff; padding: 12mm; margin-bottom: 8mm; box-shadow: 0 2px 10px rgba(0,0,0,.08); } }
 </style>
@@ -49,7 +50,7 @@ th { background: var(--navy); color: #fff; font-family: var(--h); letter-spacing
   <h1>TACTICAL PLANNING WG SIMULATOR</h1>
   <p class="sub">Manual de instrucciones · Confrontación de líneas de acción (Paso 4 OTAN)</p>
   <p class="sub">Departamento de Guerra Anfibia · EIMGAF</p>
-  <p class="meta">Versión 0.3.4 · AJP-5(A) · APP-28(B) Anexo D · CGSC ST 100-3 · FM 5-0 / 6-0<br>Uso didáctico</p>
+  <p class="meta">Versión 0.3.5 · AJP-5(A) · APP-28(B) Anexo D · CGSC ST 100-3 · FM 5-0 / 6-0<br>Uso didáctico</p>
 </section>
 
 <section class="page">
@@ -95,7 +96,7 @@ th { background: var(--navy); color: #fff; font-family: var(--h); letter-spacing
   <img class="shot" src="img/ai.jpg" alt="Sección IA">
   <table><tr><th>Función</th><th>Qué hace</th></tr>
     <tr><td>Importar un documento</td><td>Lee una orden, CONOPS, IPOE o guion (.docx con sus tablas, .pptx, .pdf, .txt o texto pegado) y rellena todos los campos: fases, sectores, COA, ECOA, ORBAT, turnos, registros y supuestos. Una <b>imagen</b> (pizarra, superponible) o un PDF escaneado no se pueden leer: la app avisa y da una <b>petición de transcripción</b> para adjuntar la foto en Claude y pegar aquí el texto.</td></tr>
-    <tr><td>Documento por partes</td><td>Marque <b>«Combinar con lo que ya tiene la operación»</b> para añadir cada parte sin borrar lo anterior. Si quedan elementos de la plantilla junto a los del documento, se ofrece <b>«Retirar lo que queda de la plantilla»</b>.</td></tr>
+    <tr><td>Documento por partes</td><td>Marque <b>«Combinar con lo que ya tiene la operación»</b> para añadir cada parte sin borrar lo anterior. Si quedan elementos de la plantilla junto a los del documento, se ofrece <b>«Retirar lo que queda de la plantilla»</b>: marque qué elementos retirar; los que están en uso salen desmarcados y dicen dónde se usan.</td></tr>
     <tr><td>Interpretar COA / ECOA</td><td>Convierte el enunciado en el plan por turnos (enfrentamientos, unidades, tareas, sectores, HPT y modificadores). «Interpretar todas en cadena» hace primero las ECOA y luego las COA.</td></tr>
     <tr><td>Redactar</td><td>Propone una COA o ECOA nueva y el borrador de conclusiones (FACDS, fortalezas, debilidades).</td></tr>
     <tr><td>Proponer con IA (en cada turno)</td><td>Reacción roja, contrarreacción azul, justificación del árbitro, ramas y aportación de cada función de EM.</td></tr>
@@ -191,7 +192,7 @@ th { background: var(--navy); color: #fff; font-family: var(--h); letter-spacing
     <tr><td>F.E. supuesto</td><td>F.E. personalizado, sin validar por el Departamento</td><td>SEG / A DISP</td><td>Segregada de… / a disposición</td></tr>
   </table>
   <div class="box"><b>Atajos útiles:</b> «Duplicar COA con su plan» para crear variantes; «Copiar del turno anterior» en Planes; «Sugerir» en las células usa las reacciones previstas en los eventos críticos.</div>
-  <p class="small">TACTICAL PLANNING WG SIMULATOR v0.3.4 · Departamento de Guerra Anfibia · EIMGAF · Uso didáctico.</p>
+  <p class="small">TACTICAL PLANNING WG SIMULATOR v0.3.5 · Departamento de Guerra Anfibia · EIMGAF · Uso didáctico.</p>
 </section>
 
 <section class="page">
@@ -220,27 +221,28 @@ th { background: var(--navy); color: #fff; font-family: var(--h); letter-spacing
 <section class="page">
   <h2><span class="n">12</span>Organización operativa y relaciones de apoyo</h2>
   <div class="grid2">
-    <div><img class="shot" style="max-height:70mm" src="img/org.jpg" alt="Organización operativa de una LA"></div>
+    <div><img class="shot fit" style="max-height:104mm" src="img/org.jpg" alt="Organización operativa de una LA"></div>
     <div>
       <p><b>Organización operativa por LA.</b> Cada COA propia puede tener la suya, en <b>1 Datos de planeamiento › Pasos 1–3 y COA propias › Organización operativa</b>. Vale para toda la LA; no cambia por fase.</p>
       <ol class="steps">
         <li><span><b>＋ Agrupación</b>: póngale nombre y cometido (esfuerzo principal, secundario, reserva, apoyo o seguridad).</span></li>
         <li><span><b>＋ Unidad</b>: elija unidades del ORBAT con su %. Una misma unidad puede repartirse entre agrupaciones (en el ejemplo, la compañía de carros al 50 %).</span></li>
-        <li><span>En <b>4 Planes COA / ECOA</b> la agrupación aparece como <b>▣ Nombre · cometido</b> y se empeña como una sola unidad. El motor la descompone en sus partes: el cálculo es el mismo que empeñando las unidades una a una.</span></li>
+        <li><span>En <b>4 Planes COA / ECOA</b> la agrupación aparece como <b>▣ Nombre · cometido</b> y se empeña como una sola unidad. El motor la descompone en sus partes: el cálculo es el mismo que empeñando las unidades una a una. En la confrontación se lee «Agrupación Norte (Batallón 1, Cía. de carros 50 %)».</span></li>
       </ol>
+      <p class="small">La IA la lee de los documentos (agrupaciones, cometido y unidades). La exposición incluye su tabla.</p>
     </div>
   </div>
-  <div class="box gold">Si una unidad suma <b>más del 100 %</b> entre las agrupaciones de la LA, la app lo avisa y marca «revise los %». La <b>reserva no empeñada</b> no entra en la estadística. La exposición al comandante incluye la tabla de la organización operativa.</div>
+  <div class="box gold">Si una unidad suma <b>más del 100 %</b> entre las agrupaciones de la LA, la app lo avisa y marca «revise los %». La <b>reserva no empeñada</b> no entra en la estadística.</div>
   <h3>Mando apoyado y mandos que apoyan, por fase</h3>
   <div class="grid2 mid">
-    <div><img class="shot" style="max-height:58mm" src="img/apoyo.jpg" alt="Mando apoyado y mandos que apoyan en las fases"></div>
+    <div><img class="shot fit" src="img/apoyo.jpg" alt="Mando apoyado y mandos que apoyan en las fases"></div>
     <div>
       <p>En <b>1 Datos de planeamiento › Operación y escenario › Fases de la operación</b>, bajo cada fase: <b>mando apoyado</b> (uno) y <b>mandos que apoyan</b> (los que haga falta, con «＋ añadir…»).</p>
-      <p>Es <b>información para el Estado Mayor</b>: no cambia el cálculo y la app no genera avisos sobre ella.</p>
+      <p>Es <b>información para el Estado Mayor</b>: no cambia el cálculo y la app no genera avisos sobre ella. La exposición incluye la tabla «Relaciones de apoyo por fase».</p>
     </div>
   </div>
-  <img class="shot" src="img/apoyo-turno.jpg" alt="Cabecera del turno con la relación de apoyo">
-  <p class="small">En la confrontación, la cabecera de cada turno muestra la fase y su relación de apoyo. La fase sale del evento crítico del turno o, si no tiene, de la que más coincide en tiempo. La exposición al comandante incluye la tabla «Relaciones de apoyo por fase» (datos ficticios).</p>
+  <img class="shot fit" style="max-height:34mm" src="img/apoyo-turno.jpg" alt="Cabecera del turno con la relación de apoyo">
+  <div class="box small"><b>Vincular el turno a su fase.</b> La cabecera del turno muestra la fase y su relación de apoyo. La fase se toma, por este orden: <b>①</b> la elegida <b>a mano en el turno</b> (selector en la cabecera, como en la captura); <b>②</b> la del <b>evento crítico</b> del turno (<b>3 Preparación › Eventos críticos › Fase</b>); <b>③</b> la que más coincide <b>en tiempo</b>, sólo si los dos extremos de la fase son horas (H+12, D-1…). Una fase definida por acontecimientos («Recepción de la orden → D») o un empate no se deducen: el turno queda «fase sin vincular»; elíjala a mano.</div>
 </section>
 
 <section class="page">
@@ -251,20 +253,20 @@ th { background: var(--navy); color: #fff; font-family: var(--h); letter-spacing
     <div><img class="shot" src="img/fijar.jpg" alt="Valoración del árbitro en la confrontación"><p class="small">En la confrontación: el árbitro valora el cometido.</p></div>
   </div>
   <ol class="steps">
-    <li><span>En <b>4 Planes COA / ECOA</b>, elija la tarea <b>Fijar</b>, <b>Bloquear</b> o <b>Contener</b>. Aparecen cuatro campos: <b>condición</b> (qué no debe poder hacer el enemigo), <b>entidad enemiga</b>, <b>lugar</b> y <b>ventana o duración</b>.</span></li>
+    <li><span>En <b>4 Planes COA / ECOA</b>, elija la tarea <b>Fijar</b>, <b>Bloquear</b> o <b>Contener</b>. Aparecen cuatro campos: <b>condición</b> (qué no debe poder hacer el enemigo), <b>entidad enemiga</b> (cualquier unidad roja, también la superior aunque el F.E. esté en sus subordinadas), <b>lugar</b> y <b>ventana o duración</b>.</span></li>
     <li><span>En la <b>confrontación</b>, el árbitro elige en «Cometido cumplido»: <b>cumplido</b> (éxito), <b>en parte</b> (éxito parcial) o <b>no cumplido</b> (fracaso). Mientras no lo valore, el enfrentamiento queda <b>pendiente</b> y no cuenta para el resultado sugerido del turno.</span></li>
-    <li><span>El <b>ratio y las bajas</b> se siguen calculando y se muestran como información; las bajas desgastan a la unidad en los turnos siguientes.</span></li>
+    <li><span>El <b>ratio y las bajas</b> se siguen calculando y se muestran en gris, como información (sin barra de probabilidades); las bajas desgastan a la unidad en los turnos siguientes.</span></li>
   </ol>
-  <div class="box red"><b>Fuera de P(éxito).</b> Estos cometidos no entran en la probabilidad de éxito ni en «todas las DC»: un fijar de 1:2 frente a un batallón no hunde la estadística de la COA. La exposición al comandante lista cada cometido con su valoración. «Canalizar» no está incluido.</div>
+  <div class="box red"><b>Fuera de P(éxito).</b> Estos cometidos no entran en la probabilidad de éxito ni en «todas las DC»: un fijar de 1:2 frente a un batallón no hunde la estadística de la COA. La matriz y la exposición lo dicen: «sin contar 2 cometidos con condición: 1 cumplido, 1 pendiente». Si <b>todo el esfuerzo principal</b> de la COA son cometidos con condición, P(éxito) muestra <b>«—»</b>: decide la valoración del árbitro. La exposición lista cada cometido con su valoración. «Canalizar» no está incluido.</div>
   <p class="small">Las operaciones anteriores que usaban «defensa precipitada» para fijar no se convierten solas: cambie la tarea en Planes. La IA ya interpreta fijar, bloquear y contener con su condición.</p>
 </section>
 
 <section class="page">
   <h2><span class="n">14</span>F.E. supuestos y unidades segregadas</h2>
   <p>Un <b>F.E. personalizado</b> («Custom F.E.») es un <b>supuesto</b> del planeador: no sale de la tabla ST 100-3 y la tabla de analogías de las FAS está pendiente de validación por el Departamento. La app lo marca en todos los sitios donde influye; <b>no cambia ningún valor</b>.</p>
-  <img class="shot s60" src="img/supuesto.jpg" alt="ORBAT con F.E. supuestos y una unidad segregada">
+  <img class="shot fit" style="max-height:82mm" src="img/supuesto.jpg" alt="ORBAT con F.E. supuestos y unidades segregadas">
   <div class="grid2 mid">
-    <div><img class="shot s80" src="img/supuesto-ed.jpg" alt="Editor de unidad con F.E. supuesto"></div>
+    <div><img class="shot fit s80" src="img/supuesto-ed.jpg" alt="Editor de unidad con F.E. supuesto"></div>
     <div><table><tr><th>Dónde</th><th>Cómo se ve</th></tr>
       <tr><td>ORBAT</td><td>«0.45 FE · supuesto», en ámbar; el editor lo explica.</td></tr>
       <tr><td>Planes y listas</td><td>«[0.45 FE · supuesto]» junto al nombre.</td></tr>
@@ -273,7 +275,7 @@ th { background: var(--navy); color: #fff; font-family: var(--h); letter-spacing
       <tr><td>Exposición</td><td>Lista de F.E. supuestos, en pantalla y en el texto copiado.</td></tr>
     </table></div>
   </div>
-  <div class="box gold"><b>Unidades segregadas.</b> En «Relación con la superior», <b>Segregada (de…)</b> es una relación propia, distinta de agregada. Pide la <b>unidad de origen</b> y el árbol la muestra como «SEG de …». También está <b>A disposición</b> (A DISP). La IA reconoce «segregada de …» y «a disposición» en los documentos.</div>
+  <div class="box gold"><b>Unidades segregadas.</b> En «Relación con la superior», <b>Segregada (de…)</b> es una relación propia, distinta de agregada. Pide la <b>unidad de origen</b> y la <b>unidad de destino</b>; el árbol la muestra como «SEG de …» o «SEG → …» (en el ejemplo, la sección de zapadores, segregada a la Agrupación Norte). Si un documento dice «segregada» y no se lee ni el origen ni el destino, la app lo avisa. También está <b>A disposición</b> (A DISP). La IA reconoce «segregada de …», «segregada a …» y «a disposición».</div>
 </section>
 
 </body>
