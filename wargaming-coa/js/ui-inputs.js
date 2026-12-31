@@ -37,7 +37,7 @@
         card(t('Limitaciones'), `<label class="fl">${t('Obligaciones (debe hacer)')}</label>${fTa(P + 's13.constraints', 4)}<label class="fl">${t('Prohibiciones (no debe hacer)')}</label>${fTa(P + 's13.restraints', 4)}`, 'red') +
         card(t('Deducciones clave'), fTa(P + 's13.deductions', 5)) +
         card(t('COA propias a analizar (producto del paso 3)'),
-          o.coas.map((c, i) => `<div class="itembox"><div class="row nowrap"><input class="in idf" data-b="coas.${i}.id" data-re="self" value="${esc(c.id)}" aria-label="ID">${fIn('coas.' + i + '.name', t('Nombre de la COA'))}${global.WGAI ? `<button class="btn ghost sm" data-a="aiOpen" data-k="coaPlan" data-coa="${esc(c.id)}" title="${t('Interpretar con IA')}" aria-label="${t('Interpretar con IA')}">✦</button>` : ''}<button class="btn ghost sm" data-a="delCoa" data-i="${i}" aria-label="${t('Eliminar')}">✕</button></div>${fTa('coas.' + i + '.stmt', 3, t('Enunciado de la COA…'))}</div>`).join('') +
+          o.coas.map((c, i) => `<div class="itembox"><div class="row nowrap"><input class="in idf" data-b="coas.${i}.id" data-re="self" value="${esc(c.id)}" aria-label="ID">${fIn('coas.' + i + '.name', t('Nombre de la COA'))}${global.WGAI ? `<button class="btn ghost sm" data-a="aiOpen" data-k="coaPlan" data-coa="${esc(c.id)}" title="${t('Interpretar con IA')}" aria-label="${t('Interpretar con IA')}">✦</button>` : ''}<button class="btn ghost sm" data-a="delCoa" data-i="${i}" aria-label="${t('Eliminar')}">✕</button></div>${fTa('coas.' + i + '.stmt', 3, t('Enunciado de la COA…'))}${orgEditor(o, c, i)}</div>`).join('') +
           `<div class="row"><button class="btn pri sm" data-a="addCoa">＋ ${t('Añadir COA')}</button><button class="btn sm" data-a="dupCoa">⧉ ${t('Duplicar COA seleccionada con su plan')}</button>${global.WGAI ? `<button class="btn sm" data-a="aiOpen" data-k="coaDraft">✦ ${t('Redactar COA con IA')}</button>` : ''}</div>`, 'gold') +
         `</div></div>`;
     } else if (tab === 'est') {
@@ -70,6 +70,28 @@
     return h;
   };
 
+  /* F-5 (decisiones-01): organización operativa por LA (sin bajar a fase). Agrupaciones con unidades del ORBAT y su %. */
+  const ORG_ROLES = [['me', 'Esfuerzo principal'], ['se', 'Esfuerzo secundario'], ['res', 'Reserva'], ['spt', 'Apoyo'], ['sec', 'Seguridad']];
+  U.ORG_ROLES = ORG_ROLES;
+  function orgEditor(o, c, i) {
+    const P = 'coas.' + i + '.org', org = c.org || [], over = E.orgCheck(c), um = E.unitMap(o), units = O.fight('B');
+    return `<details${org.length ? ' open' : ''}><summary class="small"><b>${t('Organización operativa')}</b> · ${org.length} ${t('agrupaciones')}${over.length ? ' · <span class="bad-t">' + t('revise los %') + '</span>' : ''}</summary>
+      ${org.map((g, k) => `<div class="eng"><div class="row nowrap">${fIn(P + '.' + k + '.name', t('Nombre de la agrupación'))}${fSel(P + '.' + k + '.role', ORG_ROLES.map(r => [r[0], t(r[1])]))}<button class="btn ghost sm" data-a="delRow" data-p="${P}" data-i="${k}" aria-label="${t('Quitar')}">✕</button></div>
+        ${(g.parts || []).map((pp, j) => `<div class="urow">${fSel(P + '.' + k + '.parts.' + j + '.u', units, 'self')}${fNum(P + '.' + k + '.parts.' + j + '.pct', 'min="0" max="100" step="5" aria-label="%"')}<button class="btn ghost sm" data-a="delRow" data-p="${P}.${k}.parts" data-i="${j}" aria-label="${t('Quitar')}">✕</button></div>`).join('')}
+        <button class="btn sm" data-a="addRow" data-p="${P}.${k}.parts" data-kind="unit">＋ ${t('Unidad')}</button></div>`).join('')}
+      ${over.length ? `<p class="warnbox">${t('Unidades por encima del 100 % en esta LA')}: ${over.map(x => esc(U.uname(um[x.u]) || x.u) + ' ' + Math.round(x.total) + ' %').join(', ')}</p>` : ''}
+      <div class="row"><button class="btn sm" data-a="orgAdd" data-i="${i}">＋ ${t('Agrupación')}</button></div>
+      <p class="small muted">${t('Las agrupaciones se empeñan en «Planes COA / ECOA» como una unidad y el motor las descompone en sus partes. La reserva no empeñada no entra en la estadística.')}</p></details>`;
+  }
+
+  /* F-7 (decisiones-01): mando apoyado y mandos que apoyan, por fase; sólo se muestra (sin avisos) */
+  function supEditor(o, s, i) {
+    const m = E.unitMap(o), units = O.units('B');
+    return `<div class="g2 tight"><div><label class="fl">${t('Mando apoyado')}</label>${fSel('phases.' + i + '.supported', units)}</div><div><label class="fl">${t('Mandos que apoyan')}</label>
+      <div class="chips">${(s.supporting || []).map((id, k) => `<span class="chip">${esc(m[id] ? U.uname(m[id]) : id)}<b data-a="phSupDel" data-i="${i}" data-k="${k}" aria-label="${t('Quitar')}">×</b></span>`).join('')}</div>
+      <select class="sl" data-ch="phSupAdd" data-i="${i}" aria-label="${t('Añadir mando que apoya')}">${units.map(x => `<option value="${esc(x[0])}">${x[0] ? esc(x[1]) : '＋ ' + t('añadir…')}</option>`).join('')}</select></div></div>`;
+  }
+
   function viewOp(o) {
     const examples = Object.keys(SC).map(k => `<button class="btn sm" data-a="loadEx" data-k="${k}">⤓ ${esc(SC[k].name)}</button>`).join('');
     return `<div class="g2"><div>` +
@@ -87,7 +109,7 @@
       card(t('Sectores / corredores / fajas'), `<p class="muted small">${t('El cálculo compara fuerzas en el punto de contacto: cada COA y cada ECOA sitúan sus unidades por sector.')}</p>
         <div class="tw"><table class="t"><thead><tr><th style="width:90px">${t('Código')}</th><th>${t('Nombre')}</th><th></th></tr></thead><tbody>${o.sectors.map((s, i) => `<tr><td>${fIn('sectors.' + i + '.id', '', '', '', 'self')}</td><td>${fIn('sectors.' + i + '.name', '', '', '', 'self')}</td><td><button class="btn ghost sm" data-a="del" data-l="sectors" data-i="${i}" aria-label="${t('Eliminar')}">✕</button></td></tr>`).join('')}</tbody></table></div>
         <button class="btn pri sm" data-a="add" data-l="sectors">＋ ${t('Añadir sector')}</button>`, 'blue') +
-      card(t('Fases de la operación'), `<div class="tw"><table class="t"><thead><tr><th style="width:70px">ID</th><th>${t('Fase')}</th><th style="width:110px">${t('Tiempo')}</th><th style="width:110px">ME</th><th style="width:90px">DC</th><th></th></tr></thead><tbody>${o.phases.map((s, i) => `<tr><td>${fIn('phases.' + i + '.id')}</td><td>${fIn('phases.' + i + '.n')}${fTa('phases.' + i + '.d', 2)}</td><td>${fIn('phases.' + i + '.t')}</td><td>${fIn('phases.' + i + '.me')}</td><td>${fIn('phases.' + i + '.dc')}</td><td><button class="btn ghost sm" data-a="del" data-l="phases" data-i="${i}" aria-label="${t('Eliminar')}">✕</button></td></tr>`).join('')}</tbody></table></div>
+      card(t('Fases de la operación'), `<div class="tw"><table class="t"><thead><tr><th style="width:70px">ID</th><th>${t('Fase')}</th><th style="width:110px">${t('Tiempo')}</th><th style="width:110px">ME</th><th style="width:90px">DC</th><th></th></tr></thead><tbody>${o.phases.map((s, i) => `<tr><td>${fIn('phases.' + i + '.id')}</td><td>${fIn('phases.' + i + '.n')}${fTa('phases.' + i + '.d', 2)}${supEditor(o, s, i)}</td><td>${fIn('phases.' + i + '.t')}</td><td>${fIn('phases.' + i + '.me')}</td><td>${fIn('phases.' + i + '.dc')}</td><td><button class="btn ghost sm" data-a="del" data-l="phases" data-i="${i}" aria-label="${t('Eliminar')}">✕</button></td></tr>`).join('')}</tbody></table></div>
         <button class="btn pri sm" data-a="add" data-l="phases">＋ ${t('Añadir fase')}</button>`) +
       card(t('Medidas de control (una por línea)'), `<textarea class="ta" rows="6" data-ch="cmText" aria-label="${t('Medidas de control')}">${esc(o.cm.join('\n'))}</textarea>`) +
       `</div></div>`;
@@ -109,7 +131,7 @@
         rows.push(`<div class="row-u ${o.ui.selU === u.id ? 'sel' : ''}" style="padding-left:${8 + d * 16}px" data-a="selu" data-id="${esc(u.id)}" role="treeitem" aria-expanded="${has ? open : ''}">
           <span class="tg" data-a="tog" data-id="${esc(u.id)}">${has ? (open ? '▾' : '▸') : ''}</span>${C.sym(u, 32)}
           <div class="mn"><div class="nm">${esc(u.name)}</div><div class="eq">${u.rel ? `<span class="tag info" title="${esc(u.rel === 'seg' && u.relFrom ? t('Segregada de {u}', { u: u.relFrom }) : t((C.REL.find(x => x[0] === u.rel) || [])[1] || ''))}">${esc(C.RELS[u.rel] || u.rel)}${u.rel === 'seg' && u.relFrom ? ' ' + esc(t('de')) + ' ' + esc(u.relFrom) : ''}</span> ` : ''}${u.ech === 'none' ? '' : esc(t(C.ECHL[u.ech] || ''))}${u.comp ? ' · ' + esc(t((C.COMP.find(x => x[0] === u.comp) || [])[1] || '')) : ''}${u.pers ? ' · ' + esc(u.pers) + ' pers' : ''}${u.equip ? ' · ' + esc(u.equip) : ''}</div></div>
-          ${fe ? `<span class="fe">${fe.toFixed(2)} FE</span>` : ''}<span class="cpb"><i style="width:${cp}%;background:${col}"></i></span><span class="pct" style="color:${col}">${cp}%</span></div>`);
+          ${fe ? `<span class="fe${E.feAssumed(u) ? ' sup' : ''}" title="${E.feAssumed(u) ? esc(t('F.E. supuesto: personalizado, pendiente de validación')) : ''}">${fe.toFixed(2)} FE${E.feAssumed(u) ? ' · ' + t('supuesto') : ''}</span>` : ''}<span class="cpb"><i style="width:${cp}%;background:${col}"></i></span><span class="pct" style="color:${col}">${cp}%</span></div>`);
         if (has && open) walk(u.id, d + 1);
       });
     })('ROOT', 0);
@@ -129,6 +151,7 @@
         <div class="row nowrap"><input type="range" min="0" max="100" step="5" data-b="${P}cp" data-num="1" data-re="self" value="${+u.cp || 0}" aria-label="CP %">${fNum(P + 'cp', 'min="0" max="100" style="width:80px"')}</div>
         <label class="fl">${t('Tipo para la correlación de fuerzas (Force Ratio Calculator Matrix)')}</label>${frSel(P + 'frT')}
         <div class="g2 tight"><div><label class="fl">${t('Cantidad (fracción del tipo)')}</label>${fNum(P + 'frQ', 'step="0.01"')}</div><div><label class="fl">${u.frT === 'Custom F.E.' ? t('F.E. personalizado') : t('F.E. resultante')}</label>${u.frT === 'Custom F.E.' ? fNum(P + 'frFE', 'step="0.01"') : `<div class="in ro">${fe ? fe.toFixed(2) : '—'}</div>`}</div></div>
+        ${E.feAssumed(u) ? `<p class="warnbox small">${t('F.E. supuesto: valor personalizado del planeador, pendiente de la tabla de analogías que valida el Departamento. Los productos lo indican.')}</p>` : ''}
         <p class="muted small">${esc(C.FR_BASIS[u.frT] || '')}${u.note ? ' ' + esc(u.note) : ''}</p>
         <label class="fl">${t('Unidad superior')}</label>${fSel(P + 'p', [['', '— ' + t('nivel superior') + ' —'], ...O.units().slice(1).filter(x => x[0] !== u.id)], 'self')}
         <div class="row"><button class="btn pri sm" data-a="uadd" data-id="${esc(u.id)}">＋ ${t('Subordinada')}</button><button class="btn sm" data-a="udup" data-id="${esc(u.id)}">⧉ ${t('Duplicar')}</button><button class="btn sm" data-a="ufr" data-id="${esc(u.id)}">⚖ ${t('A correlación de fuerzas')}</button><button class="btn sm danger" data-a="udel" data-id="${esc(u.id)}">✕ ${t('Eliminar')}</button></div>`;
@@ -233,7 +256,7 @@
     const taskOpts = Object.keys(cfg.tasks).map(k => [k, t(cfg.tasks[k].label) + ' (' + E.fmtR(cfg.tasks[k].req) + ')']);
     const pairOpts = [['', t('Por defecto de la tarea')]].concat(Object.keys(C.DMG).map(k => [k, k]));
     const redOpts = [['', '— ' + t('ninguno') + ' —']].concat(O.fight('R').slice(1));
-    const blueF = O.fight('B');
+    const blueF = O.fight('B').slice(0, 1).concat((c.org || []).map(g => ['g:' + g.id, '▣ ' + g.name + ' · ' + t((ORG_ROLES.find(r => r[0] === g.role) || ['', ''])[1])]), O.fight('B').slice(1)); /* F-5: agrupaciones de la LA */
     const blue = card(`<span class="side-b">BLUE</span> ${esc(c.name)}`,
       `<label class="fl">${t('Acción azul (unidades y posiciones · cometido y propósito · movimiento · fuegos · sostenimiento)')}</label>${fTa(bp + '.a', 4)}
        ${c.plan[tid].eng.map((x, xi) => { const xb = bp + '.eng.' + xi; return `<div class="eng ${x.me ? 'me' : ''}">
@@ -304,6 +327,10 @@
     dupOp: () => { const o = W.clone(U.op()); o.id = 'op-' + Date.now().toString(36); o.meta.title += ' (' + t('copia') + ')'; U.store.ops.push(o); U.store.cur = o.id; U.save(true); U.render(); U.toast(t('Operación duplicada')); },
     delOp: () => U.ask(t('¿Eliminar la operación «{n}» de este navegador? Exporte antes una copia si la necesita.', { n: U.op().meta.title }), () => { U.store.ops = U.store.ops.filter(x => x.id !== U.op().id); if (!U.store.ops.length) U.store.ops.push(W.blankOp()); U.store.cur = U.store.ops[0].id; U.save(true); U.render(); U.toast(t('Operación eliminada')); }),
     loadEx: d => { const o = SC[d.k].build(); o.id = o.id + '-' + Date.now().toString(36); U.store.ops.push(o); U.store.cur = o.id; U.save(true); U.render(); U.toast(t('Escenario cargado: {n}', { n: SC[d.k].name })); },
+    phSupAdd: (d, el) => { if (!el.value) return; const ph = U.op().phases[+d.i]; ph.supporting = ph.supporting || []; if (!ph.supporting.includes(el.value)) ph.supporting.push(el.value); U.save(true); U.render(); },
+    phSupDel: d => { const ph = U.op().phases[+d.i]; (ph.supporting || []).splice(+d.k, 1); U.save(true); U.render(); },
+    orgAdd: d => { const c = U.op().coas[+d.i]; c.org = c.org || []; const n = c.org.reduce((a, g) => Math.max(a, +(String(g.id).replace(/\D/g, '')) || 0), 0) + 1;
+      c.org.push({ id: 'G' + n, name: t('Agrupación') + ' ' + n, role: c.org.length ? 'se' : 'me', parts: [{ u: '', pct: 100 }] }); U.save(true); U.render(); },
     addCoa: () => { const o = U.op(); const id = nid('COA-', o.coas); o.coas.push({ id, name: 'COA ' + id.replace('COA-', ''), stmt: '', plan: {} }); U.save(true); U.render(); },
     dupCoa: () => { const o = U.op(), src = U.coa(); if (!src) return; const c = W.clone(src); c.id = nid('COA-', o.coas); c.name = src.name + ' (' + t('copia') + ')'; Object.values(c.plan).forEach(p => (p.eng || []).forEach(x => { x.id = 'e' + Math.random().toString(36).slice(2, 8); })); o.coas.push(c); o.prep.coa = c.id;
       o.ecoas.forEach(e => { const pr = E.redPair(e, src.id); if (pr) e.pairs.push({ coa: c.id, plan: W.clone(pr.plan) }); }); U.save(true); U.render(); U.toast(t('COA duplicada con su plan')); },
@@ -325,11 +352,12 @@
       U.ask(t('¿Eliminar {n} unidad(es), incluidas las subordinadas?', { n: del.size }), () => {
         o.orbat = o.orbat.filter(u => !del.has(u.id)); o.prep.positions.forEach(p => { if (del.has(p.u)) p.u = ''; });
         o.coas.forEach(c => Object.values(c.plan).forEach(p => (p.eng || []).forEach(x => { x.units = (x.units || []).filter(z => !del.has(z.u)); })));
+        o.coas.forEach(c => (c.org || []).forEach(g => { g.parts = (g.parts || []).filter(z => !del.has(z.u)); }));
         o.ecoas.forEach(c => U.redPlans(c).forEach(pl => Object.values(pl).forEach(p => { p.place = (p.place || []).filter(z => !del.has(z.u)); })));
         Object.values(o.games).forEach(g => Object.values(g.turns).forEach(x => { x.assets = (x.assets || []).filter(a => !del.has(a)); }));
         o.ui.selU = ''; U.save(true); U.render(); }); },
     ufr: d => { const o = U.op(), u = o.orbat.find(x => x.id === d.id); if (!u.frT) { U.toast(t('Asigne antes un tipo de correlación de fuerzas a la unidad')); return; } o.fr[u.side === 'B' ? 'f' : 'e'].push({ n: +u.frQ || 1, s: (+u.cp || 0) / 100, t: u.frT, fe: +u.frFE || 0, lbl: u.name }); U.save(true); U.toast(t('Añadida a la calculadora')); U.go('fr'); },
-    posall: () => { const o = U.op(), ids = new Set(); o.coas.forEach(c => Object.values(c.plan).forEach(p => (p.eng || []).forEach(x => (x.units || []).forEach(z => z.u && ids.add(z.u))))); o.ecoas.forEach(c => U.redPlans(c).forEach(pl => Object.values(pl).forEach(p => (p.place || []).forEach(z => z.u && ids.add(z.u)))));
+    posall: () => { const o = U.op(), ids = new Set(); o.coas.forEach(c => Object.values(c.plan).forEach(p => (p.eng || []).forEach(x => (x.units || []).forEach(z => z.u && String(z.u).indexOf('g:') !== 0 && ids.add(z.u))))); o.ecoas.forEach(c => U.redPlans(c).forEach(pl => Object.values(pl).forEach(p => (p.place || []).forEach(z => z.u && ids.add(z.u)))));
       ids.forEach(id => { if (!o.prep.positions.some(p => p.u === id)) o.prep.positions.push({ u: id, loc: '', task: '' }); }); U.save(true); U.render(); },
     /* PLANES */
     addEng: d => { const o = U.op(), arr = U.getP(o, d.p) || []; arr.push({ id: 'e' + Date.now().toString(36), sector: (o.sectors[0] || {}).id || '', label: t('Enfrentamiento'), task: 'hastyDef', me: false, hpt: '', vs: [], pair: '', units: [{ u: '', pct: 100 }], mods: {} }); U.setP(o, d.p, arr); U.save(true); U.render(); },

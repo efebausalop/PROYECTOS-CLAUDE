@@ -414,3 +414,4 @@ tr.sel td { background: var(--blue-soft); }
 .pl-chip { fill: var(--pl-halo); stroke: var(--pl-ink2); stroke-width: 1.2; } .pl-chip.nai { stroke: var(--pl-nai); stroke-dasharray: 5 3; }
 /* Adjudicación por efectos (F-14) */
 .adj.fx .fxr { display: grid; grid-template-columns: 1fr auto; gap: 4px 6px; margin-bottom: 8px; } .adj.fx .fxr .in { grid-column: 1 / -1; width: 100%; } .adj.fx .fxr .sl { width: 100%; }
+.row-u .fe.sup { color: var(--warn); font-weight: 600; }

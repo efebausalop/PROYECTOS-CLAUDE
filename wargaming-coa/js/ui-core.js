@@ -109,7 +109,7 @@
     sectors: () => op().sectors.map(s => [s.id, s.name]),
     turns: () => [['', '— ' + t('sin turno') + ' —'], ...op().turns.map(x => [x.id, x.label + ' · ' + short(x.title, 42)])],
     units: side => { const m = E.unitMap(op()); return [['', '— ' + t('unidad') + ' —'], ...op().orbat.filter(u => !side || u.side === side).map(u => [u.id, '  '.repeat(depth(u, m)) + (u.side === 'R' ? '◆ ' : '▪ ') + u.name + (E.unitFE(u) ? '  [' + E.unitFE(u).toFixed(2) + ' FE]' : '')])]; },
-    fight: side => [['', '— ' + t('unidad') + ' —'], ...op().orbat.filter(u => u.side === side && E.unitFE(u) > 0).map(u => [u.id, uname(u) + '  [' + E.unitFE(u).toFixed(2) + ' FE]'])]
+    fight: side => [['', '— ' + t('unidad') + ' —'], ...op().orbat.filter(u => u.side === side && E.unitFE(u) > 0).map(u => [u.id, uname(u) + '  [' + E.unitFE(u).toFixed(2) + (E.feAssumed(u) ? ' ' + t('supuesto') : '') + ' FE]'])]
   };
   /* Nombre visible: añade la unidad superior cuando el nombre se repite (p. ej. «1st MR Bn (BMP) · MR BDE 1»). */
   let unameCache = { k: null, v: {} };

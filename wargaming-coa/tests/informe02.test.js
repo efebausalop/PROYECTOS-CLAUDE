@@ -82,4 +82,43 @@ module.exports = async (ctx, assert) => {
       op.coas.forEach(c => op.ecoas.forEach(e => { const a = A[c.id + '|' + e.id]; assert.ok(a.pSuccess >= 0 && a.pSuccess <= 1); }));
       assert.ok(!op.coas.some(c => Object.values(c.plan || {}).some(pl => (pl.eng || []).some(x => cfg.tasks[x.task] && cfg.tasks[x.task].cond))), k); });
   });
+
+  ctx.test('F-5: organización operativa por LA; la agrupación se descompone y el cálculo no cambia', () => {
+    ctx.need('WGEngine'); const E = ctx.E, cfg = JSON.parse(JSON.stringify(E.DEFAULT_CONFIG));
+    const op = opFix(ctx), c = op.coas[0], e = op.ecoas[0];
+    c.plan.t1.eng[0].task = 'hastyDef';
+    const ref = E.runPath(op, c, e, cfg, null).turns[0].results.map(r => [r.calc.rEff.toFixed(4), r.adj.outcome].join(' '));
+    /* LA 1: «Agrupación Norte» = 50 % de la Cía A (esfuerzo principal) + 50 % en otra agrupación; se empeña la agrupación al 100 % */
+    c.org = [{ id: 'G1', name: 'Agrupación Norte', role: 'me', parts: [{ u: 'b1', pct: 50 }] }, { id: 'G2', name: 'Agrupación Sur', role: 'se', parts: [{ u: 'b1', pct: 50 }, { u: 'b2', pct: 100 }] }];
+    assert.deepStrictEqual(E.orgCheck(c), []);
+    c.plan.t1.eng[0].units = [{ u: 'g:G1', pct: 100 }, { u: 'b1', pct: 50 }];
+    assert.deepStrictEqual(E.expandBlue(c, c.plan.t1.eng[0].units).map(x => [x.u, x.pct]), [['b1', 50], ['b1', 50]]);
+    const now = E.runPath(op, c, e, cfg, null).turns[0].results.map(r => [r.calc.rEff.toFixed(4), r.adj.outcome].join(' '));
+    assert.deepStrictEqual(now, ref, '50 % por la agrupación + 50 % directo = 100 % de la Cía A, como antes');
+    /* validación: una unidad no pasa del 100 % entre agrupaciones de la misma LA */
+    c.org[1].parts[0].pct = 70; assert.deepStrictEqual(E.orgCheck(c), [{ u: 'b1', total: 120 }]);
+    /* una LA sin organización funciona como hoy; la agrupación de otra LA no existe para ésta */
+    assert.deepStrictEqual(E.expandBlue({ org: [] }, [{ u: 'g:G1', pct: 100 }, { u: 'b2', pct: 100 }]).map(x => x.u), ['b2']);
+  });
+
+  ctx.test('F-15: los F.E. personalizados se marcan como «supuesto»; los del catálogo no', () => {
+    ctx.need('WGEngine'); const E = ctx.E;
+    assert.ok(E.feAssumed({ frT: 'Custom F.E.', frFE: 0.33 })); assert.ok(!E.feAssumed({ frT: 'Custom F.E.', frFE: 0 }));
+    assert.ok(!E.feAssumed({ frT: 'Infantry Bn (M2)', frQ: 1 })); assert.ok(!E.feAssumed(null));
+    /* no cambia ningún valor (regla 2) */
+    assert.equal(E.unitFE({ frT: 'Custom F.E.', frFE: 0.33, frQ: 1 }), 0.33);
+  });
+
+  ctx.test('F-7: la fase de un turno (por su evento crítico o por tiempo) da el mando apoyado y los que apoyan', () => {
+    ctx.need('WGModel'); ctx.need('WGTime'); const W = ctx.W, op = W.blankOp('Prueba F-7');
+    op.phases = [{ id: 'F1', n: 'Movimiento', t: 'H → H+6', supported: 'CFAO-X', supporting: ['CFD-X'] }, { id: 'F2', n: 'Acción', t: 'H+6 → H+24', supported: 'CFD-X', supporting: ['CFAO-X', 'JFAC-X'] }];
+    op.ces = [{ id: 'CE1', title: 'Desembarco', step: 'F2', dc: '', dp: '', ccir: '', r: {}, cr: '' }];
+    W.ensure(op);
+    assert.equal(W.phaseOfTurn(op, { id: 't1', time: 'H+1 → H+4', ce: '' }).id, 'F1');
+    assert.equal(W.phaseOfTurn(op, { id: 't2', time: 'H+5 → H+12', ce: '' }).id, 'F2', 'mayor solape');
+    assert.equal(W.phaseOfTurn(op, { id: 't3', time: 'H+1 → H+2', ce: 'CE1' }).id, 'F2', 'el evento crítico manda sobre el tiempo');
+    assert.equal(W.phaseOfTurn(op, { id: 't4', time: 'sin hora', ce: '' }), null);
+    assert.deepStrictEqual(op.phases[1].supporting, ['CFAO-X', 'JFAC-X']);
+    const o2 = W.blankOp('vacía'); W.ensure(o2); assert.ok(o2.phases.every(p => p.supported === '' && Array.isArray(p.supporting)));
+  });
 };

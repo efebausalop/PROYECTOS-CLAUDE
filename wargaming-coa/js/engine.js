@@ -92,6 +92,8 @@
     return { fl: f(n - 1) * 100, el: e(n - 1) * 100 };
   }
 
+  /* F-15: un F.E. personalizado es un supuesto del planeador hasta que el Departamento valide la tabla de analogías */
+  const feAssumed = u => !!(u && u.frT === 'Custom F.E.' && +u.frFE > 0);
   function unitFE(u) {
     if (!u || !u.frT) return 0;
     const base = u.frT === 'Custom F.E.' ? (+u.frFE || 0) : (C.FRMAP[u.frT] || 0);
@@ -126,10 +128,27 @@
   function redPlan(ecoa, coaId) { if (!ecoa) return {}; const p = redPair(ecoa, coaId); return p ? (p.plan || {}) : (ecoa.plan || {}); }
 
   /* Empareja los enfrentamientos de la COA con el despliegue de la ECOA en un turno. */
+  /* F-5 (decisiones-01): organización operativa por LA. Una agrupación (coa.org) se empeña como una unidad
+     («g:<id>») y el motor la descompone en sus partes: el cálculo es el mismo que empeñando las partes. */
+  const pctN = p => (p == null || p === '' ? 100 : +p);
+  function expandBlue(coa, units) {
+    const org = (coa && coa.org) || [], out = [];
+    (units || []).filter(x => x && x.u).forEach(b => {
+      if (String(b.u).indexOf('g:') !== 0) { out.push(b); return; }
+      const g = org.find(x => 'g:' + x.id === b.u); if (!g) return;
+      (g.parts || []).filter(p => p.u).forEach(p => out.push({ u: p.u, pct: Math.round(pctN(b.pct) * pctN(p.pct)) / 100, g: g.id }));
+    });
+    return out;
+  }
+  /* Unidades que suman más del 100 % entre las agrupaciones de una LA: [{ u, total }] */
+  function orgCheck(coa) {
+    const tot = {}; ((coa && coa.org) || []).forEach(g => (g.parts || []).forEach(p => { if (p.u) tot[p.u] = (tot[p.u] || 0) + pctN(p.pct); }));
+    return Object.keys(tot).filter(u => tot[u] > 100.0001).map(u => ({ u, total: tot[u] }));
+  }
   function buildEngagements(op, coa, ecoa, turnId) {
     const bp = (coa && coa.plan && coa.plan[turnId]) || {};
     const rp = redPlan(ecoa, coa && coa.id)[turnId] || {};
-    const engs = (bp.eng || []).map(e => ({ eng: e, blue: (e.units || []).filter(x => x.u), red: [] }));
+    const engs = (bp.eng || []).map(e => ({ eng: e, blue: expandBlue(coa, e.units), red: [] }));
     const warnings = [], bySec = {};
     (rp.place || []).forEach(p => { if (p.u) (bySec[p.sector] = bySec[p.sector] || []).push(p); });
     Object.keys(bySec).forEach(sec => {
@@ -328,5 +347,5 @@
   }
 
   global.WGEngine = { OUT, NC, RANK, DEFAULT_CONFIG, fmtR, dmgAt, unitFE, unitMap, initialStr, outcomeOf, modFactor,
-    activeTurns, simTurns, redPair, redPlan, fxOutcome, FX, buildEngagements, evalEngagement, applyLosses, runPath, monteCarlo, analyseAll, rollEngagement, mulberry32 , CV};
+    activeTurns, simTurns, redPair, redPlan, fxOutcome, FX, buildEngagements, evalEngagement, applyLosses, runPath, monteCarlo, analyseAll, rollEngagement, mulberry32 , CV, expandBlue, orgCheck, feAssumed};
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -50,11 +50,11 @@
   function ensure(op) {
     op.v = 3;
     op.meta = Object.assign({ title: 'Operación', classification: '', unit: '', tag: '', syndicate: '', date: '' }, op.meta || {});
-    op.phases = op.phases || []; op.sectors = op.sectors || []; op.cm = op.cm || [];
+    op.phases = op.phases || []; op.phases.forEach(p => { if (p.supported == null) p.supported = ''; if (!Array.isArray(p.supporting)) p.supporting = []; }); /* F-7 */ op.sectors = op.sectors || []; op.cm = op.cm || [];
     op.inputs = op.inputs || {}; op.inputs.hhq = op.inputs.hhq || {}; op.inputs.s13 = op.inputs.s13 || {};
     op.inputs.est = op.inputs.est || []; op.inputs.criteria = op.inputs.criteria || []; if (op.inputs.cpg == null) op.inputs.cpg = '';
     op.coas = op.coas || []; op.ecoas = op.ecoas || [];
-    op.coas.forEach(c => { c.plan = c.plan || {}; });
+    op.coas.forEach(c => { c.plan = c.plan || {}; if (!Array.isArray(c.org)) c.org = []; }); /* F-5: organización operativa por LA */
     op.ecoas.forEach(e => { e.plan = e.plan || {}; e.bySector = e.bySector || {}; if (e.lik == null) e.lik = 0; if (e.tag == null) e.tag = '';
       /* F-4: despliegues propios por pareja; sólo se conservan los de COA que existen */
       e.pairs = (Array.isArray(e.pairs) ? e.pairs : []).filter(p => p && op.coas.some(c => c.id === p.coa)); e.pairs.forEach(p => { p.plan = p.plan || {}; }); });
@@ -137,5 +137,12 @@
   /* Lista de identificadores escrita en un campo de texto («NAI-1, NAI-2», «NAI-1; NAI-3», «NAI-1 y NAI-2»). */
   function idList(v) { return String(v == null ? '' : v).split(/\s*[,;]\s*|\s+(?:y|e|and)\s+/).map(x => x.trim()).filter(Boolean); }
 
-  global.WGModel = { clone, newGame, blankOp, ensure, gameKey, game, migrateV2, isV2, idList };
+  /* F-7: fase de un turno — la del paso de su evento crítico o, si no, la de mayor solape de tiempo («H → H+12»). */
+  function phaseOfTurn(op, turn) {
+    if (!turn) return null; const ce = (op.ces || []).find(c => c.id === turn.ce), byCe = ce && (op.phases || []).find(p => p.id === ce.step); if (byCe) return byCe;
+    const TM = global.WGTime; if (!TM) return null; const w = TM.parse(String(turn.time || ''), { dayEnd: 'inclusive', hHour: 0 }); if (!w || !w.ok) return null;
+    let best = null, bo = 0; (op.phases || []).forEach(p => { const pw = TM.parse(String(p.t || ''), { dayEnd: 'inclusive', hHour: 0 }); if (!pw || !pw.ok) return; const ov = TM.overlap(w.t0, w.t1, pw.t0, pw.t1); if (ov > bo) { bo = ov; best = p; } });
+    return best;
+  }
+  global.WGModel = { phaseOfTurn, clone, newGame, blankOp, ensure, gameKey, game, migrateV2, isV2, idList };
 })(typeof window !== 'undefined' ? window : globalThis);

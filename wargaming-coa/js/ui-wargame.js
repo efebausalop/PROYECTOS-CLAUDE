@@ -60,7 +60,7 @@
         return `<div class="ustat">${C.sym(u, 22)}<span class="nm" title="${esc(U.uname(u))}">${esc(U.uname(u))}</span><span class="num">${Math.round(s1 * 100)}%${s1 < s0 - 0.005 ? ` <span class="muted small">(${Math.round(s0 * 100)})</span>` : ''}</span><span class="bar"><i style="width:${Math.max(0, s1 * 100)}%;background:${U.statusColor(s1)}"></i>${side === 'B' ? `<b style="left:${o.ffir}%"></b>` : ''}</span></div>`; }).join('') || `<p class="muted small">${t('Sin unidades en contacto.')}</p>`; };
     const sug = T.suggested;
     return `<div class="card"><div class="cb">${nav}
-      <div class="row between"><div><h3>${esc(tt.label)} — ${esc(tt.title)}</h3><p class="muted small">${esc(tt.time)} · ${t(U.METHODS[tt.m].l)}${ce ? ` · <b>${esc(ce.id)}</b> ${esc(ce.title)} <span class="tag info">${esc(ce.dc)}</span>` : ''}${T.counts ? '' : ' · <b>' + t('no encadena bajas') + '</b>'}</p></div>
+      <div class="row between"><div><h3>${esc(tt.label)} — ${esc(tt.title)}</h3><p class="muted small">${esc(tt.time)} · ${t(U.METHODS[tt.m].l)}${ce ? ` · <b>${esc(ce.id)}</b> ${esc(ce.title)} <span class="tag info">${esc(ce.dc)}</span>` : ''}${T.counts ? '' : ' · <b>' + t('no encadena bajas') + '</b>'}${supLine(o, tt, path.umap)}</p></div>
       <div class="row"><span class="fl nm">${t('Vista')}</span>${forced ? `<span class="tag ${forced === 'red' ? 'bad' : 'info'}">${esc(t(role.l))}</span><button class="btn ghost sm" data-a="go" data-t="roles">${t('cambiar rol')}</button>` : `<div class="seg" role="group">${[['white', t('Célula blanca')], ['blue', t('Célula azul')], ['red', t('Célula roja')]].map(v => `<button data-a="uitab" data-k="cell" data-t="${v[0]}" aria-pressed="${cell === v[0]}">${v[1]}</button>`).join('')}</div>`}</div></div>
       ${bar}
       <div class="row between"><span class="muted small">${t('Paso activo')}: <b>${st[si][1]}</b></span><div class="row">${global.WGAI ? `<button class="btn sm" data-a="aiTurn" data-id="${esc(tt.id)}">✦ ${t('Proponer con IA')}</button>` : ''}<button class="btn sm" data-a="prevStep">${t('Anterior')}</button><button class="btn pri sm" data-a="nextStep" data-n="${list.length}">${si === st.length - 1 ? (idx < list.length - 1 ? t('Cerrar turno y pasar al siguiente') : t('Cerrar turno')) : t('Siguiente paso')}</button></div></div>
@@ -106,6 +106,10 @@
       <div class="row">${left.map(x => `<button class="btn sm" data-a="fxAdd" data-id="${esc(tt.id)}" data-v="${esc(t(x))}">＋ ${esc(t(x))}</button>`).join('')}<button class="btn sm" data-a="fxAdd" data-id="${esc(tt.id)}" data-v="">＋ ${t('Otra condición')}</button></div></div>`;
   }
 
+  /* F-7: relación de apoyo de la fase del turno */
+  function supLine(o, tt, um) { const ph = W.phaseOfTurn(o, tt); if (!ph || (!ph.supported && !(ph.supporting || []).length)) return '';
+    const nm = id => esc(um[id] ? U.uname(um[id]) : id);
+    return ` · <span class="tag info">${esc(ph.n || ph.id)}</span> ${t('Apoyado')}: <b>${ph.supported ? nm(ph.supported) : '—'}</b>${(ph.supporting || []).length ? ' · ' + t('Apoyan') + ': ' + ph.supporting.map(nm).join(', ') : ''}`; }
   function engCard(o, g, tt, r, m, umap) {
     const c = r.calc, x = r.x, en = x.eng, gt = gturn(g, tt.id), ov = (gt.ovr && gt.ovr[en.id]) || {};
     const sec = (o.sectors.find(s => s.id === en.sector) || {}).name || en.sector;
@@ -120,6 +124,7 @@
       ${r.adj.cond ? `<div class="hint gold"><b>${esc(t(c.taskLabel))}</b>${en.cond && en.cond.what ? ': ' + esc(en.cond.what) : ''}${en.cond && en.cond.ent && umap[en.cond.ent] ? ' · ' + esc(U.uname(umap[en.cond.ent])) : ''}${en.cond && en.cond.where ? ' · ' + esc(en.cond.where) : ''}${en.cond && en.cond.win ? ' · ' + esc(en.cond.win) : ''}
         <div class="row"><label class="fl nm">${t('Cometido cumplido (decide el árbitro)')}</label>${fSel(pfx + '.cv.' + en.id, [['', '— ' + t('pendiente') + ' —'], ['SI', t('Cumplido')], ['PARCIAL', t('En parte')], ['NO', t('No cumplido')]], 'self', '', 'g')}</div>
         <p class="small muted">${t('El ratio y las bajas de abajo son información: no deciden el resultado ni entran en P(éxito).')}</p></div>` : ''}
+      ${(sup => sup.length ? `<p class="small muted">⚠ ${t('Incluye F.E. supuestos')}: ${sup.map(u => esc(U.uname(u))).join(', ')}</p>` : '')(x.blue.concat(x.red).map(b => umap[b.u]).filter(u => E.feAssumed(u)).filter((u, k, a) => a.indexOf(u) === k))}
       ${c.contact ? `<div class="kvs">
         <div class="kv"><span class="k">FE ${t('azul')}</span><span class="v">${c.feB.toFixed(2)}</span></div><div class="kv"><span class="k">FE ${t('rojo')}</span><span class="v">${c.feR.toFixed(2)}</span></div>
         <div class="kv"><span class="k">${t('Modif.')}</span><span class="v">×${c.mod.toFixed(2)}</span></div><div class="kv"><span class="k">${t('Ratio A:R')}</span><span class="v">${E.fmtR(c.rEff)}</span></div>

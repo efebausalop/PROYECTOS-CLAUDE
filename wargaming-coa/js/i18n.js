@@ -1225,3 +1225,15 @@ Object.assign(window.WGI18N.en, {
 "El ratio y las bajas de abajo son información: no deciden el resultado ni entran en P(éxito).": "Ratio and losses below are information: they do not decide the result or count in P(success).",
 "Los cometidos de fijar, bloquear y contener los decide el árbitro y no entran en P(éxito).": "Fix, block and contain tasks are decided by the arbiter and do not count in P(success)."
 });
+Object.assign(window.WGI18N.en, {
+"Organización operativa": "Task organisation", "agrupaciones": "groupings", "revise los %": "check the %", "Nombre de la agrupación": "Grouping name",
+"Esfuerzo principal": "Main effort", "Esfuerzo secundario": "Supporting effort", "Reserva": "Reserve", "Apoyo": "Support", "Seguridad": "Security",
+"Unidades por encima del 100 % en esta LA": "Units above 100 % in this COA", "Agrupación": "Grouping", "Cometido": "Role", "Composición": "Composition",
+"Las agrupaciones se empeñan en «Planes COA / ECOA» como una unidad y el motor las descompone en sus partes. La reserva no empeñada no entra en la estadística.": "Groupings are committed in “COA / ECOA plans” as one unit and the engine breaks them into their parts. An uncommitted reserve does not count in the statistics.",
+"F.E. supuesto: personalizado, pendiente de validación": "Assumed F.E.: custom, pending validation", "supuesto": "assumed",
+"F.E. supuesto: valor personalizado del planeador, pendiente de la tabla de analogías que valida el Departamento. Los productos lo indican.": "Assumed F.E.: the planner's custom value, pending the analogy table validated by the Department. The products show it.",
+"Incluye F.E. supuestos": "Includes assumed F.E.", "F.E. supuestos (sin validar)": "Assumed F.E. (not validated)", "Los porcentajes dependen de estos valores.": "The percentages depend on these values.",
+"{n} unidades con F.E. supuesto (personalizado, sin validar por el Departamento): los porcentajes dependen de esos valores.": "{n} units with an assumed F.E. (custom, not validated by the Department): the percentages depend on those values.",
+"Mando apoyado": "Supported commander", "Mandos que apoyan": "Supporting commanders", "Añadir mando que apoya": "Add supporting commander", "añadir…": "add…",
+"Apoyado": "Supported", "Apoyan": "Supporting", "Relaciones de apoyo por fase": "Support relationships by phase"
+});

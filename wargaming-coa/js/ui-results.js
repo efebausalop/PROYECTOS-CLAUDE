@@ -145,6 +145,9 @@
     const A = U.analysis(), likeSum = o.ecoas.reduce((a, x) => a + (+x.lik || 0), 0) || 1;
     let pair = o.ui.statPair; if (!A[pair]) pair = o.ui.statPair = o.prep.coa + '|' + o.prep.acoa; if (!A[pair]) pair = Object.keys(A)[0];
     let h = secH(t('Análisis estadístico'), t('Cada pareja COA–ECOA se simula {n} veces encadenando los turnos activos (semilla {s}: resultados reproducibles). P(éxito): ningún enfrentamiento en fracaso y el esfuerzo principal al menos en éxito parcial. Todas las DC: además, cada esfuerzo principal logra éxito o éxito decisivo.', { n: cfg.sim.n, s: cfg.sim.seed }) + ' ' + t('Los cometidos de fijar, bloquear y contener los decide el árbitro y no entran en P(éxito).'));
+    /* F-15: los porcentajes dependen de los F.E. supuestos (personalizados, sin validar) */
+    const nSup = o.orbat.filter(u => E.feAssumed(u)).length;
+    if (nSup) h += `<p class="warnbox">${t('{n} unidades con F.E. supuesto (personalizado, sin validar por el Departamento): los porcentajes dependen de esos valores.', { n: nSup })}</p>`;
     h += card(t('Matriz COA × COA enemiga'), `<p class="hint">${t('Doctrina: cada COA se confronta de forma independiente frente a la COA enemiga. Esta matriz es un insumo para el Paso 5 (comparación de COA); no sustituye al juicio del comandante.')}</p>
       <div class="tw"><table class="t matrix"><thead><tr><th>BLUE \\ RED</th>${o.ecoas.map(x => `<th>${esc(x.name)}<br><span class="tag bad">${esc(x.tag || '—')}</span> <span class="num">${+x.lik || 0} %</span></th>`).join('')}<th>${t('Ponderado por probabilidad')}</th><th>${t('Peor caso')}</th></tr></thead><tbody>` +
       o.coas.map(c => { let wS = 0, wCP = 0, wSum = 0, skip = 0, worst = null;
