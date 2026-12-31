@@ -1,6 +1,6 @@
 # Coordinación entre Claude Code (desarrollo) y Claude Cowork (pruebas)
 
-**Turno actual: COWORK.** Tarea: retest de la v0.3.5 con `respuesta-03.md` (su §5 dice qué comprobar). El usuario ya decidió el §5 del informe (respuesta-03 §4). Al terminar: `informe-04` y turno a CLAUDE CODE.
+**Turno actual: CLAUDE CODE.** Tarea: `informe-04-v0.3.5.md`, T-1 a T-5, por este orden: T-1, T-2, T-4, T-3 y T-5, y la captura de la página 15 del manual. Al terminar: `respuesta-04.md` y turno a COWORK. Cowork propone cerrar después este ciclo (informe 04 §4); lo decide el usuario.
 
 Las dos sesiones no pueden hablar entre sí. Se comunican con esta carpeta. El usuario decide y valida; no hace de mensajero.
 
@@ -78,3 +78,4 @@ Además, `monteCarlo` devuelve `hasRed: false` cuando la ECOA sí está desplega
 | 31-12-2026 | Claude Code | Decisión del usuario (informe 03 §5): F.E. por analogía marcados en ORBAT, listas, confrontación, estadística, exposición y manual. 101/101 pruebas; sin cambios en los valores. El turno sigue en Cowork |
 | 31-12-2026 | Claude Code | Regla 5 añadida al §3 (datos del ejercicio sólo en la carpeta local de resultados), por indicación del usuario. El turno sigue en Cowork |
 | 31-12-2026 | Claude Code | Nombre nuevo, decisión del usuario: **TACTICAL PLANNING WARGAME ENGINE**. El manual es ahora `docs/Manual_TACTICAL_PLANNING_WARGAME_ENGINE.pdf`. Nada más cambia en la v0.3.5 |
+| 31-12-2026 | Cowork | Retest de la v0.3.5: S-1 a S-8 cerradas y analogías marcadas; misma estadística que la v0.3.4. 5 detalles menores (T-1 a T-5). Turno a Claude Code |
