@@ -1,13 +1,34 @@
-# TACTICAL PLANNING WG SIMULATOR — v0.3.2
+# TACTICAL PLANNING WARGAME ENGINE — v0.3.5
 
 <img src="img/sello-256.webp" alt="Sello del Departamento de Guerra Anfibia" width="128">
 
-Departamento de Guerra Anfibia · EIMGAF. Manual de instrucciones: [docs/Manual_TACTICAL_PLANNING_WG_SIMULATOR.pdf](docs/Manual_TACTICAL_PLANNING_WG_SIMULATOR.pdf) (fuente editable: `docs/manual.html`).
+Departamento de Guerra Anfibia · EIMGAF. Manual de instrucciones: [docs/Manual_TACTICAL_PLANNING_WARGAME_ENGINE.pdf](docs/Manual_TACTICAL_PLANNING_WARGAME_ENGINE.pdf) (fuente editable: `docs/manual.html`).
 
 > **En desarrollo (v0.4):** plano con la COA superpuesta, regla de tiempos y acotación por método. Especificación y módulos iniciales en `v04-en-desarrollo/` (no se cargan en la app).
 
 
 Herramienta para el **Paso 4 del planeamiento OTAN (AJP-5(A) / APP-28(B) Anexo D)**: confrontación de las líneas de acción propias (**BLUE COA**) con las del adversario obtenidas en el IPOE (**RED COA / ECOA**).
+
+## Novedades de la v0.3.5
+
+- **Nombre nuevo:** TACTICAL PLANNING WARGAME ENGINE (antes TACTICAL PLANNING WG SIMULATOR).
+- **Cometidos con condición más claros.** La matriz y la exposición dicen qué deja fuera P(éxito): «sin contar 2 cometidos con condición: 1 cumplido, 1 pendiente». Si todo el esfuerzo principal de una LA son cometidos con condición, no se da porcentaje («—»). En la confrontación, un «fijar» ya no se presenta como un combate ganado: ratio y bajas en gris, sin barra, «según el árbitro».
+- **Entidad enemiga superior.** Se puede fijar un batallón aunque el F.E. esté en sus compañías, a mano y con la IA.
+- **Fase de cada turno.** Se elige en el propio turno. Si no, se toma la del evento crítico; por tiempo sólo se deduce con horas claras y sin empate.
+- **Organización operativa desde los documentos.** La IA trae las agrupaciones de cada LA, y la confrontación las nombra: «Agrupación Norte (Cía. A, Cía. B 45 %)».
+- **«Segregada a…»** guarda la unidad de destino («SEG → Grupo Z») y avisa si no se lee ni el origen ni el destino.
+- **Retirar plantilla por elemento:** lo que está en uso sale desmarcado y dice dónde se usa.
+- **F.E. por analogía.** Las unidades propias con un tipo de la tabla ST 100-3 se marcan «analogía», como los personalizados se marcan «supuesto», hasta que el Departamento valide las equivalencias. Ningún valor cambia.
+
+## Novedades de la v0.3.3 y la v0.3.4
+
+- **Terminología literal** del ORBAT sin sustituciones silenciosas; tablas del .docx, lectura de .pptx e imágenes.
+- **Despliegue rojo por pareja** LA × LAE; DSM con varias NAI y DP importados.
+- **Plano (beta)** con bandeja «sin situar» y arrastre, y **adjudicación por efectos** para los turnos sin combate.
+- **Fijar, bloquear y contener** como cometidos con condición que valora el árbitro, fuera de P(éxito).
+- **Organización operativa por LA** (agrupaciones que se empeñan como una unidad) y **mando apoyado y mandos que apoyan** por fase.
+- **F.E. supuestos** (personalizados) marcados en todos los productos; relación **«segregada de…»** y **«a disposición»**.
+- Éxito decisivo con bajas ≤ 15 %; porcentajes que nunca redondean a un 100 % que no sea exacto.
 
 ## Novedades de la v0.3.2
 
@@ -100,6 +121,10 @@ wargaming-coa/
     ├── ui-inputs.js          Datos, ORBAT, preparación, planes
     ├── ui-wargame.js         Confrontación, correlación, adjudicación, registros
     ├── ui-results.js         Resumen, estadística, datos y método, asistente
+    ├── ui-brief.js           Exposición al comandante
+    ├── ui-dsm.js             Matriz de apoyo a la decisión
+    ├── ui-plano.js           Plano (beta)
+    ├── time.js, geo.js       Lectura de tiempos y geometría del plano
     ├── templates.js          Plantillas de operaciones terrestres tácticas y lector de ORBAT
     ├── roles.js              Roles de la confrontación y aportaciones por función
     ├── ai.js                 Asistente de IA (claude.ai, API o manual) con validación
