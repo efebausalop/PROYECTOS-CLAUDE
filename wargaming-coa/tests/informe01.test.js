@@ -101,5 +101,38 @@ module.exports = async (ctx, assert) => {
     /* al borrar la COA, su despliegue de pareja desaparece */
     op.coas = [c2]; W.ensure(op); assert.deepStrictEqual(op.ecoas[0].pairs, []);
   });
+
+  ctx.test('F-10: lo que pone la plantilla queda marcado y se puede retirar sin romper referencias', () => {
+    ctx.need('WGModel');
+    const W = ctx.W, op = W.blankOp('Prueba F-10'); TP.apply(op, 'jointAmph');
+    assert.ok(op.inputs.criteria.length === 5 && op.inputs.criteria.every(x => x.tpl), 'criterios C1–C5 de plantilla');
+    assert.ok(op.turns.every(x => x.tpl) && op.ces.every(x => x.tpl));
+    /* el documento trae C1–C3 (modo combinar: mismos id → se actualizan, sin marca) */
+    ['C1', 'C2', 'C3'].forEach((id, i) => { op.inputs.criteria[i] = { id, name: 'Criterio ficticio ' + id, w: 2, q: '' }; });
+    assert.deepStrictEqual(TP.dropTemplate(op, 'criteria'), ['C4', 'C5']);
+    assert.deepStrictEqual(op.inputs.criteria.map(x => x.id), ['C1', 'C2', 'C3']);
+    /* turnos: al retirar los de plantilla desaparecen también de planes y confrontaciones */
+    const t0 = op.turns[0].id; op.coas[0].plan[t0] = { a: 'x', eng: [] }; op.ecoas[0].plan[t0] = { pre: '', r: '', place: [] };
+    op.ecoas[0].pairs = [{ coa: 'COA-1', plan: { [t0]: { pre: '', r: '', place: [] } } }];
+    op.turns.push({ id: 'tx', m: 'critical', label: 'Turno propio', title: '', time: '', ce: '', sim: true });
+    TP.dropTemplate(op, 'turns');
+    assert.deepStrictEqual(op.turns.map(x => x.id), ['tx']); assert.ok(!(t0 in op.coas[0].plan) && !(t0 in op.ecoas[0].plan) && !(t0 in op.ecoas[0].pairs[0].plan));
+    /* eventos críticos: se limpian las referencias de los turnos y la selección */
+    op.turns[0].ce = op.ces[0].id; TP.dropTemplate(op, 'ces'); assert.equal(op.turns[0].ce, ''); assert.deepStrictEqual(op.prep.ceSel, []);
+  });
+
+  ctx.test('F-14: un turno sin combate se adjudica por efectos y deja de bloquear el progreso', () => {
+    ctx.need('WGEngine', 'WGModel');
+    const E = ctx.G.WGEngine, W = ctx.W, cfg = ctx.cfg();
+    assert.equal(E.fxOutcome([]), ''); assert.equal(E.fxOutcome([{ txt: 'Control del mar', st: 'ok' }, { txt: 'Superioridad aérea local', st: '' }]), '', 'falta valorar una');
+    assert.equal(E.fxOutcome([{ txt: 'Control del mar', st: 'ok' }, { txt: 'Superioridad aérea local', st: 'ok' }]), 'SUCCESS');
+    assert.equal(E.fxOutcome([{ txt: 'Control del mar', st: 'ok' }, { txt: 'Amenaza costera neutralizada', st: 'part' }]), 'PARTIAL SUCCESS');
+    assert.equal(E.fxOutcome([{ txt: 'Control del mar', st: 'no' }, { txt: 'Amenaza costera neutralizada', st: 'ok' }]), 'FAILURE');
+    const op = W.blankOp('Prueba F-14'); TP.apply(op, 'jointAmph'); op.turns[0].sim = false; W.ensure(op);
+    const c = op.coas[0], e = op.ecoas[0], g = { turns: {} }, tid = op.turns[0].id;
+    let T = E.runPath(op, c, e, cfg, g).turns[0]; assert.equal(T.suggested, ''); assert.equal(T.counts, false);
+    g.turns[tid] = { fx: [{ txt: 'Control del mar', st: 'ok' }, { txt: 'Superioridad aérea local', st: 'part' }] };
+    T = E.runPath(op, c, e, cfg, g).turns[0]; assert.equal(T.suggested, 'PARTIAL SUCCESS'); assert.equal(T.byFx, true);
+  });
 };
 

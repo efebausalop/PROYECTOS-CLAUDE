@@ -408,3 +408,9 @@ tr.sel td { background: var(--blue-soft); }
 .pl-tagt { font: 600 11px var(--f-mono, monospace); fill: #fff; }
 .pl-dp { fill: var(--pl-paper); stroke: #8a6a00; stroke-width: 1.6; } .pl-dp.on { fill: var(--gold); }
 .pl-marg { font: 400 10px var(--f-mono, monospace); fill: var(--pl-ink2); }
+/* Plano: arrastre y bandeja «sin situar» (F-13) */
+.pl-drag { cursor: grab; touch-action: none; } .pl-drag:active { cursor: grabbing; }
+.pl-tray { fill: var(--pl-paper2); stroke: var(--pl-ink2); stroke-opacity: .35; stroke-dasharray: 4 4; }
+.pl-chip { fill: var(--pl-halo); stroke: var(--pl-ink2); stroke-width: 1.2; } .pl-chip.nai { stroke: var(--pl-nai); stroke-dasharray: 5 3; }
+/* Adjudicación por efectos (F-14) */
+.adj.fx .fxr { flex-wrap: nowrap; } .adj.fx .fxr .in { flex: 1 1 auto; min-width: 0; } .adj.fx .fxr .sl { flex: 0 0 9.5rem; }

@@ -54,6 +54,29 @@ const RESP = {
   await act.go('stats'); out.matrizDespues = await cells();
   await act.go('results'); out.dsm = await p.evaluate(() => ({ filas: WGUI.dsmRows(WGUI.op(), WGUI.game(false)).map(r => r.d.id + ':' + r.chk.map(c => c[1]).join('|')), avisoFalso: [...document.querySelectorAll('.tip-i')].some(x => /se responde en/.test(x.textContent)) }));
   out.dpActivados = await p.evaluate(() => [...document.querySelectorAll('.kpi')].map(k => k.innerText.replace(/\s+/g, ' ')).find(s => /DP/.test(s)));
+  /* F-10: segunda parte del documento en modo combinar, con criterios C1–C3 → se ofrece retirar C4 y C5 de la plantilla */
+  await act.go('ai'); await act.click('[data-a="aiOpen"][data-k="doc"]'); await p.locator('[data-ch="aiMerge"]').check();
+  await act.fill('#mbox textarea', 'ANEXO FICTICIO'); await act.click('[data-a="aiManual"]');
+  await act.fill('[data-live="aiPaste"]', JSON.stringify({ criteria: ['C1', 'C2', 'C3'].map(id => ({ id, name: 'Criterio ficticio ' + id, w: 2 })), reg: { nai: [{ id: 'NAI-5', loc: '' }] } })); await act.click('[data-a="aiParse"]');
+  out.ofertaPlantilla = await p.evaluate(() => [...document.querySelectorAll('#mbox .aiit summary')].map(x => x.innerText.replace(/\s+/g, ' ').trim()).filter(x => /plantilla/.test(x)));
+  await act.click('[data-a="aiApply"]');
+  out.criterios = await p.evaluate(() => WGUI.op().inputs.criteria.map(x => x.id + (x.tpl ? '*' : '')));
+  /* F-13: NAI-5 sin localización → bandeja «sin situar», no en el mar; arrastrarla la sitúa */
+  await p.evaluate(() => { WGUI.op().ui.plTurn = 1; WGUI.save(true); }); await act.go('plano');
+  out.plano = await p.evaluate(() => ({ bandeja: [...document.querySelectorAll('.pl-svg .pl-drag')].filter(g => +g.dataset.y > 0.97).map(g => g.dataset.pk), situadas: [...document.querySelectorAll('.pl-svg .pl-drag')].filter(g => +g.dataset.y <= 0.97).map(g => g.dataset.pk) }));
+  const chip = p.locator('.pl-svg .pl-drag[data-pk="nai:NAI-5"]'); await chip.scrollIntoViewIfNeeded(); const bx = await chip.boundingBox();
+  await p.mouse.move(bx.x + bx.width / 2, bx.y + bx.height / 2); await p.mouse.down(); await p.mouse.move(bx.x + 300, bx.y - 260, { steps: 6 }); await p.mouse.up();
+  out.naiArrastrada = await p.evaluate(() => WGUI.op().ui.plPos['nai:NAI-5']);
+  out.solapes = await p.evaluate(() => { const L = [...document.querySelectorAll('.pl-svg text.pl-cm, .pl-svg text.pl-ul')].map(x => x.getBBox()).filter(b => b.width);
+    let n = 0; L.forEach((a, i) => L.slice(i + 1).forEach(b => { if (a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y) n++; })); return n; });
+  await act.go('plano'); await p.screenshot({ path: require('path').join(require('os').tmpdir(), 'plano-informe01.png') });
+  /* F-14: el turno 1 no encadena y no tiene combate → adjudicación por efectos */
+  await p.evaluate(() => { const o = WGUI.op(); o.turns[0].sim = false; o.ui.wgTurn = 0; o.ui.cell = 'white'; WGUI.save(true); });
+  await act.go('wargame'); await act.click('[data-a="fxAdd"][data-v="Control del mar"]'); await act.click('[data-a="fxAdd"][data-v="Superioridad aérea local"]');
+  const sels = p.locator('.adj.fx select'); await act.sel('.adj.fx select >> nth=0', 'ok'); await sels.nth(0).dispatchEvent('change'); await act.sel('.adj.fx select >> nth=1', 'part'); await sels.nth(1).dispatchEvent('change');
+  out.efectos = await p.evaluate(() => document.querySelector('.resbox').innerText.replace(/\s+/g, ' ').slice(0, 80));
+  await act.click('.resbox [data-a="applySug"]');
+  out.resTurno1 = await p.evaluate(() => (WGUI.game(false).turns[WGUI.op().turns[0].id] || {}).res);
   for (const s of ['wargame', 'brief', 'plano', 'reg']) if (await p.locator(`button.nav[data-t="${s}"]`).count()) await act.go(s);
   out.errores = errors; console.log(JSON.stringify(out, null, 1)); await b.close();
 })();

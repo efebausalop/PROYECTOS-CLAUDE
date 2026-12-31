@@ -1195,3 +1195,16 @@ Object.assign(window.WGI18N.en, {
 "Fuerzas rojas sin oposición (desplegadas en sectores sin enfrentamiento de esta COA)": "Unopposed red forces (deployed in sectors without an engagement of this COA)",
 "Despliegue por turnos de {e} frente a {c}": "Turn deployment of {e} against {c}"
 });
+Object.assign(window.WGI18N.en, {
+"Adjudicación por efectos": "Effects-based adjudication", "por efectos": "by effects", "sin valorar": "not assessed", "Logrado": "Achieved", "Parcial": "Partial", "No logrado": "Not achieved",
+"Turno sin enfrentamientos que simular: el árbitro valora si se logran las condiciones o precondiciones del turno. Todas logradas → éxito; alguna no lograda → fracaso; en otro caso, éxito parcial.": "Turn without engagements to simulate: the umpire assesses whether the turn's conditions or preconditions are achieved. All achieved → success; any not achieved → failure; otherwise, partial success.",
+"Condición": "Condition", "Condición o precondición": "Condition or precondition", "Quitar": "Remove", "Otra condición": "Other condition",
+"Control del mar": "Sea control", "Superioridad aérea local": "Local air superiority", "Amenaza costera neutralizada": "Coastal threat neutralised", "Sugerido por los efectos": "Suggested by the effects",
+"{l}: sin adjudicar; los efectos sugieren «{r}».": "{l}: not adjudicated; the effects suggest “{r}”.",
+"{l}: sin adjudicar. Turno sin combate que simular: adjudíquelo por efectos (logrado, parcial, no logrado).": "{l}: not adjudicated. Turn without combat to simulate: adjudicate it by effects (achieved, partial, not achieved).",
+"Quedan elementos de la plantilla junto a los que trae el documento: se ofrece retirarlos («Retirar lo que queda de la plantilla»).": "Template items remain alongside those brought by the document: you can remove them (“Remove what is left of the template”).",
+"Retirar lo que queda de la plantilla": "Remove what is left of the template",
+"{k}: quedan elementos de la plantilla ({ids}) junto a los datos propios. Revíselos o retírelos.": "{k}: template items ({ids}) remain alongside your own data. Review or remove them.",
+"Eventos críticos": "Critical events", "Criterios": "Criteria"
+});
+

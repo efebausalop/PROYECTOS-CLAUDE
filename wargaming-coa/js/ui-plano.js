@@ -7,8 +7,10 @@
    - Por turno: unidades azules (enfrentamientos) y rojas (despliegue), ejes de
      movimiento desde el turno anterior, contactos con ratio y resultado del
      motor, NAI y DP activos en la ventana del turno.
-   Es un ESQUEMA, NO A ESCALA: la versión completa (SPEC-v04) permitirá
-   corregirlo arrastrando y poner una carta de fondo.
+   Es un ESQUEMA, NO A ESCALA. Las medidas de control y las NAI se pueden
+   arrastrar para corregir su posición; lo que no tiene localización queda en
+   la bandeja «sin situar» y se sitúa arrastrándolo (F-13, informe 01). La
+   versión completa (SPEC-v04) permitirá poner una carta de fondo.
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -17,6 +19,9 @@
   const W = 1000, H = 640, X0 = 110, X1 = 940;
   const ATK = ['hastyAtk', 'delibAtk', 'amphAslt', 'gapX', 'airAslt', 'urbanAtk', 'meeting'];
   const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  const TRAY = 58; /* alto de la bandeja «sin situar», bajo el esquema */
+  const ids = v => (global.WGModel && global.WGModel.idList ? global.WGModel.idList(v) : String(v || '').split(/[,;]/).map(x => x.trim()).filter(Boolean));
+  const posOf = (o, k) => ((o.ui && o.ui.plPos) || {})[k] || null;
   const RX = { sea: /^(mar|sea)\b|\bmar\b|\b[aá]rea de transporte|transport area|\baguas\b|fondeadero|offshore|\bAOA\b|zona mar[ií]tima/i, line: /^(PL|LD|LOA|FEBA|FLOT|BHL|LC|RFL)\b|^PL ?\d|^L[IÍ]NEA|^LINE\b|^RED LINE|^L[IÍ]NEA ROJA/i, beach: /playa|beach/i,
     obj: /^OBJ\b|objetivo|puerto|aer[oó]dromo|airfield/i, depth: /interior|objetivo|\bOBJ\b|retaguard|rear|reserv|profundidad|depth|cota|puerto/i, alias: s => new RegExp('^' + s + '\\b') };
   const winOf = s => { if (!TM || !s) return null; const r = TM.parse(String(s), { dayEnd: 'inclusive', hHour: 0 }); return r && r.ok ? r : null; };
@@ -65,13 +70,18 @@
       const y = sb ? sb.cy : 0.5; if (sb && (x < sb.x0 || x > sb.x1)) x = Math.min(sb.x1 - 0.05, Math.max(sb.x0 + 0.05, x));
       P[m] = { x, y, kind: RX.beach.test(m) ? 'beach' : RX.obj.test(m) ? 'obj' : 'pt', sec: sb ? sb.s.id : '' };
     });
+    /* posiciones fijadas a mano (arrastre) */
+    const secAt = (x, y) => Object.values(S).find(b => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1);
+    o.cm.filter(m => !(m in L) && !red(m)).forEach(m => { const q = posOf(o, 'cm:' + m); if (!q) return; const b = secAt(q.x, q.y);
+      P[m] = { x: q.x, y: q.y, kind: RX.beach.test(m) ? 'beach' : RX.obj.test(m) ? 'obj' : 'pt', sec: b ? b.s.id : (P[m] || {}).sec || '', manual: true }; });
     const unplaced = o.cm.filter(m => !(m in L) && !(m in P) && !red(m) && !o.sectors.some(s => RX.alias(s.id).test(m)));
     return { amph, attack, coast, S, L, P, TD, turns, unplaced };
   }
   const toks = s => norm(s).split(/[^A-Z0-9]+/).filter(w => w.length >= 5 && !['PLAYA', 'SECTOR', 'LINEA'].includes(w));
   function secByName(o, m) {
-    const k = norm(m).split(' (')[0].replace(/^PLAYA /, '').trim();
-    return o.sectors.find(s => norm(s.name).includes(k) || norm(m).includes(norm(s.name).split(' (')[0].replace(/^PLAYA /, '').trim())) ||
+    const k = norm(m).split(' (')[0].replace(/^PLAYA /, '').trim(), sk = s => norm(s.name).split(' (')[0].replace(/^PLAYA /, '').trim();
+    if (!k) return null; /* sin localización: no se adivina (F-13); antes, '' coincidía con el primer sector */
+    return o.sectors.find(s => norm(s.name).includes(k) || (sk(s) && norm(m).includes(sk(s)))) ||
       o.sectors.find(s => toks(s.name).some(w => toks(m).includes(w)));
   }
   function anchor(G, o, x, sector, side) {
@@ -94,35 +104,57 @@
       if (r.calc.contact) contacts.push({ x: a.x, y: a.y, label: en.label, r: E.fmtR(r.calc.rEff), req: E.fmtR(r.calc.req), res: (g && g.turns[T.t.id] && g.turns[T.t.id].ovr && (g.turns[T.t.id].ovr[en.id] || {}).res) || r.adj.outcome, me: en.me }); });
     T.warnings.forEach(w => { const b = G.S[w.sector]; w.units.forEach((id, k) => units.push({ u: um[id], x: b ? b.cx + 0.05 : 0.6, y: (b ? b.cy : 0.5) + (k - (w.units.length - 1) / 2) * 0.075, alone: true })); });
     const tw = winOf(T.t.time), act = x => tw && x && TM.overlap(tw.t0, tw.t1, x.t0, x.t1) > 0;
-    const naiAt = n => { const m = Object.keys(G.P).find(m => norm(n.loc).includes(norm(m).split(' (')[0])); if (m) return G.P[m];
+    const naiAt = n => { const q = posOf(o, 'nai:' + n.id); if (q) return { x: q.x, y: q.y, manual: true };
+      if (!String(n.loc || '').trim()) return null; /* F-13: NAI sin localización → «sin situar» */
+      const m = Object.keys(G.P).find(m => { const k = norm(m).split(' (')[0]; return k && norm(n.loc).includes(k); }); if (m) return G.P[m];
       const sc = secByName(o, n.loc), b = sc && G.S[sc.id]; return b ? { x: b.cx, y: b.cy } : null; };
     const nais = o.reg.nai.map(n => ({ n, on: act(winOf(n.time)), at: naiAt(n) }));
-    const dps = o.reg.dp.map(d => ({ d, on: act(winOf(d.win)), nai: nais.find(x => x.n.id === d.nai) }));
+    /* F-13: el DP se dibuja junto a la primera de sus NAI que esté situada; si ninguna lo está, queda «sin situar» */
+    const dps = o.reg.dp.map(d => ({ d, on: act(winOf(d.win)), nai: ids(d.nai).map(id => nais.find(x => x.n.id === id)).find(x => x && x.at) || null }));
     return { T, units, contacts, nais, dps, path };
   }
 
   /* ---------- dibujo ---------- */
   const px = f => (f * W).toFixed(1), py = f => (f * H).toFixed(1);
-  function symAt(u, x, y, size, cls) { if (!u) return ''; const s = C.sym(u, size).replace('<svg class="sym"', `<svg x="${(x * W - size / 2).toFixed(1)}" y="${(y * H - size / 2).toFixed(1)}"`); return `<g class="${cls || ''}">${s}<text x="${px(x)}" y="${(y * H + size / 2 + 9).toFixed(1)}" class="pl-ul">${esc(String(U.uname(u)).slice(0, 18))}</text></g>`; }
+  function symAt(u, x, y, size, cls, lab) { if (!u) return ''; const s = C.sym(u, size).replace('<svg class="sym"', `<svg x="${(x * W - size / 2).toFixed(1)}" y="${(y * H - size / 2).toFixed(1)}"`), nm = String(U.uname(u)).slice(0, 18), y0 = y * H + size / 2 + 9;
+    return `<g class="${cls || ''}">${s}<text x="${px(x)}" y="${(lab ? lab(x * W, y0, nm, 'middle', 5.2) : y0).toFixed(1)}" class="pl-ul"><title>${esc(U.uname(u))}</title>${esc(nm)}</text></g>`; }
+  /* Etiquetas sin solaparse: cada una busca el primer hueco libre desplazándose en vertical (F-13). */
+  function labeler() {
+    const B = [];
+    return (x, y, txt, anchor, cw) => { const w = String(txt).length * (cw || 7) + 6, h = 13, x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x;
+      for (const dy of [0, 14, -14, 28, -28, 42, -42, 56, -56]) { const y0 = y + dy - 10; if (!B.some(b => x0 < b[0] + b[2] && x0 + w > b[0] && y0 < b[1] + b[3] && y0 + h > b[1])) { B.push([x0, y0, w, h]); return y + dy; } }
+      B.push([x0, y - 10, w, h]); return y; };
+  }
+  const dragG = (k, x, y, inner) => `<g class="pl-drag" data-pk="${esc(k)}" data-x="${x.toFixed(4)}" data-y="${y.toFixed(4)}"><title>${esc(t('Arrastre para corregir la posición'))}</title>${inner}</g>`;
+  function trayItems(o, G, Sx) { return G.unplaced.map(m => ({ k: 'cm:' + m, l: m, nai: false })).concat(Sx ? Sx.nais.filter(n => !n.at).map(n => ({ k: 'nai:' + n.n.id, l: n.n.id, nai: true })) : []); }
   function draw(o, G, Sx, prev) {
-    let s = `<rect width="${W}" height="${H}" class="pl-paper"/>`;
+    const lab = labeler(), tray = trayItems(o, G, Sx), HH = H + (tray.length ? TRAY : 0);
+    let s = `<rect width="${W}" height="${HH}" class="pl-paper"/>`;
     if (G.amph) s += `<path d="M0 0 H${px(G.coast)} C${px(G.coast - 0.015)} ${H * 0.3} ${px(G.coast + 0.012)} ${H * 0.6} ${px(G.coast - 0.008)} ${H} H0 Z" class="pl-sea"/><text x="18" y="${H - 14}" class="pl-cm" style="fill:var(--pl-water-ink)">${t('MAR')}</text>`;
     Object.values(G.S).forEach((b, i) => { s += `<rect x="${px(b.x0)}" y="${py(b.y0)}" width="${px(b.x1 - b.x0)}" height="${py(b.y1 - b.y0)}" class="pl-sec ${b.sea ? 'sea' : i % 2 ? 'alt' : ''}"/><text x="${px(b.x0 + 0.015)}" y="${py(b.y0) * 1 + 22}" class="pl-secl">${esc(b.sea ? b.s.id : b.s.name)}</text>${b.sea ? `<title>${esc(b.s.name)}</title>` : ''}`; });
-    Object.keys(G.L).forEach(m => { const x = px(G.L[m]); s += `<line x1="${x}" y1="${py(0.04)}" x2="${x}" y2="${py(0.96)}" class="pl-line"/><text x="${x}" y="${py(0.035)}" class="pl-cm" text-anchor="middle">${esc(m)}</text>`; });
-    Object.keys(G.P).forEach(m => { const p = G.P[m];
-      if (p.kind === 'beach') s += `<line x1="${px(p.x - 0.004)}" y1="${py(p.y - 0.09)}" x2="${px(p.x - 0.004)}" y2="${py(p.y + 0.09)}" class="pl-beach"/>`;
-      else if (p.kind === 'obj') s += `<ellipse cx="${px(p.x)}" cy="${py(p.y)}" rx="58" ry="40" class="pl-obj"/>`;
-      else s += `<circle cx="${px(p.x)}" cy="${py(p.y)}" r="5" class="pl-pt"/>`;
-      s += `<text x="${px(p.x + (p.kind === 'beach' ? 0.012 : 0))}" y="${py(p.y) - (p.kind === 'obj' ? 46 : 12)}" class="pl-cm" text-anchor="${p.kind === 'beach' ? 'start' : 'middle'}">${esc(m)}</text>`; });
+    Object.keys(G.L).forEach(m => { const x = px(G.L[m]); s += `<line x1="${x}" y1="${py(0.04)}" x2="${x}" y2="${py(0.96)}" class="pl-line"/><text x="${x}" y="${lab(+x, 0.035 * H, m, 'middle').toFixed(1)}" class="pl-cm" text-anchor="middle">${esc(m)}</text>`; });
+    Object.keys(G.P).forEach(m => { const p = G.P[m]; let g = '';
+      if (p.kind === 'beach') g += `<line x1="${px(p.x - 0.004)}" y1="${py(p.y - 0.09)}" x2="${px(p.x - 0.004)}" y2="${py(p.y + 0.09)}" class="pl-beach"/>`;
+      else if (p.kind === 'obj') g += `<ellipse cx="${px(p.x)}" cy="${py(p.y)}" rx="58" ry="40" class="pl-obj"/>`;
+      else g += `<circle cx="${px(p.x)}" cy="${py(p.y)}" r="5" class="pl-pt"/>`;
+      const tx = (p.x + (p.kind === 'beach' ? 0.012 : 0)) * W, an = p.kind === 'beach' ? 'start' : 'middle';
+      g += `<text x="${tx.toFixed(1)}" y="${lab(tx, p.y * H - (p.kind === 'obj' ? 46 : 12), m, an).toFixed(1)}" class="pl-cm" text-anchor="${an}">${esc(m)}</text>`;
+      s += dragG('cm:' + m, p.x, p.y, g); });
     if (Sx) {
-      Sx.nais.forEach(n => { if (!n.at) return; s += `<ellipse cx="${px(n.at.x)}" cy="${py(n.at.y)}" rx="70" ry="48" class="pl-nai ${n.on ? 'on' : ''}"/><text x="${px(n.at.x)}" y="${py(n.at.y) + 62}" class="pl-cm" style="fill:var(--pl-nai)" text-anchor="middle">${esc(n.n.id)}</text>`; });
+      /* varias NAI en el mismo punto (misma localización): se reparten para que no se tapen */
+      const seen = {}; Sx.nais.forEach(n => { if (!n.at || n.at.manual) return; const k = n.at.x.toFixed(3) + ',' + n.at.y.toFixed(3), j = seen[k] = (seen[k] || 0) + 1; if (j > 1) n.at = { x: n.at.x + ((j - 1) % 3) * 0.05 * (j % 2 ? 1 : -1), y: n.at.y + Math.ceil((j - 1) / 2) * 0.06 * (j % 2 ? 1 : -1) }; });
+      Sx.nais.forEach(n => { if (!n.at) return; s += dragG('nai:' + n.n.id, n.at.x, n.at.y, `<ellipse cx="${px(n.at.x)}" cy="${py(n.at.y)}" rx="70" ry="48" class="pl-nai ${n.on ? 'on' : ''}"/><text x="${px(n.at.x)}" y="${lab(n.at.x * W, n.at.y * H + 62, n.n.id, 'middle').toFixed(1)}" class="pl-cm" style="fill:var(--pl-nai)" text-anchor="middle">${esc(n.n.id)}</text>`); });
       if (prev) Sx.units.forEach(a => { const b = prev.units.find(x => x.u && a.u && x.u.id === a.u.id); if (b && Math.hypot(a.x - b.x, a.y - b.y) > 0.02) s += `<path d="M${px(b.x)} ${py(b.y)} L${px(a.x)} ${py(a.y)}" class="pl-ax ${a.u.side === 'R' ? 'r' : 'b'}" marker-end="url(#pl-ah-${a.u.side === 'R' ? 'r' : 'b'})"/>`; });
-      Sx.units.forEach(a => { s += symAt(a.u, a.x, a.y, 30, (a.me ? 'pl-me' : '') + (a.alone ? ' pl-alone' : '')); });
+      Sx.units.forEach(a => { s += symAt(a.u, a.x, a.y, 30, (a.me ? 'pl-me' : '') + (a.alone ? ' pl-alone' : ''), lab); });
       Sx.contacts.forEach(c => { const cls = U.resCls(c.res), tw = (c.r.length + U.resL(c.res).length) * 7.2 + 24, tx = c.x * W + 14 + tw > W - 6 ? -14 - tw : 14; s += `<g transform="translate(${px(c.x)},${py(c.y) - 46})"><circle r="11" class="pl-ct"/><text y="4.5" text-anchor="middle" font-size="12">⚔</text><rect x="${tx}" y="-10" width="${tw}" height="20" rx="3" class="pl-tag ${cls}"/><text x="${tx + 6}" y="4" class="pl-tagt">${esc(c.r)} · ${esc(U.resL(c.res))}</text></g>`; });
-      Sx.dps.forEach(d => { const at = d.nai && d.nai.at; if (!at) return; s += `<g transform="translate(${px(at.x) * 1 + 52},${py(at.y) - 36})"><polygon points="0,-9 9,0 0,9 -9,0" class="pl-dp ${d.on ? 'on' : ''}"/><text x="12" y="4" class="pl-cm">${esc(d.d.id)}</text></g>`; });
+      Sx.dps.forEach(d => { const at = d.nai && d.nai.at; if (!at) return; const gx = at.x * W + 52, gy = lab(gx + 12, at.y * H - 32, d.d.id, 'start') - 4; s += `<g transform="translate(${gx.toFixed(1)},${gy.toFixed(1)})"><polygon points="0,-9 9,0 0,9 -9,0" class="pl-dp ${d.on ? 'on' : ''}"/><text x="12" y="4" class="pl-cm">${esc(d.d.id)}</text></g>`; });
     }
     s += `<text x="${W - 10}" y="${H - 8}" text-anchor="end" class="pl-marg">${t('ESQUEMA — NO A ESCALA')}${Sx ? ' · ' + esc(Sx.T.t.label) + ' · ' + esc(Sx.T.t.time) : ''}</text>`;
-    return `<svg class="pl-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('Plano esquemático de la operación'))}"><defs>
+    /* bandeja «sin situar»: lo que no tiene localización no se adivina; se arrastra al esquema para situarlo */
+    if (tray.length) { s += `<rect x="0" y="${H}" width="${W}" height="${TRAY}" class="pl-tray"/><text x="10" y="${H + 16}" class="pl-marg" style="text-anchor:start">${esc(t('SIN SITUAR — arrastre al esquema para situar'))}</text>`;
+      let x = 14; tray.forEach(it => { const w = it.l.length * 7 + 18; if (x + w > W - 8) return; const cx = x + w / 2, cy = H + 38;
+        s += dragG(it.k, cx / W, cy / H, `<rect x="${x}" y="${cy - 11}" width="${w}" height="20" rx="10" class="pl-chip${it.nai ? ' nai' : ''}"/><text x="${cx}" y="${cy + 3}" class="pl-cm" text-anchor="middle"${it.nai ? ' style="fill:var(--pl-nai)"' : ''}>${esc(it.l)}</text>`); x += w + 8; }); }
+    return `<svg class="pl-svg" viewBox="0 0 ${W} ${HH}" role="img" aria-label="${esc(t('Plano esquemático de la operación'))}"><defs>
       <marker id="pl-ah-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="pl-ahb"/></marker>
       <marker id="pl-ah-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="pl-ahr"/></marker></defs>${s}</svg>`;
   }
@@ -145,15 +177,33 @@
         ${Sx.T.warnings.length ? `<p class="warnbox">${t('Fuerzas rojas sin oposición')}: ${Sx.T.warnings.map(w => esc(w.sector)).join(', ')}</p>` : ''}
         <p class="small"><b>NAI:</b> ${nai || '—'} · <b>DP:</b> ${dp || '—'}</p>`, 'blue');
     }
-    h += `<p class="small muted">${t('Beta: el esquema se deduce de los datos y no está a escala. Medidas de control sin situar')}: ${G.unplaced.length ? esc(G.unplaced.join(', ')) : '—'}.</p>`;
+    const nU = Sx ? Sx.nais.filter(x => !x.at).map(x => x.n.id) : [], dU = Sx ? Sx.dps.filter(x => !x.nai).map(x => x.d.id) : [], man = Object.keys(o.ui.plPos || {}).length;
+    h += `<p class="small muted">${t('Beta: el esquema se deduce de los datos y no está a escala. Medidas de control sin situar')}: ${G.unplaced.length ? esc(G.unplaced.join(', ')) : '—'}.${Sx ? ` ${t('NAI sin situar')}: ${nU.length ? esc(nU.join(', ')) : '—'}. ${t('DP sin situar (ninguna de sus NAI está situada)')}: ${dU.length ? esc(dU.join(', ')) : '—'}.` : ''}
+      ${t('Arrastre las medidas y las NAI para corregir su posición.')}${man ? ` <button class="btn sm" data-a="plReset">${t('Restablecer posiciones ({n})', { n: man })}</button>` : ''}</p>`;
     return h;
   };
   U.A.plTurn = d => { U.op().ui.plTurn = +d.i; U.save(); U.render(); };
+  U.A.plReset = () => U.ask(t('¿Volver a las posiciones calculadas? Se pierden las que ha fijado arrastrando.'), () => { U.op().ui.plPos = {}; U.save(true); U.render(); });
+  /* Arrastre (ratón, lápiz o dedo): la posición se guarda en la operación; soltar en la bandeja la devuelve a «sin situar». */
+  if (typeof document !== 'undefined') {
+    let D = null;
+    const pt = (svg, e) => { const m = svg.getScreenCTM(); if (!m) return null; const q = svg.createSVGPoint(); q.x = e.clientX; q.y = e.clientY; return q.matrixTransform(m.inverse()); };
+    document.addEventListener('pointerdown', e => { const g = e.target.closest && e.target.closest('.pl-drag'); if (!g) return; const svg = g.ownerSVGElement, p = svg && pt(svg, e); if (!p) return;
+      D = { g, svg, p0: p, moved: false }; try { g.setPointerCapture(e.pointerId); } catch (_) { /* sin captura */ } e.preventDefault(); });
+    document.addEventListener('pointermove', e => { if (!D) return; const p = pt(D.svg, e); if (!p) return; const dx = p.x - D.p0.x, dy = p.y - D.p0.y; if (Math.hypot(dx, dy) > 3) D.moved = true; D.g.setAttribute('transform', `translate(${dx.toFixed(1)},${dy.toFixed(1)})`); });
+    document.addEventListener('pointerup', e => { if (!D) return; const d = D; D = null; const p = pt(d.svg, e); if (!d.moved || !p) { d.g.removeAttribute('transform'); return; }
+      const o = U.op(), k = d.g.dataset.pk, x = +d.g.dataset.x + (p.x - d.p0.x) / W, y = +d.g.dataset.y + (p.y - d.p0.y) / H; o.ui.plPos = o.ui.plPos || {};
+      if (y > 0.985) delete o.ui.plPos[k]; else o.ui.plPos[k] = { x: Math.min(0.99, Math.max(0.01, +x.toFixed(4))), y: Math.min(0.97, Math.max(0.02, +y.toFixed(4))) };
+      U.save(true); U.render(); });
+  }
 
   if (global.WGI18N) Object.assign(global.WGI18N.en, {
     'Plano (beta)': 'Map (beta)', 'MAR': 'SEA', 'Esquema': 'Sketch', 'ESQUEMA — NO A ESCALA': 'SKETCH — NOT TO SCALE', 'Plano esquemático de la operación': 'Schematic map of the operation',
     'Esquema generado automáticamente a partir de los sectores, las medidas de control y los planes por turno. Muestra la COA azul y la COA enemiga superpuestas turno a turno, con los contactos, las NAI y los DP activos.': 'Sketch generated automatically from the sectors, control measures and turn plans. It shows the blue COA and the enemy COA overlaid turn by turn, with contacts and active NAIs and DPs.',
     'No hay turnos activos.': 'There are no active turns.', 'mín': 'min', 'Sin contacto en este turno.': 'No contact in this turn.', 'Fuerzas rojas sin oposición': 'Unopposed red forces',
-    'Beta: el esquema se deduce de los datos y no está a escala. Medidas de control sin situar': 'Beta: the sketch is deduced from the data and is not to scale. Unplaced control measures'
+    'Beta: el esquema se deduce de los datos y no está a escala. Medidas de control sin situar': 'Beta: the sketch is deduced from the data and is not to scale. Unplaced control measures',
+    'Arrastre para corregir la posición': 'Drag to correct the position', 'SIN SITUAR — arrastre al esquema para situar': 'UNPLACED — drag onto the sketch to place',
+    'NAI sin situar': 'Unplaced NAI', 'DP sin situar (ninguna de sus NAI está situada)': 'Unplaced DP (none of its NAI is placed)', 'Arrastre las medidas y las NAI para corregir su posición.': 'Drag control measures and NAI to correct their position.',
+    'Restablecer posiciones ({n})': 'Reset positions ({n})', '¿Volver a las posiciones calculadas? Se pierden las que ha fijado arrastrando.': 'Go back to the computed positions? The ones you set by dragging will be lost.'
   });
 })(typeof window !== 'undefined' ? window : globalThis);

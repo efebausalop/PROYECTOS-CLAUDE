@@ -128,6 +128,8 @@
     op.coas = [{ id: 'COA-1', name: 'COA 1', stmt: '', plan: {} }, { id: 'COA-2', name: 'COA 2', stmt: '', plan: {} }];
     op.prep.coa = 'COA-1'; op.prep.acoa = 'ECOA-1';
     op.ui.planTurn = op.turns[0] ? op.turns[0].id : '';
+    /* F-10: lo que pone la plantilla queda marcado (tpl) para distinguirlo de lo que se importa o escribe después */
+    [op.sectors, op.phases, op.turns, op.ces, op.prep.assumptions, op.inputs.criteria, P.ccir ? op.reg.ccir : [], op.coas, op.ecoas].forEach(xs => xs.forEach(x => { x.tpl = true; }));
     return op;
   }
 
@@ -239,5 +241,22 @@
   const docHtmlToText = html => markupToText(html, HTML_M, false, '\n\n');
   const pptxXmlToText = xml => markupToText(xml, PPTX_M, true, '\n');
 
-  global.WGTemplates = { LIST, apply, parseOrbat, normOrbat, docHtmlToText, pptxXmlToText };
+  /* F-10: listas de la operación que una plantilla rellena, con la sección donde se editan */
+  const TPL_KINDS = [['sectors', 'Sectores / corredores / fajas', 'inputs', o => o.sectors], ['phases', 'Fases de la operación', 'inputs', o => o.phases],
+    ['turns', 'Turnos y métodos', 'wargame', o => o.turns], ['ces', 'Eventos críticos', 'prep', o => o.ces], ['criteria', 'Criterios', 'inputs', o => o.inputs.criteria],
+    ['ccir', 'CCIR', 'reg', o => o.reg.ccir], ['as', 'Supuestos', 'prep', o => o.prep.assumptions], ['coas', 'COA propias', 'inputs', o => o.coas], ['ecoas', 'COA enemigas (IPOE)', 'inputs', o => o.ecoas]];
+  /* Retira de una lista los elementos de plantilla y limpia lo que los cita. Devuelve los id retirados. */
+  function dropTemplate(o, kind) {
+    const K = TPL_KINDS.find(k => k[0] === kind); if (!K) return [];
+    const xs = K[3](o), gone = xs.filter(x => x.tpl), ids = new Set(gone.map(x => x.id)); if (!gone.length) return [];
+    const keep = xs.filter(x => !x.tpl); xs.length = 0; keep.forEach(x => xs.push(x));
+    if (kind === 'turns') { o.coas.forEach(c => ids.forEach(id => { delete c.plan[id]; })); o.ecoas.forEach(e => [e.plan || {}].concat((e.pairs || []).map(p => p.plan || {})).forEach(pl => ids.forEach(id => { delete pl[id]; })));
+      Object.values(o.games || {}).forEach(g => ids.forEach(id => { delete g.turns[id]; })); if (ids.has(o.ui.planTurn)) o.ui.planTurn = o.turns[0] ? o.turns[0].id : ''; o.ui.wgTurn = 0; }
+    if (kind === 'ces') { o.turns.forEach(x => { if (ids.has(x.ce)) x.ce = ''; }); o.prep.ceSel = o.prep.ceSel.filter(id => !ids.has(id)); }
+    if (kind === 'coas' || kind === 'ecoas') { const j = kind === 'coas' ? 0 : 1; Object.keys(o.games || {}).forEach(k => { if (ids.has(k.split('|')[j])) delete o.games[k]; });
+      if (kind === 'coas' && ids.has(o.prep.coa)) o.prep.coa = o.coas[0] ? o.coas[0].id : ''; if (kind === 'ecoas' && ids.has(o.prep.acoa)) o.prep.acoa = o.ecoas[0] ? o.ecoas[0].id : ''; }
+    return [...ids];
+  }
+
+  global.WGTemplates = { LIST, apply, parseOrbat, normOrbat, docHtmlToText, pptxXmlToText, TPL_KINDS, dropTemplate };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -231,7 +231,8 @@
     if (c && e) {
       const path = U.pathFor(c, e, g);
       path.turns.forEach(T => { const gt = g.turns[T.t.id] || {};
-        if (!gt.res) it.push(['warn', 'wargame', t('{l}: sin adjudicar.', { l: T.t.label })]);
+        if (!gt.res && (!T.counts || T.byFx)) it.push(['warn', 'wargame', T.suggested && T.byFx ? t('{l}: sin adjudicar; los efectos sugieren «{r}».', { l: T.t.label, r: U.resL(T.suggested) }) : t('{l}: sin adjudicar. Turno sin combate que simular: adjudíquelo por efectos (logrado, parcial, no logrado).', { l: T.t.label })]);
+        else if (!gt.res) it.push(['warn', 'wargame', t('{l}: sin adjudicar.', { l: T.t.label })]);
         /* Confrontar de verdad: un turno adjudicado sin reacción roja o sin contrarreacción azul no se ha jugado */
         else if (T.results.length && !String((U.redPlan(e, c)[T.t.id] || {}).r || '').trim()) it.push(['warn', 'wargame', t('{l}: adjudicado sin reacción roja registrada. La célula roja debe jugar su reacción antes del árbitro.', { l: T.t.label })]);
         else if (T.results.length && !String(gt.cr || '').trim()) it.push(['info', 'wargame', t('{l}: sin contrarreacción azul registrada.', { l: T.t.label })]);
@@ -243,6 +244,9 @@
         if (T.bcpCalc != null && T.bcpCalc * 100 < o.ffir) it.push(['warn', 'wargame', t('{l}: potencia azul calculada {v} % — FFIR-1.', { l: T.t.label, v: Math.round(T.bcpCalc * 100) })]);
       });
     }
+    /* F-10: elementos de la plantilla mezclados con datos propios en la misma lista */
+    const TK = (global.WGTemplates || {}).TPL_KINDS || [];
+    TK.forEach(k => { const xs = k[3](o) || []; if (xs.some(x => x.tpl) && xs.some(x => !x.tpl)) it.push(['info', k[2], t('{k}: quedan elementos de la plantilla ({ids}) junto a los datos propios. Revíselos o retírelos.', { k: t(k[1]), ids: xs.filter(x => x.tpl).map(x => x.id).join(', ') })]); });
     o.prep.assumptions.filter(a => a.status === 'INVALID').forEach(a => it.push(['bad', 'prep', a.id + ' ' + t('INVÁLIDO') + ' → ' + a.fail]));
     o.inputs.est.filter(x => /^Not/.test(x.status)).forEach(x => it.push(['warn', 'inputs', x.fn + ': ' + t(x.status === 'Not supportable' ? 'No sostenible' : 'No sostenible sin reabastecimiento') + '.']));
     o.reg.ccir.filter(x => x.type === 'PIR' && !x.nai).forEach(x => it.push(['warn', 'reg', t('{i} sin NAI que lo responda.', { i: x.id })]));

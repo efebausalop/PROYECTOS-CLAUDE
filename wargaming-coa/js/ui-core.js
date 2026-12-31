@@ -240,6 +240,8 @@
     const scope = el.dataset.s, v = coerce(el);
     if (scope === 'cfg' && el.dataset.num && v === '') return;
     setP(rootOf(scope), el.dataset.b, v);
+    /* F-10: un elemento de plantilla que el usuario edita pasa a ser suyo */
+    if (!scope && final) { let x = rootOf(scope); for (const k of String(el.dataset.b).split('.')) { if (!x || typeof x !== 'object') break; if (x.tpl) { delete x.tpl; break; } x = x[k]; } }
     if (el.tagName === 'SELECT') el.className = 'sl ' + statusCls(v);
     if (el.dataset.b === 'meta.title' && !scope) { $('opTitle').textContent = el.value; }
     save();

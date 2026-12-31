@@ -225,7 +225,7 @@ Criterios: ORBAT hasta batallón o compañía, ambos bandos; asigna a cada unida
 En operaciones conjuntas o anfibias incluye también las unidades navales, aéreas, de operaciones especiales y de apoyo con su componente (comp) y su relación de mando o apoyo con la superior (rel: OPCOM, OPCON, TACOM, TACON, ADCON, agregada, DS, GS, R, GSR o en apoyo). Buques y aeronaves: ech "none" y, salvo que combatan en el punto de contacto terrestre, sin frT (su efecto se recoge con el modificador de fuegos o en la matriz de sincronización).
 Escalones españoles: escuadra = team; pelotón = squad; sección (Sc.) = platoon; compañía, batería o escuadrón = company; batallón o grupo = battalion; regimiento, tercio o agrupación = regiment; brigada = brigade. Mandos y agrupaciones navales (grupo de tareas, CTG, TF, TG o TU con número): ech "none". Si el documento no da el tipo o el escalón, usa type "unk" y ech "none": no supongas infantería ni batallón. Las fases, líneas y medidas de control se copian con su denominación original (p. ej. «Línea de cabeza de playa», «Área de transporte», «FSCL»). Los turnos deben seguir la lógica de la operación (eventos críticos, fajas, cajas o avenidas). "sim": false en los turnos que no son un combate terrestre medible por correlación de fuerzas (conformación, acciones navales, aéreas o de operaciones especiales): se confrontan igual, pero no encadenan bajas ni cuentan en la estadística. No resumas en exceso las COA: conserva unidades, tareas y secuencia.
 Enumeraciones: ${JSON.stringify(ENUMS())}
-Operación actual (para no duplicar): ${JSON.stringify(Object.assign({ title: o.meta.title, sectors: o.sectors, turns: o.turns.map(x => x.id + ' ' + x.label) }, AI.cur && AI.cur.merge && AI.cur.target !== 'new' ? { orbat: o.orbat.slice(0, 200).map(u => u.id + ' ' + u.name), coas: o.coas.map(c => c.id + ' ' + c.name), ecoas: o.ecoas.map(e => e.id + ' ' + e.name), dp: o.reg.dp.map(d => d.id), ccir: o.reg.ccir.map(c => c.id), nai: o.reg.nai.map(c => c.id) } : {}))}${AI.cur && AI.cur.merge && AI.cur.target !== 'new' ? '\nEste DOCUMENTO es una PARTE de la operación ya cargada: devuelve sólo lo que aporta, reutiliza los id existentes para referirte a unidades superiores, sectores, turnos, DP, CCIR y NAI, y usa id nuevos sólo para elementos nuevos.' : ''}
+Operación actual (para no duplicar): ${JSON.stringify(Object.assign({ title: o.meta.title, sectors: o.sectors.map(x => ({ id: x.id, name: x.name })), turns: o.turns.map(x => x.id + ' ' + x.label) }, AI.cur && AI.cur.merge && AI.cur.target !== 'new' ? { orbat: o.orbat.slice(0, 200).map(u => u.id + ' ' + u.name), coas: o.coas.map(c => c.id + ' ' + c.name), ecoas: o.ecoas.map(e => e.id + ' ' + e.name), dp: o.reg.dp.map(d => d.id), ccir: o.reg.ccir.map(c => c.id), nai: o.reg.nai.map(c => c.id) } : {}))}${AI.cur && AI.cur.merge && AI.cur.target !== 'new' ? '\nEste DOCUMENTO es una PARTE de la operación ya cargada: devuelve sólo lo que aporta, reutiliza los id existentes para referirte a unidades superiores, sectores, turnos, DP, CCIR y NAI, y usa id nuevos sólo para elementos nuevos.' : ''}
 DOCUMENTO:
 """
 ${inp}
@@ -437,6 +437,17 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
         /* F-12: los DP importados quedan seleccionados para la confrontación, como los eventos críticos */
         if (k === 'dp') o.prep.dpSel = Array.from(new Set(o.prep.dpSel.filter(id => o.reg.dp.some(d => d.id === id)).concat(o.reg.dp.filter(d => xs.some(x => String(x.id) === d.id)).map(d => d.id)))); }); });
     if (arr(j.assumptions).length) it('as', t('Supuestos'), j.assumptions.length, li(j.assumptions, a => a.id + ' · ' + a.text), () => { o.prep.assumptions = put(o.prep.assumptions, j.assumptions.map((a, i) => ({ id: a.id || 'A' + (i + 1), text: a.text || '', fail: a.fail || '', status: 'UNTESTED' }))); });
+    /* F-10: al combinar, lo que queda de la plantilla en las listas que trae el documento se ofrece para retirarlo
+       (sólo en las listas cuya importación está marcada; se aplica después de importar). */
+    if (MG && TP.dropTemplate) {
+      const src = { sectors: [j.sectors, 'sectors'], phases: [j.phases, 'phases'], turns: [j.turns, 'turns'], ces: [j.ces, 'ces'], criteria: [j.criteria, 'cpg'], ccir: [j.reg && j.reg.ccir, 'reg-ccir'], as: [j.assumptions, 'as'], coas: [j.coas, 'coas'], ecoas: [j.ecoas, 'ecoas'] };
+      const left = TP.TPL_KINDS.filter(k => arr((src[k[0]] || [])[0]).length).map(k => { const ids = new Set(arr(src[k[0]][0]).map(x => String(x && x.id != null ? x.id : ''))); return [k, k[3](o).filter(x => x.tpl && !ids.has(String(x.id)))]; }).filter(x => x[1].length);
+      if (left.length) {
+        warn.push(t('Quedan elementos de la plantilla junto a los que trae el documento: se ofrece retirarlos («Retirar lo que queda de la plantilla»).'));
+        it('tplx', t('Retirar lo que queda de la plantilla'), left.reduce((a, x) => a + x[1].length, 0), li([].concat(...left.map(([k, xs]) => xs.map(x => t(k[1]) + ': ' + x.id + (x.name || x.title || x.n || x.q ? ' · ' + short(x.name || x.title || x.n || x.q, 60) : '')))), x => x),
+          () => left.forEach(([k]) => { const sel = items.find(x => x.k === src[k[0]][1]); if (sel && sel.on) TP.dropTemplate(o, k[0]); }));
+      }
+    }
     return { warn, notes: j.notes, items };
   }
 

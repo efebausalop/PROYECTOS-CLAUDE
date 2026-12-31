@@ -75,9 +75,9 @@
         </section>
         <section class="cell white">
           <h3>${t('Célula blanca · Árbitro')}</h3>
-          <div class="stack${cls('arb')}">${engCards}</div>
+          <div class="stack${cls('arb')}">${engCards}${!T.counts || !T.results.length || !T.results.some(r => r.calc.contact) ? fxBox(o, g, tt, T) : ''}</div>
           <p class="small muted">${t('Probabilidades: {n} simulaciones Monte Carlo desde el estado adjudicado al inicio del turno (σ = {s}).', { n: mc.n, s: U.cfg().sim.sigma })}</p>
-          <div class="resbox"><div class="row between"><span class="fl nm">${t('Resultado del turno')}</span>${sug ? `<span class="small">${t('Sugerido por el motor')}: ${U.resTag(sug)} ${gt.res !== sug ? `<button class="btn sm" data-a="applySug" data-id="${esc(tt.id)}" data-v="${esc(sug)}">${t('Aplicar')}</button>` : ''}</span>` : ''}</div>
+          <div class="resbox"><div class="row between"><span class="fl nm">${t('Resultado del turno')}</span>${sug ? `<span class="small">${T.byFx ? t('Sugerido por los efectos') : t('Sugerido por el motor')}: ${U.resTag(sug)} ${gt.res !== sug ? `<button class="btn sm" data-a="applySug" data-id="${esc(tt.id)}" data-v="${esc(sug)}">${t('Aplicar')}</button>` : ''}</span>` : ''}</div>
             ${fSel('turns.' + tt.id + '.res', [['', '—']].concat(C.RESULTS.map(x => [x, U.resL(x)])), 'self', '', 'g')}</div>
           <div class="g2 tight"><div><label class="fl">${t('Punto de decisión')}</label>${fSel(gp + '.dp', O.dp(), '', '', 'g')}</div><div><label class="fl">CCIR</label>${fSel(gp + '.ccir', O.ccir(), '', '', 'g')}</div></div>
           <label class="fl">${t('Observaciones / hechos confirmados')}</label>${fTa(gp + '.rem', 3, '', '', 'g')}
@@ -92,6 +92,18 @@
         </section>
       </div>${U.rolePanel ? U.rolePanel(o, g, tt) : ''}
       <div class="g2"><div>${card(t('Fuerzas propias en contacto tras el turno'), `<div class="strip">${strip('B')}</div>`, 'blue', `<span class="muted small">${t('Línea: FFIR-1 ({n} %)', { n: o.ffir })}</span>`)}</div><div>${card(t('Fuerzas adversarias en contacto tras el turno'), `<div class="strip">${strip('R')}</div>`, 'red')}</div></div>`;
+  }
+
+  /* F-14: adjudicación por efectos para turnos sin enfrentamientos que simular (conformación, control del mar…) */
+  const FX_SUG = ['Control del mar', 'Superioridad aérea local', 'Amenaza costera neutralizada'];
+  function fxBox(o, g, tt, T) {
+    const gt = gturn(g, tt.id), fx = gt.fx || [], gp = 'turns.' + tt.id + '.fx.', out = E.fxOutcome(fx);
+    const opts = [['', '— ' + t('sin valorar')]].concat(Object.keys(E.FX).map(k => [k, t(E.FX[k])]));
+    const left = FX_SUG.filter(x => !fx.some(f => String(f.txt).trim().toLowerCase() === t(x).toLowerCase()));
+    return `<div class="adj fx"><div class="row between"><b>${t('Adjudicación por efectos')}</b>${out ? U.resTag(out, t('por efectos')) : `<span class="tag">${t('sin valorar')}</span>`}</div>
+      <p class="small muted">${t('Turno sin enfrentamientos que simular: el árbitro valora si se logran las condiciones o precondiciones del turno. Todas logradas → éxito; alguna no lograda → fracaso; en otro caso, éxito parcial.')}</p>
+      ${fx.map((f, k) => `<div class="row fxr">${fIn(gp + k + '.txt', t('Condición o precondición'), 'aria-label="' + t('Condición') + '"', 'g', 'self')}${fSel(gp + k + '.st', opts, 'self', '', 'g')}<button class="btn ghost sm" data-a="fxDel" data-id="${esc(tt.id)}" data-k="${k}" aria-label="${t('Quitar')}">✕</button></div>`).join('')}
+      <div class="row">${left.map(x => `<button class="btn sm" data-a="fxAdd" data-id="${esc(tt.id)}" data-v="${esc(t(x))}">＋ ${esc(t(x))}</button>`).join('')}<button class="btn sm" data-a="fxAdd" data-id="${esc(tt.id)}" data-v="">＋ ${t('Otra condición')}</button></div></div>`;
   }
 
   function engCard(o, g, tt, r, m, umap) {
@@ -318,6 +330,8 @@
       const cur = d.f === 'r' ? ((U.redPlan(U.ecoa(), U.coa())[x.id] || {}).r || '') : (gturn(U.game(true), x.id).cr || '');
       if (cur.trim()) U.ask(t('¿Sustituir el texto actual por la sugerencia?'), apply); else apply(); },
     applySug: d => { gturn(U.game(true), d.id).res = d.v; U.save(true); U.render(); },
+    fxAdd: d => { const gt = gturn(U.game(true), d.id); gt.fx = gt.fx || []; gt.fx.push({ txt: d.v || '', st: '' }); U.save(true); U.render(); },
+    fxDel: d => { const gt = gturn(U.game(true), d.id); (gt.fx || []).splice(+d.k, 1); U.save(true); U.render(); },
     clearOvr: d => { const gt = gturn(U.game(true), d.id); if (gt.ovr) delete gt.ovr[d.e]; if (gt.mods) delete gt.mods[d.e]; U.save(true); U.render(); },
     engFR: d => { const o = U.op(), x = fromTurnEngagement(d.id, d.e); if (!x || !x.r) return; const um = x.path.umap, row = (b, side) => { const u = um[b.u]; return { n: (+u.frQ || 1) * ((b.pct == null || b.pct === '' ? 100 : +b.pct) / 100), s: +(x.T.startStr[b.u] || 0).toFixed(2), t: u.frT, fe: +u.frFE || 0, lbl: u.name }; };
       o.fr.f = x.r.x.blue.map(b => row(b)); o.fr.e = x.r.x.red.map(b => row(b)); o.fr.name = x.T.t.label + ' — ' + x.r.x.eng.label; o.fr.turn = d.id;

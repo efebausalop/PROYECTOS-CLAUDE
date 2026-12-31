@@ -189,6 +189,15 @@
     return out;
   }
 
+  /* F-14: adjudicación por efectos (turnos de conformación, sin enfrentamientos que simular). Cada condición o
+     precondición se valora como lograda (ok), parcial (part) o no lograda (no). Todas logradas → éxito; alguna no
+     lograda → fracaso; si no, éxito parcial. Mientras quede alguna sin valorar no hay sugerencia. */
+  const FX = { ok: 'Logrado', part: 'Parcial', no: 'No logrado' };
+  function fxOutcome(fx) {
+    const L = (Array.isArray(fx) ? fx : []).filter(x => x && String(x.txt || '').trim()); if (!L.length || L.some(x => !FX[x.st])) return '';
+    return L.some(x => x.st === 'no') ? 'FAILURE' : L.every(x => x.st === 'ok') ? 'SUCCESS' : 'PARTIAL SUCCESS';
+  }
+
   function worstME(results) {
     const pool0 = results.filter(o => o.adj.outcome !== NC);
     const me = pool0.filter(o => o.x.eng.me), pool = me.length ? me : pool0;
@@ -226,7 +235,7 @@
       const blueIds = new Set(), meIds = new Set(), redIds = new Set();
       results.forEach(o => { o.x.blue.forEach(b => { blueIds.add(b.u); if (o.x.eng.me) meIds.add(b.u); }); o.x.red.forEach(b => redIds.add(b.u)); });
       const avg = ids => { const a = [...ids]; return a.length ? a.reduce((acc, id) => acc + (endStr[id] || 0), 0) / a.length : null; };
-      turns.push({ t, index: i, counts, results, warnings: built.warnings, startStr, endStr, suggested: worstME(results),
+      turns.push({ t, index: i, counts, results, warnings: built.warnings, startStr, endStr, suggested: worstME(results) || fxOutcome(gt && gt.fx), byFx: !worstME(results) && !!fxOutcome(gt && gt.fx),
         bcpCalc: avg(meIds.size ? meIds : blueIds), rcpCalc: avg(allRed.size ? allRed : redIds), rcpTurn: avg(redIds) });
       if (counts) steps.push({ label: t.label, id: t.id, str: Object.assign({}, str) });
     });
@@ -307,5 +316,5 @@
   }
 
   global.WGEngine = { OUT, NC, RANK, DEFAULT_CONFIG, fmtR, dmgAt, unitFE, unitMap, initialStr, outcomeOf, modFactor,
-    activeTurns, simTurns, redPair, redPlan, buildEngagements, evalEngagement, applyLosses, runPath, monteCarlo, analyseAll, rollEngagement, mulberry32 };
+    activeTurns, simTurns, redPair, redPlan, fxOutcome, FX, buildEngagements, evalEngagement, applyLosses, runPath, monteCarlo, analyseAll, rollEngagement, mulberry32 };
 })(typeof window !== 'undefined' ? window : globalThis);
