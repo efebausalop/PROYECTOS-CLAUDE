@@ -247,10 +247,11 @@
     ['turns', 'Turnos y métodos', 'wargame', o => o.turns], ['ces', 'Eventos críticos', 'prep', o => o.ces], ['criteria', 'Criterios', 'inputs', o => o.inputs.criteria],
     ['ccir', 'CCIR', 'reg', o => o.reg.ccir], ['as', 'Supuestos', 'prep', o => o.prep.assumptions], ['coas', 'COA propias', 'inputs', o => o.coas], ['ecoas', 'COA enemigas (IPOE)', 'inputs', o => o.ecoas]];
   /* Retira de una lista los elementos de plantilla y limpia lo que los cita. Devuelve los id retirados. */
-  function dropTemplate(o, kind) {
+  function dropTemplate(o, kind, only) {
     const K = TPL_KINDS.find(k => k[0] === kind); if (!K) return [];
-    const xs = K[3](o), gone = xs.filter(x => x.tpl), ids = new Set(gone.map(x => x.id)); if (!gone.length) return [];
-    const keep = xs.filter(x => !x.tpl); xs.length = 0; keep.forEach(x => xs.push(x));
+    const pick = x => x.tpl && (!only || only.has(x.id)); /* S-1: sólo los elegidos */
+    const xs = K[3](o), gone = xs.filter(pick), ids = new Set(gone.map(x => x.id)); if (!gone.length) return [];
+    const keep = xs.filter(x => !pick(x)); xs.length = 0; keep.forEach(x => xs.push(x));
     if (kind === 'turns') { o.coas.forEach(c => ids.forEach(id => { delete c.plan[id]; })); o.ecoas.forEach(e => [e.plan || {}].concat((e.pairs || []).map(p => p.plan || {})).forEach(pl => ids.forEach(id => { delete pl[id]; })));
       Object.values(o.games || {}).forEach(g => ids.forEach(id => { delete g.turns[id]; })); if (ids.has(o.ui.planTurn)) o.ui.planTurn = o.turns[0] ? o.turns[0].id : ''; o.ui.wgTurn = 0; }
     if (kind === 'ces') { o.turns.forEach(x => { if (ids.has(x.ce)) x.ce = ''; }); o.prep.ceSel = o.prep.ceSel.filter(id => !ids.has(id)); }
@@ -265,7 +266,25 @@
   const dropDefault = kind => !!DROP_DEFAULT[kind];
   /* Lo que queda de la plantilla, por lista: [[kind, etiqueta, elementos]] */
   const templateLeft = o => TPL_KINDS.map(k => [k[0], k[1], k[3](o).filter(x => x.tpl)]).filter(x => x[2].length);
-  const dropAllTemplate = o => templateLeft(o).reduce((a, x) => a.concat(dropTemplate(o, x[0]).map(id => x[0] + ':' + id)), []);
+  /* S-1: sel = ['kind:id', …] elegidos; sin sel, todo lo que queda de la plantilla */
+  const dropAllTemplate = (o, sel) => { const S = sel ? new Set(sel) : null;
+    return templateLeft(o).reduce((a, x) => { const only = S ? new Set(x[2].filter(y => S.has(x[0] + ':' + y.id)).map(y => y.id)) : null;
+      return only && !only.size ? a : a.concat(dropTemplate(o, x[0], only).map(id => x[0] + ':' + id)); }, []); };
+  /* S-1: qué elementos de la plantilla usa algo propio (turnos, planes, registros): { 'kind:id': 'motivo' } */
+  function templateUse(o) {
+    const U = {}, add = (k, id, why) => { if (id) { const key = k + ':' + id; U[key] = U[key] ? (U[key].includes(why) ? U[key] : U[key] + ', ' + why) : why; } };
+    const own = o.turns.filter(x => !x.tpl);
+    (o.coas || []).forEach(c => Object.keys(c.plan || {}).forEach(tid => { const eng = (c.plan[tid] || {}).eng || [];
+      eng.forEach(e => add('sectors', e.sector, 'planes')); if (eng.length) add('turns', tid, 'planes'); }));
+    (o.coas || []).forEach(c => { if (((c.org || []).length) || Object.values(c.plan || {}).some(p => (p.eng || []).length)) add('coas', c.id, 'planes'); });
+    (o.ecoas || []).forEach(e => [e.plan || {}].concat((e.pairs || []).map(p => p.plan || {})).forEach(pl => Object.keys(pl).forEach(tid => { const pc = (pl[tid] || {}).place || [];
+      pc.forEach(p => add('sectors', p.sector, 'despliegues')); if (pc.length) { add('turns', tid, 'despliegues'); add('ecoas', e.id, 'despliegues'); } })));
+    Object.values(o.games || {}).forEach(g => Object.keys(g.turns || {}).forEach(tid => { const gt = g.turns[tid] || {}; if (gt.res || (gt.fx || []).length || gt.dp) add('turns', tid, 'confrontación'); if (gt.ccir) add('ccir', gt.ccir, 'confrontación'); }));
+    own.forEach(x => { add('ces', x.ce, 'turnos'); add('phases', x.phase, 'turnos'); });
+    (o.ces || []).filter(c => !c.tpl).forEach(c => { add('phases', c.step, 'eventos críticos'); add('ccir', c.ccir, 'eventos críticos'); });
+    ((o.reg || {}).dp || []).forEach(d => String(d.ccir || '').split(/[,;]\s*/).forEach(id => add('ccir', id.trim(), 'DP')));
+    return U;
+  }
 
-  global.WGTemplates = { LIST, apply, parseOrbat, normOrbat, docHtmlToText, pptxXmlToText, TPL_KINDS, dropTemplate, dropDefault, templateLeft, dropAllTemplate };
+  global.WGTemplates = { LIST, apply, parseOrbat, normOrbat, docHtmlToText, pptxXmlToText, TPL_KINDS, dropTemplate, dropDefault, templateLeft, dropAllTemplate, templateUse };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -416,3 +416,5 @@ tr.sel td { background: var(--blue-soft); }
 .adj.fx .fxr { display: grid; grid-template-columns: 1fr auto; gap: 4px 6px; margin-bottom: 8px; } .adj.fx .fxr .in { grid-column: 1 / -1; width: 100%; } .adj.fx .fxr .sl { width: 100%; }
 .row-u .fe.sup { color: var(--warn); font-weight: 600; }
 .t tr.sub td { border-top: none; padding-top: 0; }
+.kvs.info .kv { opacity: .6; } .kvs.info .kv .v { color: var(--ink-3); }
+.tplx { max-height: 52vh; overflow: auto; margin: 6px 0 10px; } .tplx fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 0 0 8px; padding: 4px 10px 6px; } .tplx legend { font-weight: 600; font-size: .8rem; padding: 0 4px; } .tplx .chk { display: flex; margin: 3px 0; }

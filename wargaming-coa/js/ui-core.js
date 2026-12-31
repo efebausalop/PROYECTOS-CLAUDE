@@ -44,6 +44,13 @@
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const short = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
   const pct = (x, d) => E.fmtPct(x, d); /* R-6 */
+  /* S-2: lo que P(éxito) deja fuera (cometidos con condición) y si se puede dar */
+  U.condInfo = (o, key, a) => {
+    const T = E.condTally(a, W.game(o, key)); if (!T.n) return { n: 0, meOut: false, txt: '' };
+    const parts = [[T.SI, 'cumplido'], [T.PARCIAL, 'en parte'], [T.NO, 'no cumplido'], [T.pend, 'pendiente']].filter(x => x[0]).map(x => x[0] + ' ' + t(x[1]));
+    return { n: T.n, meOut: T.meOut, txt: t('sin contar {n} cometidos con condición', { n: T.n }) + ': ' + parts.join(', '),
+      why: T.meOut ? t('No se da P(éxito): el esfuerzo principal es un cometido con condición en todos los turnos y lo valora el árbitro.') : '' };
+  };
   function op() { return store.ops.find(o => o.id === store.cur) || store.ops[0]; }
   function cfg() { return store.cfg; }
   function game(create) { return W.game(op(), null, create); }
@@ -217,9 +224,9 @@
   function toast(msg) { const e = $('toast'); e.textContent = msg; e.hidden = false; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => { e.classList.remove('on'); e.hidden = true; }, 2400); }
   let pendingConfirm = null;
   /* Confirmación dentro de la página (el visor de artefactos no admite confirm()). */
-  function ask(msg, yes) {
+  function ask(msg, yes, html) { /* html: contenido extra (p. ej. casillas), ya escapado */
     pendingConfirm = yes;
-    const m = $('modal'); $('mbox').innerHTML = `<div class="mb"><p>${esc(msg)}</p><div class="row end"><button class="btn" data-a="mclose">${t('Cancelar')}</button><button class="btn danger" data-a="myes">${t('Confirmar')}</button></div></div>`;
+    const m = $('modal'); $('mbox').innerHTML = `<div class="mb"><p>${esc(msg)}</p>${html || ''}<div class="row end"><button class="btn" data-a="mclose">${t('Cancelar')}</button><button class="btn danger" data-a="myes">${t('Confirmar')}</button></div></div>`;
     m.hidden = false; m.classList.add('on'); const b = m.querySelector('[data-a="myes"]'); if (b) b.focus();
   }
   function closeModal() { const m = $('modal'); m.classList.remove('on'); m.hidden = true; $('mbox').className = 'box'; pendingConfirm = null; }

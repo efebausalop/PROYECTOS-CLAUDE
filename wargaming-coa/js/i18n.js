@@ -1237,3 +1237,15 @@ Object.assign(window.WGI18N.en, {
 "Mando apoyado": "Supported commander", "Mandos que apoyan": "Supporting commanders", "Añadir mando que apoya": "Add supporting commander", "añadir…": "add…",
 "Apoyado": "Supported", "Apoyan": "Supporting", "Relaciones de apoyo por fase": "Support relationships by phase"
 });
+/* ---------- informe 03 (v0.3.5) ---------- */
+Object.assign(window.WGI18N.en, {
+"sin contar {n} cometidos con condición": "excluding {n} tasks with a condition", "cumplido": "achieved", "en parte": "partly", "no cumplido": "not achieved",
+"No se da P(éxito): el esfuerzo principal es un cometido con condición en todos los turnos y lo valora el árbitro.": "No P(success) given: the main effort is a task with a condition in every turn and the arbiter assesses it.",
+"P(éxito) y «todas las DC»": "P(success) and “all DCs”", "Según el árbitro (cometidos con condición)": "Per the arbiter (tasks with a condition)",
+"Sugerido": "Suggested", "por los efectos": "by effects", "según el árbitro": "per the arbiter", "motor": "engine", "esfuerzo principal valorado por el árbitro": "main effort assessed by the arbiter",
+"Información: ratio {r} frente al mínimo de planeamiento {m}. No decide el cometido.": "Information: ratio {r} against the planning minimum {m}. It does not decide the task.",
+"Cometido con condición: lo valora el árbitro": "Task with a condition: the arbiter assesses it",
+"en uso": "in use", "planes": "plans", "despliegues": "deployments", "confrontación": "wargame", "turnos": "turns", "eventos críticos": "critical events",
+"Elija qué retirar de la plantilla. Lo que está en uso viene desmarcado. Se limpian también las referencias de lo retirado en planes y confrontaciones.": "Choose what to remove from the template. Items in use come unticked. References to removed items in plans and wargames are cleared too.",
+"entidad enemiga «{s}» no está en el ORBAT rojo": "enemy unit “{s}” is not in the red ORBAT"
+});

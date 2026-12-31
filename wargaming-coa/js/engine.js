@@ -237,6 +237,12 @@
     if (!pool.length) return '';
     return pool.reduce((w, o) => (RANK[o.adj.outcome] > RANK[w] ? o.adj.outcome : w), pool[0].adj.outcome);
   }
+  /* S-5: la sugerencia del turno sale sólo de cometidos con condición (la decide el árbitro, no el motor) */
+  function byCondOnly(results) {
+    const pool0 = results.filter(o => o.adj.outcome && o.adj.outcome !== NC);
+    const me = pool0.filter(o => o.x.eng.me), pool = me.length ? me : pool0;
+    return pool.length > 0 && pool.every(o => o.adj.cond);
+  }
 
   /* Camino adjudicado: cálculo determinista + decisiones del árbitro guardadas en game.
      Los turnos con sim === false se evalúan pero no cambian el estado de las fuerzas. */
@@ -270,7 +276,7 @@
       const blueIds = new Set(), meIds = new Set(), redIds = new Set();
       results.forEach(o => { o.x.blue.forEach(b => { blueIds.add(b.u); if (o.x.eng.me) meIds.add(b.u); }); o.x.red.forEach(b => redIds.add(b.u)); });
       const avg = ids => { const a = [...ids]; return a.length ? a.reduce((acc, id) => acc + (endStr[id] || 0), 0) / a.length : null; };
-      turns.push({ t, index: i, counts, results, warnings: built.warnings, startStr, endStr, suggested: worstME(results) || fxOutcome(gt && gt.fx), byFx: !worstME(results) && !!fxOutcome(gt && gt.fx),
+      turns.push({ t, index: i, counts, results, warnings: built.warnings, startStr, endStr, suggested: worstME(results) || fxOutcome(gt && gt.fx), byFx: !worstME(results) && !!fxOutcome(gt && gt.fx), byCond: byCondOnly(results),
         bcpCalc: avg(meIds.size ? meIds : blueIds), rcpCalc: avg(allRed.size ? allRed : redIds), rcpTurn: avg(redIds) });
       if (counts) steps.push({ label: t.label, id: t.id, str: Object.assign({}, str) });
     });
@@ -335,10 +341,19 @@
        unopposed: fuerzas rojas desplegadas en sectores sin enfrentamiento azul de esta COA. */
     const RP = redPlan(ecoa, coa.id), hasRedPlan = turns.some(t => ((RP[t.id] || {}).place || []).some(p => p.u));
     const unopposed = []; built.forEach((b, ti) => b.warnings.forEach(w => unopposed.push({ turnId: turns[ti].id, sector: w.sector, units: w.units })));
+    /* S-2: cometidos con condición que P(éxito) deja fuera; meOut = el esfuerzo principal lo es en todos los turnos */
+    const condL = []; let meAny = false, meCalc = false;
+    built.forEach((b, ti) => b.engs.forEach(x => { const cd = !!(cfg.tasks[x.eng.task] || {}).cond; if (cd) condL.push({ turnId: turns[ti].id, engId: x.eng.id, me: !!x.eng.me }); if (x.eng.me) { meAny = true; if (!cd) meCalc = true; } }));
     return { n, turns: turns.map(t => t.id), engs, end, pSuccess: pS, pDC, pFFIR: pF, pUnit, meanBlueCP: meanB, meanRedCP: meanR, score, engagedBlue: bl, engagedRed: rl, hasPlan: nEng > 0, hasRed: rl.length > 0,
-      hasRedPlan, unopposed };
+      hasRedPlan, unopposed, cond: { list: condL, meOut: meAny && !meCalc } };
   }
 
+  /* S-2: recuento de la valoración del árbitro de los cometidos con condición de una pareja */
+  function condTally(a, game) {
+    const out = { n: 0, SI: 0, PARCIAL: 0, NO: 0, pend: 0, meOut: !!(a && a.cond && a.cond.meOut) };
+    ((a && a.cond && a.cond.list) || []).forEach(x => { const v = game && game.turns && game.turns[x.turnId] && game.turns[x.turnId].cv && game.turns[x.turnId].cv[x.engId]; out.n++; if (CV[v]) out[v]++; else out.pend++; });
+    return out;
+  }
   function analyseAll(op, cfg) {
     const out = {};
     op.coas.forEach(c => op.ecoas.forEach(e => { out[c.id + '|' + e.id] = monteCarlo(op, c, e, cfg); }));
@@ -354,5 +369,5 @@
   }
 
   global.WGEngine = { OUT, NC, RANK, DEFAULT_CONFIG, fmtR, dmgAt, unitFE, unitMap, initialStr, outcomeOf, modFactor,
-    activeTurns, simTurns, redPair, redPlan, fxOutcome, FX, buildEngagements, evalEngagement, applyLosses, runPath, monteCarlo, analyseAll, rollEngagement, mulberry32 , CV, expandBlue, orgCheck, feAssumed, fmtPct};
+    activeTurns, simTurns, redPair, redPlan, fxOutcome, FX, buildEngagements, evalEngagement, applyLosses, runPath, monteCarlo, analyseAll, rollEngagement, mulberry32 , CV, expandBlue, orgCheck, feAssumed, fmtPct, condTally};
 })(typeof window !== 'undefined' ? window : globalThis);

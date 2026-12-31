@@ -125,7 +125,7 @@ Reglas del motor de cálculo (aprendidas de las operaciones TRYZUB y MAR AZUL):
 - "task" es la tarea AZUL del enfrentamiento (atacar, defender, retardar…), elegida del catálogo por su clave.
 - Usa "pct" (0–100) para empeños parciales (p. ej. una compañía de un batallón = 33). Una unidad no debe superar el 100 % sumando todos los enfrentamientos de un mismo turno.
 - "me": true sólo en el esfuerzo principal (normalmente uno por turno). "brk": true si la tarea prevé romper el contacto (retardo, cobertura, repliegue).
-- Cometidos con condición: para fijar, bloquear o contener usa task "fix", "block" o "contain" (no "hastyDef") y añade "cond": {"what": qué no debe poder hacer el enemigo, "ent": id de la unidad roja, "where": lugar, "win": ventana como "H+6 → H+12"}. Los decide el árbitro.
+- Cometidos con condición: para fijar, bloquear o contener usa task "fix", "block" o "contain" (no "hastyDef") y añade "cond": {"what": qué no debe poder hacer el enemigo, "ent": id de la entidad roja que se fija (puede ser la unidad superior, aunque el F.E. esté en sus subordinadas), "where": lugar, "win": ventana como "H+6 → H+12"}. Los decide el árbitro.
 - "hpt": id de la unidad roja que los fuegos azules priorizan en ese enfrentamiento (o "").
 - Los fuegos se cuentan UNA sola vez: o con el modificador "fires" o incluyendo la unidad de artillería en el enfrentamiento, nunca de las dos formas. Prefiere el modificador salvo que la artillería se asigne directamente.
 - Modificadores: índice de la opción (entero). Usa el valor por defecto salvo que el plan justifique otro (terreno favorable, cinturón de obstáculos, sorpresa, superioridad ISR/GE…).
@@ -155,7 +155,9 @@ Reglas del motor de cálculo (aprendidas de las operaciones TRYZUB y MAR AZUL):
     const e = { id: 'e' + Math.random().toString(36).slice(2, 9), sector, label: String(x.label || t('Enfrentamiento')).slice(0, 80), task, me: !!x.me, hpt, vs, pair: '', units, mods };
     if (x.brk != null) e.brk = !!x.brk;
     /* F-6: cometidos con condición (fijar, bloquear, contener) */
-    if ((cfg.tasks[task] || {}).cond) e.cond = { what: String((x.cond || {}).what || ''), ent: R.unit((x.cond || {}).ent, 'R') || '', where: String((x.cond || {}).where || ''), win: String((x.cond || {}).win || '') };
+    if ((cfg.tasks[task] || {}).cond) { const cx = x.cond || {}, ent = R.unit(cx.ent, 'R') || ''; /* S-3: cualquier unidad roja, tenga o no F.E. */
+      if (cx.ent && !ent) warn.push(tl + ': ' + t('entidad enemiga «{s}» no está en el ORBAT rojo', { s: cx.ent }));
+      e.cond = { what: String(cx.what || ''), ent, where: String(cx.where || ''), win: String(cx.win || '') }; }
     return e;
   }
   function cleanCoaPlan(o, plan, warn) {
@@ -378,7 +380,7 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
 F = factible, A = aceptable (riesgo/coste), C = completa, D = distinguible, S = adecuada (cumple misión e intención).
 Indicaciones del usuario: ${inp || '(ninguna)'}
 Registro: ${JSON.stringify(rec)}
-Estadística Monte Carlo de la pareja: ${JSON.stringify(cell ? { pSuccess: Math.round(cell.pSuccess * 100) + '%', pAllDC: Math.round(cell.pDC * 100) + '%', meanBlueCP: Math.round(cell.meanBlueCP * 100) + '%', meanRedCP: Math.round(cell.meanRedCP * 100) + '%', pFFIRbreach: Math.round(cell.pFFIR * 100) + '%' } : null)}
+Estadística Monte Carlo de la pareja: ${JSON.stringify(cell ? { pSuccess: cell.cond && cell.cond.meOut ? 'no se da (esfuerzo principal: cometidos con condición)' : Math.round(cell.pSuccess * 100) + '%', condTasksExcluded: (cell.cond && cell.cond.list.length) || 0, pAllDC: Math.round(cell.pDC * 100) + '%', meanBlueCP: Math.round(cell.meanBlueCP * 100) + '%', meanRedCP: Math.round(cell.meanRedCP * 100) + '%', pFFIRbreach: Math.round(cell.pFFIR * 100) + '%' } : null)}
 Supuestos: ${JSON.stringify(o.prep.assumptions.map(a => a.id + ' ' + a.text + ' [' + a.status + ']'))}
 Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s13.intent, coa: c.stmt, criteria: o.inputs.criteria.map(k => k.name + ' (' + k.w + ')') })}` };
       },
@@ -599,9 +601,14 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
     aiKeySave: () => { const v = (U.$('aiKey') || {}).value || ''; if (setKey(v.trim())) U.toast(v.trim() ? t('Clave guardada en este navegador') : t('Clave borrada')); else U.toast(t('Almacenamiento bloqueado: la clave no se puede guardar')); U.render(); },
     aiKeyDel: () => { setKey(''); U.toast(t('Clave borrada')); U.render(); },
     /* R-1: retirada de la plantilla al final de la carga por partes (con confirmación) */
-    tplDrop: () => { const o = U.op(), L = TP.templateLeft(o); if (!L.length) return;
-      U.ask(t('¿Retirar lo que queda de la plantilla? {l}. Se limpian también sus referencias en planes y confrontaciones.', { l: L.map(x => t(x[1]) + ': ' + x[2].map(y => y.id).join(', ')).join(' · ') }),
-        () => { const gone = TP.dropAllTemplate(o); W.ensure(o); U.save(true); U.render(); U.toast(t('{n} elementos de la plantilla retirados', { n: gone.length })); }); },
+    /* S-1: retirada final por elemento; lo que usa algún turno, plan o registro viene desmarcado y señalado */
+    tplDrop: () => { const o = U.op(), L = TP.templateLeft(o); if (!L.length) return; const use = TP.templateUse(o);
+      const nm = y => y.name || y.n || y.title || y.label || y.q || y.txt || y.t || '';
+      const html = `<div class="tplx">${L.map(x => `<fieldset><legend>${esc(t(x[1]))}</legend>${x[2].map(y => { const k = x[0] + ':' + y.id, u = use[k];
+        return `<label class="chk"><input type="checkbox" data-tplx="${esc(k)}"${u ? '' : ' checked'}><span><b>${esc(y.id)}</b>${nm(y) ? ' · ' + esc(String(nm(y)).slice(0, 70)) : ''}${u ? ` <span class="tag warn">${t('en uso')}: ${esc(u.split(', ').map(z => t(z)).join(', '))}</span>` : ''}</span></label>`; }).join('')}</fieldset>`).join('')}</div>`;
+      U.ask(t('Elija qué retirar de la plantilla. Lo que está en uso viene desmarcado. Se limpian también las referencias de lo retirado en planes y confrontaciones.'), () => {
+        const sel = [...document.querySelectorAll('#mbox [data-tplx]:checked')].map(x => x.dataset.tplx); if (!sel.length) return;
+        const gone = TP.dropAllTemplate(o, sel); W.ensure(o); U.save(true); U.render(); U.toast(t('{n} elementos de la plantilla retirados', { n: gone.length })); }, html); },
     aiBatch: async () => {
       /* Interpreta todas las COA y ECOA en cadena; aplica automáticamente y resume los avisos. */
       if (AI.mode() === 'manual') { U.toast(t('La interpretación en cadena necesita un proveedor automático. En modo manual, interprete cada COA por separado.')); return; }
