@@ -45,7 +45,7 @@
       isr:      { label: 'ISR / C2 / GE',                opts: [['Ciego / perturbado', 0.9], ['Normal', 1], ['Superioridad', 1.1]], def: 1 }
     },
     /* margen = ratio efectivo ÷ ratio mínimo de planeamiento */
-    thresholds: { ds: 1.5, s: 1.0, ps: 0.8, n: 0.6, f: 0.4 },
+    thresholds: { ds: 1.5, s: 1.0, ps: 0.8, n: 0.6, f: 0.4, dsMaxLoss: 15 }, /* dsMaxLoss: bajas propias máx. (%) para «éxito decisivo» */
     sim: { n: 2000, sigma: 0.30, sigmaLoss: 0.25, seed: 20251014 },
     brkFactor: 0.5,
     hptWeight: 4,
@@ -155,7 +155,10 @@
       lb *= Math.exp(s * noise.zl - c); lr *= Math.exp(s * noise.zl2 - c);
     }
     lb = Math.min(95, Math.max(0, lb)); lr = Math.min(95, Math.max(0, lr));
-    return Object.assign(res, { contact: true, r, rEff, margin, outcome: outcomeOf(cfg, margin), lb, lr, brk });
+    /* «Éxito decisivo» exige además bajas propias contenidas: con más del umbral queda en «éxito». */
+    let outcome = outcomeOf(cfg, margin); const cap = cfg.thresholds.dsMaxLoss;
+    if (outcome === OUT[0] && cap != null && cap !== '' && lb > +cap) outcome = OUT[1];
+    return Object.assign(res, { contact: true, r, rEff, margin, outcome, lb, lr, brk });
   }
 
   function applyLosses(cfg, umap, str, x, lb, lr) {
