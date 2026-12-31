@@ -101,6 +101,9 @@
   }
   /* F-15: un F.E. personalizado es un supuesto del planeador hasta que el Departamento valide la tabla de analogías */
   const feAssumed = u => !!(u && u.frT === 'Custom F.E.' && +u.frFE > 0);
+  /* Decisión del usuario (informe 03 §5): una unidad propia con un tipo de la tabla (ST 100-3, de EE. UU.) toma ese F.E.
+     por analogía. Se marca «analogía» hasta que el Departamento valide las equivalencias; ningún valor cambia. */
+  const feAnalog = u => !!(u && u.side === 'B' && u.frT && u.frT !== 'Custom F.E.' && unitFE(u) > 0);
   function unitFE(u) {
     if (!u || !u.frT) return 0;
     const base = u.frT === 'Custom F.E.' ? (+u.frFE || 0) : (C.FRMAP[u.frT] || 0);
@@ -369,5 +372,5 @@
   }
 
   global.WGEngine = { OUT, NC, RANK, DEFAULT_CONFIG, fmtR, dmgAt, unitFE, unitMap, initialStr, outcomeOf, modFactor,
-    activeTurns, simTurns, redPair, redPlan, fxOutcome, FX, buildEngagements, evalEngagement, applyLosses, runPath, monteCarlo, analyseAll, rollEngagement, mulberry32 , CV, expandBlue, orgCheck, feAssumed, fmtPct, condTally};
+    activeTurns, simTurns, redPair, redPlan, fxOutcome, FX, buildEngagements, evalEngagement, applyLosses, runPath, monteCarlo, analyseAll, rollEngagement, mulberry32 , CV, expandBlue, orgCheck, feAssumed, feAnalog, fmtPct, condTally};
 })(typeof window !== 'undefined' ? window : globalThis);

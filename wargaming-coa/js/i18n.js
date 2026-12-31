@@ -1255,3 +1255,10 @@ Object.assign(window.WGI18N.en, {
 "Fase del turno": "Phase of the turn", "fase": "phase", "por el evento crítico": "from the critical event", "por el tiempo": "from the time", "fase sin vincular": "phase not linked", "fase (auto)": "phase (auto)",
 "{n} agrupaciones": "{n} groupings", "unidad azul «{s}» no está en el ORBAT": "blue unit “{s}” is not in the ORBAT", "«{s}» no tiene F.E.: no suma en el cálculo": "“{s}” has no F.E.: it adds nothing to the calculation"
 });
+/* ---------- informe 03 §5: F.E. por analogía ---------- */
+Object.assign(window.WGI18N.en, {
+"analogía": "analogy", "F.E. por analogía (sin validar)": "F.E. by analogy (not validated)",
+"F.E. por analogía con «{s}» (catálogo ST 100-3), pendiente de validación": "F.E. by analogy with “{s}” (ST 100-3 catalogue), pending validation",
+"F.E. por analogía: la unidad toma el valor de «{s}», un tipo del catálogo (tabla ST 100-3 de EE. UU. o valores derivados de ella). Pendiente de validación por el Departamento. Los productos lo indican.": "F.E. by analogy: the unit takes the value of “{s}”, a catalogue type (US ST 100-3 table or values derived from it). Pending validation by the Department. The products show it.",
+"{n} unidades propias con F.E. por analogía (tipo del catálogo ST 100-3, sin validar por el Departamento).": "{n} friendly units with F.E. by analogy (ST 100-3 catalogue type, not validated by the Department)."
+});

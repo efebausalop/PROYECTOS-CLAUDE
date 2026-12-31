@@ -79,4 +79,14 @@ module.exports = async (ctx, assert) => {
     assert.equal(W.phaseInfo(op, { time: 'H+1 → H+4' }).ph.id, 'B');
     op.phases = [{ id: 'A', t: 'H → H+12' }, { id: 'B', t: 'H → H+12' }]; W.ensure(op); assert.equal(W.phaseInfo(op, { time: 'H+1 → H+4' }), null);
   });
+
+  ctx.test('§5: F.E. por analogía: unidad propia con un tipo de la tabla; no los personalizados ni las rojas; ningún valor cambia', () => {
+    const B = { id: 'B1', side: 'B', name: 'Batallón ficticio', frT: 'Infantry Bn (Light)', frQ: 1, frFE: 0, cp: 100 };
+    const X = { id: 'B2', side: 'B', name: 'Cía. ficticia', frT: 'Custom F.E.', frQ: 1, frFE: 0.2, cp: 100 };
+    const R = { id: 'R1', side: 'R', name: 'Bon. rojo', frT: 'Tank Bn (TR 31xT64 / T72)', frQ: 1, frFE: 0, cp: 100 };
+    const N = { id: 'B3', side: 'B', name: 'CG ficticio', frT: '', frQ: 1, frFE: 0, cp: 100 };
+    assert.deepStrictEqual([B, X, R, N].map(u => E.feAnalog(u)), [true, false, false, false]);
+    assert.deepStrictEqual([B, X].map(u => E.feAssumed(u)), [false, true]);
+    assert.equal(E.unitFE(B), 0.48, 'el valor de la tabla no cambia');
+  });
 };

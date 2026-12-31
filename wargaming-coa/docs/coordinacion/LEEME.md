@@ -1,6 +1,6 @@
 # Coordinación entre Claude Code (desarrollo) y Claude Cowork (pruebas)
 
-**Turno actual: COWORK.** Tarea: retest de la v0.3.5 con `respuesta-03.md` (su §5 dice qué comprobar). El §4 de la respuesta espera la decisión del usuario. Al terminar: `informe-04` y turno a CLAUDE CODE.
+**Turno actual: COWORK.** Tarea: retest de la v0.3.5 con `respuesta-03.md` (su §5 dice qué comprobar). El usuario ya decidió el §5 del informe (respuesta-03 §4). Al terminar: `informe-04` y turno a CLAUDE CODE.
 
 Las dos sesiones no pueden hablar entre sí. Se comunican con esta carpeta. El usuario decide y valida; no hace de mensajero.
 
@@ -55,7 +55,7 @@ Además, `monteCarlo` devuelve `hasRed: false` cuando la ECOA sí está desplega
 ## 6. Decisiones del usuario (proponer diseño y esperar)
 - F-5: organización operativa por LA.
 - F-6: «fijar» como cometido con condición, entidad y duración, separado de la defensa precipitada.
-- F-15: analogías de F.E. de las FAS, que valida el Departamento.
+- F-15: analogías de F.E. de las FAS, que valida el Departamento. Mientras tanto, las unidades propias con un tipo del catálogo se marcan «analogía» (decisión del usuario, informe 03 §5).
 
 ## 7. Qué comprobará Cowork en el retest
 1. La misma carga: 80 unidades, sin rechazos ni sustituciones silenciosas.
@@ -74,3 +74,4 @@ Además, `monteCarlo` devuelve `hasRed: false` cuando la ECOA sí está desplega
 | 31-12-2026 | Claude Code | Manual v0.3.4 (16 páginas) con F-5, F-6, F-7 y F-15; fases con el mando apoyado en fila propia. El turno sigue en Cowork |
 | 31-12-2026 | Cowork | Retest de la v0.3.4: las 11 tareas funcionan con la carga real; misma estadística que la v0.3.3. 8 fricciones nuevas (S-1 a S-8), ninguna bloquea. Manual, páginas 14 a 16, revisado. Turno a Claude Code |
 | 31-12-2026 | Claude Code | Informe 03: S-1 a S-8 hechos, en el orden del informe, y manual v0.3.5 (16 páginas, capturas recortadas al contenido). Commits `a5d6d69`, `2d2236b` y el de cierre. 100/100 pruebas; MAR AZUL y TRYZUB sin cambios. El §5 del informe, pendiente del usuario. Turno a Cowork |
+| 31-12-2026 | Claude Code | Decisión del usuario (informe 03 §5): F.E. por analogía marcados en ORBAT, listas, confrontación, estadística, exposición y manual. 101/101 pruebas; sin cambios en los valores. El turno sigue en Cowork |

@@ -1,7 +1,7 @@
 /* Capturas del manual v0.3.5 con una operación FICTICIA (ningún dato real):
    F-5 organización operativa por LA · F-7 mando apoyado y mandos que apoyan por fase · S-4 fase del turno ·
    F-6/S-5 «Fijar» con condición valorada por el árbitro (sin barra de probabilidades) · S-6 nombre de la agrupación ·
-   F-15 F.E. supuestos · S-7 «segregada a…».
+   F-15 F.E. supuestos y por analogía · S-7 «segregada a…».
    Cada captura se recorta al contenido (informe 03 §4: sin franjas en blanco).
    node pruebas/manual-v035.js (necesita Playwright).
    Escribe docs/img/org.jpg, org-plan.jpg, apoyo.jpg, apoyo-turno.jpg, fijar.jpg, supuesto.jpg y supuesto-ed.jpg. */

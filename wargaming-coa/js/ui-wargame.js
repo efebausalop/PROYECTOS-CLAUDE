@@ -129,6 +129,7 @@
         <div class="row"><label class="fl nm">${t('Cometido cumplido (decide el árbitro)')}</label>${fSel(pfx + '.cv.' + en.id, [['', '— ' + t('pendiente') + ' —'], ['SI', t('Cumplido')], ['PARCIAL', t('En parte')], ['NO', t('No cumplido')]], 'self', '', 'g')}</div>
         <p class="small muted">${t('El ratio y las bajas de abajo son información: no deciden el resultado ni entran en P(éxito).')}</p></div>` : ''}
       ${(sup => sup.length ? `<p class="small muted">⚠ ${t('Incluye F.E. supuestos')}: ${sup.map(u => esc(U.uname(u))).join(', ')}</p>` : '')(x.blue.concat(x.red).map(b => umap[b.u]).filter(u => E.feAssumed(u)).filter((u, k, a) => a.indexOf(u) === k))}
+      ${(ana => ana.length ? `<p class="small muted">${t('F.E. por analogía (sin validar)')}: ${ana.map(u => esc(U.uname(u))).join(', ')}</p>` : '')(x.blue.map(b => umap[b.u]).filter(u => E.feAnalog(u)).filter((u, k, a) => a.indexOf(u) === k))}
       ${c.contact ? `<div class="kvs${r.adj.cond ? ' info' : ''}">
         <div class="kv"><span class="k">FE ${t('azul')}</span><span class="v">${c.feB.toFixed(2)}</span></div><div class="kv"><span class="k">FE ${t('rojo')}</span><span class="v">${c.feR.toFixed(2)}</span></div>
         <div class="kv"><span class="k">${t('Modif.')}</span><span class="v">×${c.mod.toFixed(2)}</span></div><div class="kv"><span class="k">${t('Ratio A:R')}</span><span class="v">${E.fmtR(c.rEff)}</span></div>

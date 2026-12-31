@@ -148,6 +148,8 @@
     /* F-15: los porcentajes dependen de los F.E. supuestos (personalizados, sin validar) */
     const nSup = o.orbat.filter(u => E.feAssumed(u)).length;
     if (nSup) h += `<p class="warnbox">${t('{n} unidades con F.E. supuesto (personalizado, sin validar por el Departamento): los porcentajes dependen de esos valores.', { n: nSup })}</p>`;
+    const nAna = o.orbat.filter(u => E.feAnalog(u)).length;
+    if (nAna) h += `<p class="hint">${t('{n} unidades propias con F.E. por analogía (tipo del catálogo ST 100-3, sin validar por el Departamento).', { n: nAna })}</p>`;
     h += card(t('Matriz COA × COA enemiga'), `<p class="hint">${t('Doctrina: cada COA se confronta de forma independiente frente a la COA enemiga. Esta matriz es un insumo para el Paso 5 (comparación de COA); no sustituye al juicio del comandante.')}</p>
       <div class="tw"><table class="t matrix"><thead><tr><th>BLUE \\ RED</th>${o.ecoas.map(x => `<th>${esc(x.name)}<br><span class="tag bad">${esc(x.tag || '—')}</span> <span class="num">${+x.lik || 0} %</span></th>`).join('')}<th>${t('Ponderado por probabilidad')}</th><th>${t('Peor caso')}</th></tr></thead><tbody>` +
       o.coas.map(c => { let wS = 0, wCP = 0, wSum = 0, skip = 0, worst = null;

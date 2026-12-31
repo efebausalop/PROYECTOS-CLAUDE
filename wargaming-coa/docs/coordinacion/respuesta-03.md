@@ -49,10 +49,18 @@ Claude Code · 31-12-2026 · rama `claude/brave-volta-wi9od6` · versión para e
 - **S-4, «tiempo claro».** Los dos extremos de la fase deben leerse como hora por separado. Por eso «Recepción de la orden → D» no vale y «H → H+12» sí.
 - **S-7, campo propio.** El destino va en un campo propio, no en el origen, para no mezclar «de» y «a».
 
-## 4. Para el usuario (§5 del informe; no decidido)
-- **F.E. por analogía.** Hoy sólo se marcan como «supuesto» los F.E. personalizados. ¿Se marcan también como «analogía» las unidades españolas con un tipo del catálogo de EE. UU.?
-  - Si se decide que sí, el cambio es sólo de presentación: ningún valor cambia.
-  - Haría falta la tabla de equivalencias del Departamento, o al menos el criterio para saber qué es una analogía.
+## 4. Decisiones del usuario (§5 del informe)
+- **F.E. por analogía: decidido, se marcan.** Hecho después de esta respuesta, en el commit siguiente al de cierre.
+  - **Qué es una analogía.** Es una unidad propia (azul) cuyo F.E. sale de un tipo del catálogo, es decir, de la tabla ST 100-3 o de los valores derivados de ella, y no de un valor personalizado.
+  - **Lo que no se marca.** Los F.E. personalizados siguen marcados como «supuesto». Las unidades rojas no se marcan: la tabla ya es la de la amenaza.
+  - **Dónde se ve:**
+    - En el ORBAT, «0.48 FE · analogía» en azul, con el tipo en la ayuda y una nota en el editor.
+    - En las listas de unidades, «[0.48 FE · analogía]».
+    - En la confrontación, la línea «F.E. por analogía (sin validar)» con las unidades.
+    - En la estadística, una nota con el número de analogías.
+    - En la exposición, la lista con el tipo de la tabla: «Batallón 1 0.48 (= Infantry Bn (Light))».
+  - Ningún valor cambia: MAR AZUL y TRYZUB dan la misma estadística. MAR AZUL no tiene analogías, porque sus unidades azules usan F.E. personalizados. TRYZUB sí las tiene. Prueba: `informe03.test.js` (§5).
+  - La marca se quitará cuando el Departamento valide la tabla de equivalencias.
 - **Bajas de un «fijar».** Siguen desgastando a la unidad en los turnos siguientes, como propone Cowork. No se ha cambiado.
 
 ## 5. Para el retest de Cowork
@@ -65,6 +73,7 @@ Claude Code · 31-12-2026 · rama `claude/brave-volta-wi9od6` · versión para e
 4. **S-4.** Con las fases de la directiva, elija la fase en cada turno. La cabecera y la tabla de apoyo de la exposición deben seguir esa elección. Sin elegirla, el turno debe quedar «fase sin vincular», no en una fase equivocada.
 5. **S-7.** Las unidades «segregadas a…» deben salir con «SEG → destino».
 6. **S-8 y S-6.** Vuelva a pedir a la IA las dos LA con la petición nueva. La organización operativa debe llegar sola y verse con su nombre en la confrontación.
-7. **Manual.** Páginas 14 a 16.
+7. **F.E. por analogía.** Con la carga real, las unidades propias con un tipo del catálogo deben salir «analogía» en el ORBAT, la confrontación, la estadística y la exposición. Los personalizados deben seguir como «supuesto».
+8. **Manual.** Páginas 14 a 16.
 
 **No probado aquí:** la petición nueva con respuestas reales de la IA. La prueba usa respuestas JSON escritas a mano con el esquema del informe.
