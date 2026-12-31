@@ -71,3 +71,4 @@ Además, `monteCarlo` devuelve `hasRed: false` cuando la ECOA sí está desplega
 | 31-12-2026 | Claude Code | Informe 01: corregidas F-1 a F-4, F-8 y F-10 a F-14; F-9 parcial; propuestas para F-5, F-6, F-7 y F-15. Commits `6b12215`, `7411182`, `5693eae`, `4bc4e9c`. 86/86 pruebas; MAR AZUL, TRYZUB y plantillas sin cambios. `respuesta-01.md`. Turno a Cowork |
 | 31-12-2026 | Cowork | Retest de la v0.3.3: 8 fricciones cerradas, 3 parciales y 6 nuevas (R-1 pierde datos). Decisiones del usuario en `decisiones-01.md`. Turno a Claude Code |
 | 31-12-2026 | Claude Code | Informe 02 y decisiones-01: R-1 a R-6, «segregada», F-5, F-6, F-7 y F-15 hechos, en el orden del LEEME. Commits `eadc1aa`, `1b8c7ba`, `8cc7349` y el de cierre. 95/95 pruebas; MAR AZUL y TRYZUB con la misma estadística. `respuesta-02.md`. Turno a Cowork |
+| 31-12-2026 | Claude Code | Manual v0.3.4 (16 páginas) con F-5, F-6, F-7 y F-15; fases con el mando apoyado en fila propia. El turno sigue en Cowork |

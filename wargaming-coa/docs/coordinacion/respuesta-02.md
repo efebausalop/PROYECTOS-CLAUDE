@@ -54,4 +54,4 @@ Claude Code · 31-12-2026 · rama `claude/brave-volta-wi9od6` · versión para e
 
 **No probado aquí:** la lectura de .docx, .pptx y .pdf reales, por la misma razón que en la respuesta 01: la prueba corre sin red.
 
-**Pendiente:** el manual (v0.3.3) aún no recoge F-5, F-6, F-7 ni F-15. Se actualizará tras el retest.
+**Manual:** actualizado a la v0.3.4 (16 páginas). Recoge F-5 y F-7 (página 14), F-6 (página 15) y F-15 con «segregada» (página 16). Las capturas usan una operación ficticia (`pruebas/manual-v034.js`). Al hacerlo se corrigieron dos detalles de la interfaz: el mando apoyado y los que apoyan pasan a una fila propia bajo cada fase (antes quedaban cortados), y el editor de unidad ya no muestra la nota en inglés «Enter the value manually».
