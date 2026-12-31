@@ -432,7 +432,9 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
     if (arr(j.ces).length) it('ces', t('Eventos críticos'), j.ces.length, li(j.ces, c => c.id + ' · ' + c.title), () => { o.ces = put(o.ces, j.ces.map((c, i) => ({ id: String(c.id || 'CE' + (i + 1)), title: c.title || '', step: '', dc: c.dc || '', dp: '', ccir: '', r: c.r || {}, cr: c.cr || '' }))); o.prep.ceSel = o.ces.map(c => c.id); });
     if (j.reg) Object.keys(U.REG).forEach(k => { const xs = arr(j.reg[k]); if (!xs.length) return;
       xs.forEach(x => U.REG[k].cols.forEach(c => { if (/^l:/.test(c[2]) && c[0] !== 'st' && x[c[0]] && normList(String(x[c[0]]), c[2].slice(2).split(',')) == null) warn.push(t('{r} {id}: «{s}» no reconocido → {d}', { r: k.toUpperCase(), id: x.id || '', s: x[c[0]], d: c[2].slice(2).split(',')[0] })); }));
-      it('reg-' + k, t(U.REG[k].t), xs.length, li(xs, x => x.id + ' · ' + short(x.dec || x.q || x.loc || x.tgt || '', 90)), () => { o.reg[k] = put(o.reg[k], xs.map(x => { const r = {}; U.REG[k].cols.forEach(c => { r[c[0]] = x[c[0]] != null ? String(x[c[0]]) : ''; if (/^l:/.test(c[2]) && r[c[0]]) { const opts = c[2].slice(2).split(','), v = normList(r[c[0]], opts); r[c[0]] = v == null ? (c[0] === 'st' ? '' : opts[0]) : v; } }); if (!r.st) { const l = U.REG[k].cols.find(c => c[0] === 'st'); if (l) r.st = l[2].slice(2).split(',')[0]; } return r; })); }); });
+      it('reg-' + k, t(U.REG[k].t), xs.length, li(xs, x => x.id + ' · ' + short(x.dec || x.q || x.loc || x.tgt || '', 90)), () => { o.reg[k] = put(o.reg[k], xs.map(x => { const r = {}; U.REG[k].cols.forEach(c => { r[c[0]] = x[c[0]] != null ? String(x[c[0]]) : ''; if (/^l:/.test(c[2]) && r[c[0]]) { const opts = c[2].slice(2).split(','), v = normList(r[c[0]], opts); r[c[0]] = v == null ? (c[0] === 'st' ? '' : opts[0]) : v; } }); if (!r.st) { const l = U.REG[k].cols.find(c => c[0] === 'st'); if (l) r.st = l[2].slice(2).split(',')[0]; } return r; }));
+        /* F-12: los DP importados quedan seleccionados para la confrontación, como los eventos críticos */
+        if (k === 'dp') o.prep.dpSel = Array.from(new Set(o.prep.dpSel.filter(id => o.reg.dp.some(d => d.id === id)).concat(o.reg.dp.filter(d => xs.some(x => String(x.id) === d.id)).map(d => d.id)))); }); });
     if (arr(j.assumptions).length) it('as', t('Supuestos'), j.assumptions.length, li(j.assumptions, a => a.id + ' · ' + a.text), () => { o.prep.assumptions = put(o.prep.assumptions, j.assumptions.map((a, i) => ({ id: a.id || 'A' + (i + 1), text: a.text || '', fail: a.fail || '', status: 'UNTESTED' }))); });
     return { warn, notes: j.notes, items };
   }
@@ -451,7 +453,9 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
     if (A.stage === 'input') {
       h += `<p class="small muted">${esc(t(T.desc))}</p>`;
       if (T.input) h += `<textarea class="ta" rows="${A.task === 'doc' ? 12 : 4}" data-live="aiIn" placeholder="${esc(T.optional ? t('Indicaciones opcionales…') : t('Texto…'))}">${esc(A.input)}</textarea>`;
-      if (T.file) h += `<div class="row"><label class="btn sm">⬆ ${t('Cargar archivo')}<input type="file" hidden data-ch="aiFile" accept=".txt,.md,.csv,.json,.html,.htm,.docx,.pdf"></label><span class="small muted">${A.input ? A.input.length.toLocaleString() + ' ' + t('caracteres') : ''}</span></div>
+      if (T.file) h += `<div class="row"><label class="btn sm">⬆ ${t('Cargar archivo')}<input type="file" hidden data-ch="aiFile" accept=".txt,.md,.csv,.json,.html,.htm,.docx,.pptx,.pdf,.png,.jpg,.jpeg,.webp,.gif"></label><span class="small muted">${A.input ? A.input.length.toLocaleString() + ' ' + t('caracteres') : ''}</span></div>
+        ${A.fileWarn && A.fileWarn.length ? `<div class="warnbox small">${A.fileWarn.map(esc).join('<br>')}</div>` : ''}
+        <details class="hint"${A.fileImg ? ' open' : ''}><summary class="small"><b>${t('Imágenes, pizarras y PDF escaneados: petición de transcripción')}</b></summary><p class="small">${t('Adjunte la imagen en claude.ai junto con esta petición y pegue en el cuadro de arriba el texto que devuelva.')}</p><textarea class="ta mono" rows="4" readonly id="aiTrPrompt">${esc(TRANSCRIBE)}</textarea><div class="row"><button class="btn sm" data-a="aiCopyTr">⧉ ${t('Copiar petición')}</button></div></details>
         <div class="row"><label class="chk"><input type="radio" name="aitg" data-ch="aiTarget" value="cur"${A.target === 'cur' ? ' checked' : ''}><span>${t('Aplicar a la operación activa')}</span></label><label class="chk"><input type="radio" name="aitg" data-ch="aiTarget" value="new"${A.target === 'new' ? ' checked' : ''}><span>${t('Crear una operación nueva')}</span></label></div>
         ${A.target === 'cur' ? `<label class="chk"><input type="checkbox" data-ch="aiMerge"${A.merge ? ' checked' : ''}><span>${t('Combinar con lo que ya tiene la operación (documento por partes: anexos, IPOE, ORBAT…). Sin marcar, cada apartado importado sustituye al actual.')}</span></label>` : ''}`;
       h += `<p class="small">${t('Proveedor')}: <b>${esc(AI.modeLabel(mode))}</b> · <a href="#" data-a="aiCfg">${t('cambiar')}</a></p>
@@ -498,26 +502,53 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
   }
   function toManual() { const A = AI.cur; let p; try { p = prompt(); } catch (e) { A.stage = 'error'; A.err = String(e.message || e); draw(); return; } A.prompt = p.system + '\n\n' + p.user; A.stage = 'manual'; draw(); }
 
-  /* Lectura de archivos: texto directo; .docx con mammoth.js y .pdf con pdf.js (cdnjs, carga bajo demanda). */
+  /* Lectura de archivos: texto directo; .docx con mammoth.js (HTML → texto con las tablas fila a fila),
+     .pptx con JSZip, .pdf con pdf.js (cdnjs, carga bajo demanda). Devuelve { text, warn, img }:
+     img indica que hay imágenes o páginas escaneadas que sólo se pueden transcribir (F-8, F-9). */
   function loadScript(src) { return new Promise((res, rej) => { if (document.querySelector('script[src="' + src + '"]')) { res(); return; } const s = document.createElement('script'); s.src = src; s.onload = () => res(); s.onerror = () => rej(new Error('script')); document.head.appendChild(s); }); }
+  const IMG_RX = /\.(png|jpe?g|gif|webp|bmp|tiff?|heic)$/;
+  const imgWarn = n => t('{n} imagen(es) del documento no se leen como texto (croquis, superponibles, tablas pegadas como imagen). Transcríbalas con la petición de abajo y añada el texto.', { n });
   async function readFile(f) {
-    const n = f.name.toLowerCase();
+    const n = f.name.toLowerCase(), TP = global.WGTemplates, warn = [];
+    if (IMG_RX.test(n)) return { text: '', warn: [t('Una imagen no se puede leer como texto. Adjúntela en claude.ai con la petición de transcripción de abajo y pegue aquí el texto que devuelva.')], img: true };
     if (n.endsWith('.docx')) {
       await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.1/mammoth.browser.min.js');
-      const r = await global.mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() }); return r.value;
+      const M = global.mammoth, buf = await f.arrayBuffer();
+      if (!M.convertToHtml || !TP || !TP.docHtmlToText) { const r = await M.extractRawText({ arrayBuffer: buf }); return { text: r.value, warn, img: false }; }
+      const r = await M.convertToHtml({ arrayBuffer: buf }, M.images && M.images.imgElement ? { convertImage: M.images.imgElement(() => Promise.resolve({ src: '' })) } : {});
+      const x = TP.docHtmlToText(r.value); if (x.imgs) warn.push(imgWarn(x.imgs));
+      return { text: x.text, warn, img: x.imgs > 0 };
+    }
+    if (n.endsWith('.pptx')) {
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+      const zip = await global.JSZip.loadAsync(await f.arrayBuffer()), num = k => +(/(\d+)\.xml$/.exec(k) || [0, 0])[1];
+      const sl = Object.keys(zip.files).filter(k => /^ppt\/slides\/slide\d+\.xml$/.test(k)).sort((a, b) => num(a) - num(b));
+      let out = '', imgs = 0;
+      for (const k of sl) { const x = TP.pptxXmlToText(await zip.file(k).async('string')); imgs += x.imgs; out += '— ' + t('Diapositiva') + ' ' + num(k) + ' —\n' + x.text + '\n\n'; }
+      if (imgs) warn.push(imgWarn(imgs));
+      return { text: out.trim(), warn, img: imgs > 0 };
     }
     if (n.endsWith('.pdf')) {
       await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
       const lib = global.pdfjsLib; lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       const doc = await lib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise; let out = '';
       for (let i = 1; i <= doc.numPages; i++) { const pg = await doc.getPage(i); const c = await pg.getTextContent(); out += c.items.map(x => x.str + (x.hasEOL ? '\n' : ' ')).join('') + '\n\n'; }
-      return out;
+      const ch = out.replace(/\s+/g, '').length, low = ch < 80 * doc.numPages;
+      if (low) warn.push(t('El PDF apenas tiene texto ({n} caracteres en {p} páginas): probablemente es una imagen escaneada. Transcríbalo con la petición de abajo.', { n: ch, p: doc.numPages }));
+      return { text: out, warn, img: low };
     }
     const txt = await f.text();
-    return /\.html?$/.test(n) ? (new DOMParser().parseFromString(txt, 'text/html').body.innerText || txt) : txt;
+    return { text: /\.html?$/.test(n) ? (new DOMParser().parseFromString(txt, 'text/html').body.innerText || txt) : txt, warn, img: false };
   }
+  /* Petición para transcribir en claude.ai una pizarra, un croquis, un superponible o una página escaneada (F-9). */
+  const TRANSCRIBE = 'Transcribe a texto la imagen adjunta (pizarra, croquis, superponible, calco o página escaneada) de un documento de planeamiento militar o de una línea de acción. ' +
+    'Copia literalmente todo el texto legible y describe los elementos gráficos, uno por línea: unidades (designación, escalón, tipo y situación), cometidos, flechas y ejes, objetivos, ' +
+    'líneas, áreas y medidas de control con su denominación, fases y secuencia, y horas o plazos. Si hay una tabla, una fila por línea con las columnas separadas por « | ». ' +
+    'Ordénalo por fases cuando las haya. Marca con [ilegible] lo que no se lea y con [supuesto] lo que interpretes. No añadas nada que no esté en la imagen. Devuelve sólo el texto, sin comentarios.';
   AI.readFile = readFile;
 
+  function copyTa(id, msg) { const ta = U.$(id); if (!ta) return; ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(() => U.toast(msg), () => { if (!ok) U.toast(t('Seleccione el texto y cópielo con Ctrl+C')); }); else U.toast(ok ? msg : t('Seleccione el texto y cópielo con Ctrl+C')); }
   U.live.aiIn = el => { if (AI.cur) AI.cur.input = el.value; };
   U.live.aiPaste = el => { if (AI.cur) AI.cur.paste = el.value; };
   Object.assign(U.A, {
@@ -528,14 +559,14 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
     aiStop: () => { if (AI.cur && AI.cur.ctl) AI.cur.ctl.abort(); if (AI.cur) { AI.cur.stage = 'input'; draw(); } },
     aiManual: () => { if (AI.cur.task === 'doc' && !AI.cur.input.trim()) { U.toast(t('Pegue o cargue antes el documento')); return; } toManual(); },
     aiBack: () => { AI.cur.stage = 'input'; draw(); },
-    aiCopy: () => { const ta = U.$('aiPrompt'); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-      if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(() => U.toast(t('Prompt copiado')), () => { if (!ok) U.toast(t('Seleccione el texto y cópielo con Ctrl+C')); }); else U.toast(ok ? t('Prompt copiado') : t('Seleccione el texto y cópielo con Ctrl+C')); },
+    aiCopy: () => copyTa('aiPrompt', t('Prompt copiado')),
     aiParse: () => { const A = AI.cur; try { finish(parseJSON(A.paste)); } catch (e) { A.stage = 'error'; A.err = errMsg(e); A.text = A.paste; draw(); } },
     aiItem: (d, el) => { AI.cur.res.items[+d.i].on = el.checked; },
     aiTarget: (d, el) => { AI.cur.target = el.value; draw(); },
     aiMerge: (d, el) => { AI.cur.merge = el.checked; },
     aiFile: async (d, el) => { const f = el.files && el.files[0]; if (!f) return; U.toast(t('Leyendo {n}…', { n: f.name }));
-      try { const txt = await readFile(f); AI.cur.input = txt; draw(); U.toast(t('{n} caracteres cargados', { n: txt.length.toLocaleString() })); } catch (e) { U.toast(t('No se pudo leer el archivo. Copie y pegue el texto.')); } },
+      try { const r = await readFile(f); if (r.text || !r.img) AI.cur.input = r.text; AI.cur.fileWarn = r.warn; AI.cur.fileImg = r.img; draw(); U.toast(t('{n} caracteres cargados', { n: r.text.length.toLocaleString() })); } catch (e) { U.toast(t('No se pudo leer el archivo. Copie y pegue el texto.')); } },
+    aiCopyTr: () => copyTa('aiTrPrompt', t('Petición copiada')),
     aiApply: () => {
       const A = AI.cur, sel = A.res.items.filter(x => x.on);
       if (A.newOp) { U.store.ops.push(A.newOp); U.store.cur = A.newOp.id; }

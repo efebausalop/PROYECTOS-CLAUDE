@@ -198,5 +198,46 @@
     return normOrbat(rows, C);
   }
 
-  global.WGTemplates = { LIST, apply, parseOrbat, normOrbat };
+  /* ---------- texto de documentos importados (F-8, F-9) ----------
+     Pasa a texto el HTML de un .docx (mammoth.convertToHtml) o el XML de una
+     diapositiva .pptx conservando las tablas: una fila por línea y las columnas
+     separadas por « | ». Los saltos dentro de una celda se escriben «; » para
+     que cada fila siga en una línea; fuera de las tablas, como salto de línea.
+     Cuenta las imágenes, que no se pueden leer como texto. */
+  const ENT = { nbsp: ' ', lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' };
+  const dec = x => x.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, k) => k[0] === '#' ? String.fromCharCode(k[1] === 'x' || k[1] === 'X' ? parseInt(k.slice(2), 16) : +k.slice(1)) : ENT[k.toLowerCase()] != null ? ENT[k.toLowerCase()] : m);
+  function markupToText(src, M, onlyIn, sep) {
+    const out = [], st = []; let para = '', inT = 0, imgs = 0;
+    const top = () => st[st.length - 1], cell = () => (top() ? top().cell : null);
+    const flush = () => { const x = para.split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n'); if (x) out.push(x); para = ''; };
+    const add = x => { const c = cell(); if (c) c[c.length - 1] += x; else para += x; };
+    const block = () => { const c = cell(); if (c) { if (c[c.length - 1].trim()) c.push(''); } else flush(); };
+    String(src || '').split(/(<[^>]*>)/).forEach(tk => {
+      if (!tk) return;
+      if (tk[0] !== '<') { if (!onlyIn || inT) add(dec(tk)); return; }
+      const m = /^<\s*(\/?)\s*([\w:.-]+)/.exec(tk); if (!m) return;
+      const role = M[m[2].toLowerCase()], end = !!m[1], self = /\/\s*>$/.test(tk); if (!role) return;
+      const T = top();
+      if (role === 'text') { if (!end && !self) inT++; else if (end) inT = Math.max(0, inT - 1); }
+      else if (role === 'br') { const c = cell(); if (c) { if (c[c.length - 1].trim()) c.push(''); } else para += '\n'; }
+      else if (role === 'block') block();
+      else if (role === 'li') { block(); if (!end && !cell()) para = '- '; }
+      else if (role === 'img') { if (!end) { imgs++; add(' [imagen] '); } }
+      else if (role === 'table') {
+        if (!end) { if (!cell()) flush(); st.push({ rows: [], row: null, cell: null }); return; }
+        const X = st.pop(); if (!X) return; const lines = X.rows.map(r => r.join(' | '));
+        if (st.length) add(lines.join(' // ')); else if (lines.length) out.push(lines.join('\n'));
+      }
+      else if (role === 'row' && T) { if (!end) T.row = []; else { if (T.row && T.row.some(Boolean)) T.rows.push(T.row); T.row = null; } }
+      else if (role === 'cell' && T) { if (!end) T.cell = ['']; else { if (T.row && T.cell) T.row.push(T.cell.map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean).join('; ')); T.cell = null; } }
+    });
+    flush();
+    return { text: out.join(sep), imgs };
+  }
+  const HTML_M = { table: 'table', tr: 'row', td: 'cell', th: 'cell', p: 'block', div: 'block', h1: 'block', h2: 'block', h3: 'block', h4: 'block', h5: 'block', h6: 'block', li: 'li', br: 'br', img: 'img' };
+  const PPTX_M = { 'a:tbl': 'table', 'a:tr': 'row', 'a:tc': 'cell', 'a:p': 'block', 'a:br': 'br', 'a:t': 'text', 'p:pic': 'img' };
+  const docHtmlToText = html => markupToText(html, HTML_M, false, '\n\n');
+  const pptxXmlToText = xml => markupToText(xml, PPTX_M, true, '\n');
+
+  global.WGTemplates = { LIST, apply, parseOrbat, normOrbat, docHtmlToText, pptxXmlToText };
 })(typeof window !== 'undefined' ? window : globalThis);

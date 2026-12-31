@@ -48,4 +48,32 @@ module.exports = async (ctx, assert) => {
     assert.equal(M.warn.length, 1); assert.ok(/sin determinar/.test(M.warn[0]));
     assert.equal(C.DIM.unk, 'land'); assert.ok(/<rect x="5"/.test(C.sym({ side: 'B', type: 'unk', ech: 'none' })), 'marco sin icono');
   });
+
+  ctx.test('F-8: tablas del .docx fila a fila y saltos dentro de la celda', () => {
+    const html = '<h1>Anexo</h1><p>Uno<br />Dos &amp; tres</p><table><tr><th><p>Grupo</p></th><th><p>Cometido</p></th><th><p>Unidades</p></th></tr>' +
+      '<tr><td><p>G1</p></td><td><p>Escolta</p></td><td><p>Buque X</p><p>Buque Y</p></td></tr><tr><td><p>G2</p></td><td><p>Apoyo</p></td><td><p>Buque Z<br />Buque W</p></td></tr></table><p><img src="" /></p>';
+    const r = TP.docHtmlToText(html), L = r.text.split('\n');
+    assert.ok(L.includes('Grupo | Cometido | Unidades'), r.text); assert.ok(L.includes('G1 | Escolta | Buque X; Buque Y'), r.text); assert.ok(L.includes('G2 | Apoyo | Buque Z; Buque W'), r.text);
+    assert.ok(/Uno\nDos & tres/.test(r.text), 'salto de línea fuera de la tabla'); assert.equal(r.imgs, 1);
+    const x = TP.pptxXmlToText('<p:sld><a:p><a:r><a:t>Fase 1</a:t></a:r></a:p><a:tbl><a:tr><a:tc><a:txBody><a:p><a:r><a:t>A</a:t></a:r></a:p></a:txBody></a:tc>' +
+      '<a:tc><a:txBody><a:p><a:r><a:t>B</a:t></a:r></a:p><a:p><a:r><a:t>C</a:t></a:r></a:p></a:txBody></a:tc></a:tr></a:tbl><p:pic></p:pic></p:sld>');
+    assert.equal(x.text, 'Fase 1\nA | B; C\n[imagen]'); assert.equal(x.imgs, 1);
+  });
+
+  ctx.test('F-11: la DSM acepta varias NAI por CCIR y por DP', () => {
+    ctx.need('WGTime', 'WGModel');
+    const tr = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m));
+    ctx.G.WGUI = { esc: x => x, short: x => x, t: tr, card: () => '', A: {}, live: {} };
+    assert.equal(ctx.load('js/ui-dsm.js'), null);
+    assert.deepStrictEqual(ctx.W.idList('NAI-1, NAI-2; NAI-3 y NAI-4'), ['NAI-1', 'NAI-2', 'NAI-3', 'NAI-4']);
+    const nai = ['NAI-1', 'NAI-2', 'NAI-3', 'NAI-4'].map(id => ({ id, loc: 'Zona ficticia', time: 'H-4 → H+8' }));
+    const op = { reg: { nai, ccir: [{ id: 'PIR-1', nai: 'NAI-1, NAI-2, NAI-3, NAI-4' }],
+      dp: [{ id: 'DP-1', nai: 'NAI-2', ccir: 'PIR-1', win: 'H+1 → H+3' }, { id: 'DP-2', nai: 'NAI-1, NAI-4', ccir: 'PIR-1', win: 'H+1 → H+3' }, { id: 'DP-3', nai: 'NAI-9', ccir: 'PIR-1', win: 'H+1 → H+3' }] },
+      turns: [], ces: [] };
+    const R = ctx.G.WGUI.dsmRows(op, null);
+    assert.deepStrictEqual(R[0].chk, [], 'la NAI del DP está en la lista del CCIR: sin incidencias');
+    assert.deepStrictEqual(R[1].chk, [], 'DP con dos NAI'); assert.equal(R[1].nais.length, 2);
+    assert.ok(R[2].chk.some(c => c[0] === 'bad' && /NAI-9/.test(c[1])), 'NAI inexistente'); assert.ok(R[2].chk.some(c => /se responde en/.test(c[1])), 'NAI fuera de la lista del CCIR');
+  });
 };
+

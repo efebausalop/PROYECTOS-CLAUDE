@@ -1173,3 +1173,13 @@ Object.assign(window.WGI18N.en, {
 "Modo combinar: lo importado se añade a la operación; los elementos con el mismo id se actualizan y lo demás se conserva.": "Merge mode: imported items are added to the operation; items with the same id are updated and everything else is kept.",
 "Combinar con lo que ya tiene la operación (documento por partes: anexos, IPOE, ORBAT…). Sin marcar, cada apartado importado sustituye al actual.": "Merge with what the operation already has (document in parts: annexes, IPOE, ORBAT…). Unticked, each imported section replaces the current one."
 });
+Object.assign(window.WGI18N.en, {
+"{n} imagen(es) del documento no se leen como texto (croquis, superponibles, tablas pegadas como imagen). Transcríbalas con la petición de abajo y añada el texto.": "{n} image(s) in the document cannot be read as text (sketches, overlays, tables pasted as images). Transcribe them with the request below and add the text.",
+"Una imagen no se puede leer como texto. Adjúntela en claude.ai con la petición de transcripción de abajo y pegue aquí el texto que devuelva.": "An image cannot be read as text. Attach it in claude.ai with the transcription request below and paste the returned text here.",
+"Diapositiva": "Slide",
+"El PDF apenas tiene texto ({n} caracteres en {p} páginas): probablemente es una imagen escaneada. Transcríbalo con la petición de abajo.": "The PDF has almost no text ({n} characters in {p} pages): it is probably a scanned image. Transcribe it with the request below.",
+"Petición copiada": "Request copied",
+"Imágenes, pizarras y PDF escaneados: petición de transcripción": "Images, whiteboards and scanned PDFs: transcription request",
+"Adjunte la imagen en claude.ai junto con esta petición y pegue en el cuadro de arriba el texto que devuelva.": "Attach the image in claude.ai together with this request and paste the returned text in the box above.",
+"Copiar petición": "Copy request"
+});

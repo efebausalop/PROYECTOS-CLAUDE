@@ -81,7 +81,8 @@
     const rec = record(); if (!rec) return secH(t('Resumen y evaluación'), '') + `<p class="warnbox">${t('Defina al menos una COA propia y una COA enemiga.')}</p>`;
     const { o, c, e, g, rows } = rec;
     const adj = rows.filter(r => r.res), succ = adj.filter(r => /SUCCESS/.test(r.res)).length;
-    const dps = o.reg.dp.filter(d => o.prep.dpSel.includes(d.id)), dpT = dps.filter(d => d.st === 'TRIGGERED').length;
+    /* F-12: cuenta los DP seleccionados y los que se han decidido en algún turno; activado = TRIGGERED o decidido en un turno */
+    const used = d => rows.some(r => r.gt.dp === d.id), dps = o.reg.dp.filter(d => o.prep.dpSel.includes(d.id) || used(d)), dpT = dps.filter(d => d.st === 'TRIGGERED' || used(d)).length;
     const ans = o.reg.ccir.filter(x => x.st === 'ANSWERED').length;
     const score = adj.length ? adj.reduce((a, r) => a + (C.RSCORE[r.res] || 0), 0) / adj.length : 0;
     const agree = adj.filter(r => r.sug && E.RANK[r.res] === E.RANK[r.sug]).length;

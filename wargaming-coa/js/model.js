@@ -132,5 +132,8 @@
   }
   function isV2(o) { return o && o.v === 2 && Array.isArray(o.turns) && o.inputs && o.inputs.s13; }
 
-  global.WGModel = { clone, newGame, blankOp, ensure, gameKey, game, migrateV2, isV2 };
+  /* Lista de identificadores escrita en un campo de texto («NAI-1, NAI-2», «NAI-1; NAI-3», «NAI-1 y NAI-2»). */
+  function idList(v) { return String(v == null ? '' : v).split(/\s*[,;]\s*|\s+(?:y|e|and)\s+/).map(x => x.trim()).filter(Boolean); }
+
+  global.WGModel = { clone, newGame, blankOp, ensure, gameKey, game, migrateV2, isV2, idList };
 })(typeof window !== 'undefined' ? window : globalThis);

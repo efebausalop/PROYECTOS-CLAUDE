@@ -17,26 +17,31 @@
   const win = s => { if (!TM || !s) return null; const r = TM.parse(String(s), { dayEnd: 'inclusive', hHour: 0 }); return r && r.ok ? r : null; };
   const span = w => (w ? TM.fmt(w.t0) + ' → ' + TM.fmt(w.t1) : '—');
 
+  /* F-11: un DP puede vigilar varias NAI y un CCIR responderse en varias («NAI-1, NAI-2»).
+     La ventana de vigilancia del DP es la envolvente de las ventanas de sus NAI. */
   function dsmRows(o, g) {
+    const ids = s => (global.WGModel ? global.WGModel.idList(s) : String(s || '').split(/\s*[,;]\s*/).filter(Boolean));
     return o.reg.dp.map(d => {
-      const dw = win(d.win), nai = o.reg.nai.find(n => n.id === d.nai), nw = nai ? win(nai.time) : null, cc = o.reg.ccir.find(c => c.id === d.ccir), chk = [];
-      if (!d.nai) chk.push(['warn', t('{dp} sin NAI que lo active', { dp: d.id })]);
-      else if (!nai) chk.push(['bad', t('La NAI {n} no existe en el registro', { n: d.nai })]);
+      const dw = win(d.win), nid = ids(d.nai), nais = nid.map(id => o.reg.nai.find(n => n.id === id)).filter(Boolean), cc = o.reg.ccir.find(c => c.id === d.ccir), chk = [];
+      const ws = nais.map(n => win(n.time)).filter(Boolean), nw = ws.length ? { t0: Math.min(...ws.map(w => w.t0)), t1: Math.max(...ws.map(w => w.t1)) } : null;
+      const nl = nais.filter(n => win(n.time)).map(n => n.id).join(', ');
+      if (!nid.length) chk.push(['warn', t('{dp} sin NAI que lo active', { dp: d.id })]);
+      nid.filter(id => !o.reg.nai.some(n => n.id === id)).forEach(id => chk.push(['bad', t('La NAI {n} no existe en el registro', { n: id })]));
+      nais.filter(n => !win(n.time)).forEach(n => chk.push(['warn', t('{n} sin ventana de tiempo reconocible', { n: n.id })]));
       if (!dw) chk.push(['warn', t('{dp} sin ventana de decisión reconocible', { dp: d.id })]);
-      if (nai && !nw) chk.push(['warn', t('{n} sin ventana de tiempo reconocible', { n: nai.id })]);
       if (dw && nw) {
-        if (nw.t1 <= dw.t0) chk.push(['warn', t('{n} se cierra antes de que se abra la ventana de {dp}', { n: nai.id, dp: d.id })]);
-        else if (nw.t0 > dw.t0) chk.push(['warn', t('NAI tardía: {n} abre {h} h después de abrirse la ventana de {dp}', { n: nai.id, h: +(nw.t0 - dw.t0).toFixed(1), dp: d.id })]);
+        if (nw.t1 <= dw.t0) chk.push(['warn', t('{n} se cierra antes de que se abra la ventana de {dp}', { n: nl, dp: d.id })]);
+        else if (nw.t0 > dw.t0) chk.push(['warn', t('NAI tardía: {n} abre {h} h después de abrirse la ventana de {dp}', { n: nl, h: +(nw.t0 - dw.t0).toFixed(1), dp: d.id })]);
         else {
-          if (dw.t0 - LEAD < nw.t0) chk.push(['info', t('{n} no se abre al menos {l} h antes de la ventana de {dp}', { n: nai.id, l: LEAD, dp: d.id })]);
+          if (dw.t0 - LEAD < nw.t0) chk.push(['info', t('{n} no se abre al menos {l} h antes de la ventana de {dp}', { n: nl, l: LEAD, dp: d.id })]);
           const cov = TM.overlap(nw.t0, nw.t1, dw.t0, dw.t1) / Math.max(1e-6, dw.t1 - dw.t0);
-          if (cov < 0.5) chk.push(['info', t('{n} cubre sólo el {p} % de la ventana de {dp}', { n: nai.id, p: Math.round(cov * 100), dp: d.id })]);
+          if (cov < 0.5) chk.push(['info', t('{n} cubre sólo el {p} % de la ventana de {dp}', { n: nl, p: Math.round(cov * 100), dp: d.id })]);
         }
       }
       if (!d.ccir) chk.push(['info', t('{dp} sin CCIR vinculado', { dp: d.id })]);
-      else if (cc && cc.nai && d.nai && cc.nai !== d.nai) chk.push(['info', t('El CCIR {c} se responde en {a}, pero {dp} vigila {b}', { c: cc.id, a: cc.nai, dp: d.id, b: d.nai })]);
+      else if (cc && cc.nai && nid.length && !nid.some(id => ids(cc.nai).includes(id))) chk.push(['info', t('El CCIR {c} se responde en {a}, pero {dp} vigila {b}', { c: cc.id, a: cc.nai, dp: d.id, b: d.nai })]);
       const turns = o.turns.filter(x => (g && g.turns && (g.turns[x.id] || {}).dp === d.id) || (o.ces.find(c => c.id === x.ce) || {}).dp === d.id).map(x => x.label);
-      return { d, dw, nai, nw, cc, chk, turns };
+      return { d, dw, nai: nais[0] || null, nais, nw, cc, chk, turns };
     });
   }
 
@@ -49,7 +54,7 @@
       <div class="pills"><span class="tag ok">${t('Sin incidencias')}: ${R.filter(r => !r.chk.length).length}</span><span class="tag warn">${t('A revisar')}: ${nw}</span><span class="tag info">${t('Observaciones')}: ${R.filter(r => r.chk.length && !r.chk.some(c => c[0] !== 'info')).length}</span></div>
       <div class="tw"><table class="t ro"><thead><tr><th>DP</th><th>${t('Decisión')}</th><th>${t('Indicador')}</th><th>NAI · ${t('ventana')}</th><th>CCIR</th><th>DC</th><th>${t('Ventana del DP')}</th><th>${t('Turnos')}</th><th>${t('Comprobación')}</th></tr></thead><tbody>` +
       R.map(r => `<tr><td><b>${esc(r.d.id)}</b><br><span class="tag ${r.d.side === 'RED' ? 'bad' : 'info'}">${esc(r.d.side)}</span></td><td class="small">${esc(r.d.dec)}</td><td class="small">${esc(r.d.trg)}</td>
-        <td class="small">${r.nai ? `<b>${esc(r.nai.id)}</b> ${esc(short(r.nai.loc, 40))}<br><span class="num">${esc(span(r.nw))}</span>` : esc(r.d.nai || '—')}</td>
+        <td class="small">${r.nais.length ? r.nais.map(n => `<b>${esc(n.id)}</b> ${esc(short(n.loc, 40))}`).join('<br>') + `<br><span class="num">${esc(span(r.nw))}</span>` : esc(r.d.nai || '—')}</td>
         <td class="small">${r.cc ? `<b>${esc(r.cc.id)}</b> ${esc(short(r.cc.q, 50))}` : esc(r.d.ccir || '—')}</td><td class="small">${esc(r.d.dc)}</td><td class="small num">${esc(span(r.dw))}</td><td class="small">${esc(r.turns.join(', ') || '—')}</td>
         <td class="small">${r.chk.length ? r.chk.map(c => `<div class="tip-i ${c[0] === 'bad' ? 'bad' : c[0] === 'warn' ? 'warn' : 'info'}">${esc(c[1])}</div>`).join('') : `<span class="tag ok">✓</span>`}</td></tr>`).join('') +
       `</tbody></table></div>` : `<p class="muted">${t('Sin puntos de decisión. Defínalos en «Registros» (DP, NAI y CCIR).')}</p>`;
