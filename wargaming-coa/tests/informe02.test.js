@@ -121,4 +121,11 @@ module.exports = async (ctx, assert) => {
     assert.deepStrictEqual(op.phases[1].supporting, ['CFAO-X', 'JFAC-X']);
     const o2 = W.blankOp('vacía'); W.ensure(o2); assert.ok(o2.phases.every(p => p.supported === '' && Array.isArray(p.supporting)));
   });
+
+  ctx.test('R-6: 99,5 % se muestra «> 99 %» y 0,4 % «< 1 %»; lo exacto, exacto', () => {
+    ctx.need('WGEngine'); const f = ctx.E.fmtPct;
+    assert.equal(f(0.995), '> 99 %'); assert.equal(f(0.999), '> 99 %'); assert.equal(f(1), '100 %'); assert.equal(f(0.994), '99 %');
+    assert.equal(f(0.004), '< 1 %'); assert.equal(f(0), '0 %'); assert.equal(f(0.005), '1 %'); assert.equal(f(0.26), '26 %');
+    assert.equal(f(0.9996, 1), '> 99.9 %'); assert.equal(f(null), '—');
+  });
 };

@@ -43,7 +43,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const short = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
-  const pct = (x, d) => (x == null || isNaN(x) ? '—' : (x * 100).toFixed(d || 0) + ' %');
+  const pct = (x, d) => E.fmtPct(x, d); /* R-6 */
   function op() { return store.ops.find(o => o.id === store.cur) || store.ops[0]; }
   function cfg() { return store.cfg; }
   function game(create) { return W.game(op(), null, create); }

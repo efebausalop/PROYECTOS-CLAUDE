@@ -25,6 +25,13 @@
     return `<label class="fl">${t('Relaciones de apoyo por fase')}</label><div class="tw"><table class="t ro"><thead><tr><th>${t('Fase')}</th><th>${t('Mando apoyado')}</th><th>${t('Mandos que apoyan')}</th></tr></thead><tbody>` +
       ph.map(p => `<tr><td>${esc(p.n || p.id)}</td><td><b>${p.supported ? nm(p.supported) : '—'}</b></td><td class="small">${(p.supporting || []).map(nm).join(', ') || '—'}</td></tr>`).join('') + `</tbody></table></div>`;
   }
+  /* R-5: por qué sale el resultado de un turno adjudicado por efectos (condición: valoración) */
+  const fxOf = r => (Array.isArray(r.gt.fx) ? r.gt.fx : []).filter(x => x && String(x.txt || '').trim());
+  function fxList(r) { const L = fxOf(r); if (!L.length) return '';
+    return `<ul class="small rl">${L.map(x => `<li>${esc(x.txt)}: <b>${esc(t(E.FX[x.st] || '—'))}</b></li>`).join('')}</ul>`; }
+  /* F-6: cometidos con condición valorados por el árbitro */
+  function condList(r) { const L = r.T.results.filter(x => x.adj.cond); if (!L.length) return '';
+    return `<ul class="small rl">${L.map(x => `<li>${esc(t(x.calc.taskLabel))}${x.x.eng.cond && x.x.eng.cond.what ? ' (' + esc(x.x.eng.cond.what) + ')' : ''}: <b>${esc(x.adj.verdict ? t({ SI: 'Cumplido', PARCIAL: 'En parte', NO: 'No cumplido' }[x.adj.verdict]) : t('pendiente'))}</b></li>`).join('')}</ul>`; }
   function data() {
     const o = U.op(), rec = U.record ? U.record() : null; if (!rec) return null;
     const { c, e, g, rows } = rec, A = U.analysis();
@@ -50,7 +57,7 @@
        <label class="fl">${g.outputs && g.outputs.refinedText ? t('COA refinada') : t('Enunciado de la COA')}</label><p class="small">${esc((g.outputs && g.outputs.refinedText) || c.stmt || '—')}</p>
        ${orgTable(o, c)}${supTable(o)}`, 'gold');
     h += card(t('Resultado por turno'), `<div class="tw"><table class="t ro"><thead><tr><th>${t('Turno')}</th><th>${t('Tiempo')}</th><th>${t('Resultado')}</th><th>${t('Motor')}</th><th class="num">CP ${t('azul')}</th><th class="num">CP ${t('rojo')}</th><th>DP</th><th>${t('Ramas y secuelas')}</th></tr></thead><tbody>` +
-      rows.map(r => `<tr><td><b>${esc(r.t.label)}</b><div class="small muted">${esc(r.t.title)}</div></td><td class="small">${esc(r.t.time)}</td><td>${r.res ? U.resTag(r.res) : `<span class="muted small">${t('sin adjudicar')}</span>`}</td><td>${U.resTag(r.sug)}</td>
+      rows.map(r => `<tr><td><b>${esc(r.t.label)}</b><div class="small muted">${esc(r.t.title)}</div></td><td class="small">${esc(r.t.time)}</td><td>${r.res ? U.resTag(r.res) : `<span class="muted small">${t('sin adjudicar')}</span>`}${fxList(r)}${condList(r)}</td><td>${U.resTag(r.sug)}</td>
         <td class="num">${r.bcp == null ? '—' : r.bcp + ' %'}</td><td class="num">${r.rcp == null ? '—' : r.rcp + ' %'}</td><td class="small">${esc(r.gt.dp || '')}</td><td class="small">${esc(r.gt.branch || '')}</td></tr>`).join('') + `</tbody></table></div>`, 'blue');
     h += card(t('Robustez frente a las COA enemigas (Monte Carlo)'), `<div class="tw"><table class="t ro"><thead><tr><th>${t('COA enemiga')}</th><th class="num">${t('Probabilidad')}</th><th class="num">P(${t('éxito')})</th><th class="num">P(${t('todas las DC')})</th><th class="num">${t('CP final azul')}</th><th class="num">P(FFIR)</th></tr></thead><tbody>` +
       rob.map(x => `<tr><td>${esc(x.e.name)} ${x.e.tag ? `<span class="tag bad">${esc(x.e.tag)}</span>` : ''}</td><td class="num">${+x.e.lik || 0} %</td>${!x.a || !x.a.hasPlan ? `<td colspan="4" class="muted small">${t('Sin plan de enfrentamientos')}</td>` : !x.a.hasRed ? `<td colspan="4" class="muted small">${t('La COA enemiga no tiene despliegue por turnos: sin contacto, no se puede valorar')}</td>` :
@@ -73,7 +80,8 @@
     L.push(o.meta.title + ' — ' + c.name + ' ' + t('frente a') + ' ' + e.name, '');
     L.push(t('Misión') + ': ' + (o.inputs.s13.mission || '—'), t('Intención del comandante') + ': ' + (o.inputs.s13.intent || '—'), '');
     L.push(t('Resultado por turno') + ':');
-    rows.forEach(r => L.push('- ' + r.t.label + ' (' + r.t.time + '): ' + (r.res ? U.resL(r.res) : t('sin adjudicar')) + ' · ' + t('Motor') + ' ' + U.resL(r.sug) + (r.bcp != null ? ' · CP ' + t('azul') + ' ' + r.bcp + ' %' : '') + (r.gt.branch ? ' · ' + t('rama') + ': ' + r.gt.branch : '')));
+    rows.forEach(r => { L.push('- ' + r.t.label + ' (' + r.t.time + '): ' + (r.res ? U.resL(r.res) : t('sin adjudicar')) + ' · ' + t('Motor') + ' ' + U.resL(r.sug) + (r.bcp != null ? ' · CP ' + t('azul') + ' ' + r.bcp + ' %' : '') + (r.gt.branch ? ' · ' + t('rama') + ': ' + r.gt.branch : ''));
+      fxOf(r).forEach(x => L.push('    · ' + x.txt + ': ' + t(E.FX[x.st] || '—'))); });
     L.push('', t('Robustez frente a las COA enemigas (Monte Carlo)') + ':');
     rob.forEach(x => L.push('- ' + x.e.name + ' (' + (+x.e.lik || 0) + ' %): ' + (!x.a || !x.a.hasPlan || !x.a.hasRed ? t('no valorable') : 'P(' + t('éxito') + ') ' + pct(x.a.pSuccess) + ' · CP ' + pct(x.a.meanBlueCP) + ' · P(FFIR) ' + pct(x.a.pFFIR))));
     if (obs.length) { L.push('', t('Riesgos y puntos débiles') + ':'); obs.forEach(x => L.push('- ' + x[1])); }

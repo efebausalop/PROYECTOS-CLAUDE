@@ -92,6 +92,13 @@
     return { fl: f(n - 1) * 100, el: e(n - 1) * 100 };
   }
 
+  /* R-6: un porcentaje que se redondearía a 0 o 100 sin serlo se muestra «< 1 %» o «> 99 %» (no transmite una certeza que no hay) */
+  function fmtPct(x, d) {
+    if (x == null || isNaN(x)) return '—'; const v = x * 100, k = d || 0, lo = 0.5 / Math.pow(10, k);
+    if (v > 0 && v < lo) return '< ' + (1 / Math.pow(10, k)).toFixed(k) + ' %';
+    if (v < 100 && v >= 100 - lo) return '> ' + (100 - 1 / Math.pow(10, k)).toFixed(k) + ' %';
+    return v.toFixed(k) + ' %';
+  }
   /* F-15: un F.E. personalizado es un supuesto del planeador hasta que el Departamento valide la tabla de analogías */
   const feAssumed = u => !!(u && u.frT === 'Custom F.E.' && +u.frFE > 0);
   function unitFE(u) {
@@ -347,5 +354,5 @@
   }
 
   global.WGEngine = { OUT, NC, RANK, DEFAULT_CONFIG, fmtR, dmgAt, unitFE, unitMap, initialStr, outcomeOf, modFactor,
-    activeTurns, simTurns, redPair, redPlan, fxOutcome, FX, buildEngagements, evalEngagement, applyLosses, runPath, monteCarlo, analyseAll, rollEngagement, mulberry32 , CV, expandBlue, orgCheck, feAssumed};
+    activeTurns, simTurns, redPair, redPlan, fxOutcome, FX, buildEngagements, evalEngagement, applyLosses, runPath, monteCarlo, analyseAll, rollEngagement, mulberry32 , CV, expandBlue, orgCheck, feAssumed, fmtPct};
 })(typeof window !== 'undefined' ? window : globalThis);
