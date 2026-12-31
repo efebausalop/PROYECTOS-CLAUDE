@@ -25,7 +25,7 @@
   function mergeCfg(c) {
     const d = W.clone(E.DEFAULT_CONFIG); if (!c) return d;
     ['thresholds', 'sim', 'statusBands', 'score'].forEach(k => { d[k] = Object.assign(d[k], c[k] || {}); });
-    if (c.tasks) Object.keys(d.tasks).forEach(k => { if (c.tasks[k]) d.tasks[k] = Object.assign(d.tasks[k], c.tasks[k]); });
+    if (c.tasks) Object.keys(d.tasks).forEach(k => { if (c.tasks[k]) d.tasks[k] = Object.assign(d.tasks[k], c.tasks[k], { label: E.DEFAULT_CONFIG.tasks[k].label, cond: E.DEFAULT_CONFIG.tasks[k].cond }); });
     if (c.mods) Object.keys(d.mods).forEach(k => { if (c.mods[k]) d.mods[k] = c.mods[k]; });
     ['brkFactor', 'hptWeight'].forEach(k => { if (c[k] != null) d[k] = c[k]; });
     if (c.dmg) d.dmg = c.dmg;

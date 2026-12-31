@@ -24,12 +24,17 @@
     tasks: {
       delay:    { label: 'Retardar',                        plan: 'Delay',                         req: 1 / 6,   pair: 'Deliberate Defense vs Deliberate Attack', brk: true },
       screen:   { label: 'Cubrir / vigilar',                plan: 'Delay',                         req: 1 / 6,   pair: 'Deliberate Defense vs Deliberate Attack', brk: true },
-      hastyDef: { label: 'Defensa precipitada / fijar',     plan: 'Defend (hasty)',                req: 1 / 2.5, pair: 'Deliberate Defense vs Deliberate Attack', brk: false },
-      delibDef: { label: 'Defensa preparada / bloquear',    plan: 'Defend (prepared / fortified)', req: 1 / 3,   pair: 'Deliberate Defense vs Deliberate Attack', brk: false },
+      hastyDef: { label: 'Defensa precipitada',             plan: 'Defend (hasty)',                req: 1 / 2.5, pair: 'Deliberate Defense vs Deliberate Attack', brk: false },
+      delibDef: { label: 'Defensa preparada',    plan: 'Defend (prepared / fortified)', req: 1 / 3,   pair: 'Deliberate Defense vs Deliberate Attack', brk: false },
       catk:     { label: 'Contraataque (flanco)',           plan: 'Counterattack (flank)',         req: 1,       pair: 'Hasty Attack vs Hasty Defense',           brk: false },
       hastyAtk: { label: 'Ataque precipitado',              plan: 'Attack (hasty)',                req: 2.5,     pair: 'Hasty Attack vs Hasty Defense',           brk: false },
       delibAtk: { label: 'Ataque deliberado',               plan: 'Attack (prepared / fortified)', req: 3,       pair: 'Deliberate Attack vs Deliberate Defense', brk: false },
       amphAslt: { label: 'Asalto anfibio',                  plan: 'Attack (prepared / fortified)', req: 3,       pair: 'Deliberate Attack vs Deliberate Defense', brk: false },
+      /* F-6 (decisiones-01): cometidos con condición. Los decide el árbitro (cumplido, en parte, no cumplido) según
+         condición, entidad, lugar y ventana; el ratio y las bajas se calculan como información y quedan fuera de P(éxito). */
+      fix:      { label: 'Fijar',                           plan: 'Defend (hasty)',                req: 1 / 2.5, pair: 'Deliberate Defense vs Deliberate Attack', brk: false, cond: true },
+      block:    { label: 'Bloquear',                        plan: 'Defend (prepared / fortified)', req: 1 / 3,   pair: 'Deliberate Defense vs Deliberate Attack', brk: false, cond: true },
+      contain:  { label: 'Contener',                        plan: 'Defend (hasty)',                req: 1 / 2.5, pair: 'Deliberate Defense vs Deliberate Attack', brk: false, cond: true },
       meeting:  { label: 'Combate de encuentro',            plan: 'Attack (hasty)',                req: 1,       pair: 'Meeting Engagement vs Meeting Engagement', brk: false },
       gapX:     { label: 'Paso de curso de agua (asalto)',  plan: 'Attack (prepared / fortified)', req: 3,       pair: 'Deliberate Attack vs Deliberate Defense', brk: false },
       airAslt:  { label: 'Asalto aéreo / helitransportado', plan: 'Attack (hasty)',                req: 2.5,     pair: 'Hasty Attack vs Hasty Defense',           brk: false },
@@ -198,8 +203,10 @@
     return L.some(x => x.st === 'no') ? 'FAILURE' : L.every(x => x.st === 'ok') ? 'SUCCESS' : 'PARTIAL SUCCESS';
   }
 
+  /* Valoración del árbitro de un cometido con condición (F-6) */
+  const CV = { SI: 'SUCCESS', PARCIAL: 'PARTIAL SUCCESS', NO: 'FAILURE' };
   function worstME(results) {
-    const pool0 = results.filter(o => o.adj.outcome !== NC);
+    const pool0 = results.filter(o => o.adj.outcome && o.adj.outcome !== NC);
     const me = pool0.filter(o => o.x.eng.me), pool = me.length ? me : pool0;
     if (!pool.length) return '';
     return pool.reduce((w, o) => (RANK[o.adj.outcome] > RANK[w] ? o.adj.outcome : w), pool[0].adj.outcome);
@@ -226,6 +233,8 @@
           if (ov.bl !== '' && ov.bl != null && !isNaN(+ov.bl)) { adj.lb = +ov.bl; adj.manual = true; }
           if (ov.rl !== '' && ov.rl != null && !isNaN(+ov.rl)) { adj.lr = +ov.rl; adj.manual = true; }
         }
+        /* F-6: en los cometidos con condición decide el árbitro; sin su valoración el enfrentamiento queda pendiente */
+        if ((cfg.tasks[c.task] || {}).cond) { const v = gt && gt.cv && gt.cv[x.eng.id]; adj.cond = true; adj.verdict = CV[v] ? v : ''; adj.outcome = CV[v] || ''; adj.manual = !!CV[v]; }
         return { x, calc: c, adj };
       });
       const counts = t.sim !== false;
@@ -267,12 +276,15 @@
         res.forEach((r, xi) => {
           const s = st[ti][xi]; s.out[r.outcome] = (s.out[r.outcome] || 0) + 1;
           if (r.contact) { s.lb.push(r.lb); s.lr.push(r.lr); if (isFinite(r.rEff)) s.r.push(r.rEff); }
-          const rk = RANK[r.outcome], me = b.engs[xi].eng.me;
+          const rk = RANK[r.outcome], me = b.engs[xi].eng.me, cond = (cfg.tasks[b.engs[xi].eng.task] || {}).cond;
           // Éxito de la COA: ningún fracaso y el esfuerzo principal al menos en éxito parcial.
           // Todas las DC: además, cada esfuerzo principal alcanza éxito o éxito decisivo.
-          if (rk >= 4) { good = false; dc = false; }
-          if (me && rk >= 3) good = false;
-          if (me && rk >= 2) dc = false;
+          // F-6: los cometidos con condición (fijar, bloquear, contener) los decide el árbitro y quedan fuera (opción a).
+          if (!cond) {
+            if (rk >= 4) { good = false; dc = false; }
+            if (me && rk >= 3) good = false;
+            if (me && rk >= 2) dc = false;
+          }
           applyLosses(cfg, umap, str, b.engs[xi], r.lb, r.lr);
         });
       });
@@ -316,5 +328,5 @@
   }
 
   global.WGEngine = { OUT, NC, RANK, DEFAULT_CONFIG, fmtR, dmgAt, unitFE, unitMap, initialStr, outcomeOf, modFactor,
-    activeTurns, simTurns, redPair, redPlan, fxOutcome, FX, buildEngagements, evalEngagement, applyLosses, runPath, monteCarlo, analyseAll, rollEngagement, mulberry32 };
+    activeTurns, simTurns, redPair, redPlan, fxOutcome, FX, buildEngagements, evalEngagement, applyLosses, runPath, monteCarlo, analyseAll, rollEngagement, mulberry32 , CV};
 })(typeof window !== 'undefined' ? window : globalThis);

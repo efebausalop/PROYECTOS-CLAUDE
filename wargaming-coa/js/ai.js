@@ -125,6 +125,7 @@ Reglas del motor de cálculo (aprendidas de las operaciones TRYZUB y MAR AZUL):
 - "task" es la tarea AZUL del enfrentamiento (atacar, defender, retardar…), elegida del catálogo por su clave.
 - Usa "pct" (0–100) para empeños parciales (p. ej. una compañía de un batallón = 33). Una unidad no debe superar el 100 % sumando todos los enfrentamientos de un mismo turno.
 - "me": true sólo en el esfuerzo principal (normalmente uno por turno). "brk": true si la tarea prevé romper el contacto (retardo, cobertura, repliegue).
+- Cometidos con condición: para fijar, bloquear o contener usa task "fix", "block" o "contain" (no "hastyDef") y añade "cond": {"what": qué no debe poder hacer el enemigo, "ent": id de la unidad roja, "where": lugar, "win": ventana como "H+6 → H+12"}. Los decide el árbitro.
 - "hpt": id de la unidad roja que los fuegos azules priorizan en ese enfrentamiento (o "").
 - Los fuegos se cuentan UNA sola vez: o con el modificador "fires" o incluyendo la unidad de artillería en el enfrentamiento, nunca de las dos formas. Prefiere el modificador salvo que la artillería se asigne directamente.
 - Modificadores: índice de la opción (entero). Usa el valor por defecto salvo que el plan justifique otro (terreno favorable, cinturón de obstáculos, sorpresa, superioridad ISR/GE…).
@@ -153,6 +154,8 @@ Reglas del motor de cálculo (aprendidas de las operaciones TRYZUB y MAR AZUL):
     const vs = (x.vs || []).map(v => R.unit(v, 'R')).filter(Boolean);
     const e = { id: 'e' + Math.random().toString(36).slice(2, 9), sector, label: String(x.label || t('Enfrentamiento')).slice(0, 80), task, me: !!x.me, hpt, vs, pair: '', units, mods };
     if (x.brk != null) e.brk = !!x.brk;
+    /* F-6: cometidos con condición (fijar, bloquear, contener) */
+    if ((cfg.tasks[task] || {}).cond) e.cond = { what: String((x.cond || {}).what || ''), ent: R.unit((x.cond || {}).ent, 'R') || '', where: String((x.cond || {}).where || ''), win: String((x.cond || {}).win || '') };
     return e;
   }
   function cleanCoaPlan(o, plan, warn) {

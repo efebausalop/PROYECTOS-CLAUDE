@@ -38,4 +38,48 @@ module.exports = async (ctx, assert) => {
     const N = TP.normOrbat([{ id: 'S', side: 'B', name: 'Cía ficticia', ech: 'Cía', type: 'Infantería de Marina', rel: 'Segregada de 2.º BIM ficticio' }], C);
     assert.equal(N.units[0].rel, 'seg'); assert.equal(N.units[0].relFrom, '2.º BIM ficticio'); assert.deepStrictEqual(N.warn, []);
   });
+
+  /* operación ficticia mínima: LA 1 fija con una compañía y ataca con otra; la LAE despliega en los dos sectores */
+  function opFix(ctx) {
+    const W = ctx.W, op = W.blankOp('Prueba F-6');
+    op.sectors = [{ id: 'S1', name: 'Sector 1' }, { id: 'S2', name: 'Sector 2' }];
+    op.orbat = [
+      { id: 'b1', side: 'B', name: 'Cía A ficticia', type: 'infantry', ech: 'company', frT: 'Custom F.E.', frQ: 1, frFE: 0.3, cp: 100 },
+      { id: 'b2', side: 'B', name: 'Cía B ficticia', type: 'infantry', ech: 'company', frT: 'Custom F.E.', frQ: 1, frFE: 0.3, cp: 100 },
+      { id: 'r1', side: 'R', name: 'Bn R1 ficticio', type: 'mech', ech: 'battalion', frT: 'Custom F.E.', frQ: 1, frFE: 0.6, cp: 100 },
+      { id: 'r2', side: 'R', name: 'Cía R2 ficticia', type: 'mech', ech: 'company', frT: 'Custom F.E.', frQ: 1, frFE: 0.05, cp: 100 }];
+    op.turns = [{ id: 't1', m: 'critical', label: 'KEY EVENT 1', title: 'Fijar y atacar', time: 'H → H+6', ce: '', sim: true }];
+    op.prep.methods = { critical: true, belt: false, box: false, avenue: false };
+    op.coas[0].plan = { t1: { a: '', eng: [
+      { id: 'ef', sector: 'S1', label: 'Fijar R1', task: 'fix', me: false, units: [{ u: 'b1', pct: 100 }], cond: { what: 'R1 no abandona la zona X', ent: 'r1', where: 'zona X', win: 'H → H+6' } },
+      { id: 'ea', sector: 'S2', label: 'Ataque a R2', task: 'hastyAtk', me: true, units: [{ u: 'b2', pct: 100 }] }] } };
+    op.ecoas[0].plan = { t1: { pre: '', r: '', place: [{ u: 'r1', sector: 'S1', pct: 100 }, { u: 'r2', sector: 'S2', pct: 100 }] } };
+    return W.ensure(op);
+  }
+  ctx.test('F-6: fijar, bloquear y contener los decide el árbitro y quedan fuera de P(éxito)', () => {
+    ctx.need('WGEngine'); const E = ctx.E, cfg = JSON.parse(JSON.stringify(E.DEFAULT_CONFIG));
+    ['fix', 'block', 'contain'].forEach(k => assert.ok(cfg.tasks[k] && cfg.tasks[k].cond, k));
+    assert.ok(!cfg.tasks.hastyDef.cond); assert.equal(cfg.tasks.hastyDef.label, 'Defensa precipitada');
+    const op = opFix(ctx), c = op.coas[0], e = op.ecoas[0];
+    let p = E.runPath(op, c, e, cfg, null), r = p.turns[0].results.find(x => x.x.eng.id === 'ef');
+    assert.ok(r.adj.cond); assert.equal(r.adj.outcome, ''); /* pendiente: ratio 1:2 contra un batallón no decide nada */
+    assert.ok(r.calc.contact && r.calc.rEff > 0, 'el ratio se sigue calculando como información');
+    assert.equal(p.turns[0].suggested, E.runPath(op, c, e, cfg, null).turns[0].results.find(x => x.x.eng.id === 'ea').adj.outcome, 'el turno lo sugiere el ataque, no el fijar pendiente');
+    const g = { turns: { t1: { cv: { ef: 'SI' } } } }; p = E.runPath(op, c, e, cfg, g); r = p.turns[0].results.find(x => x.x.eng.id === 'ef');
+    assert.equal(r.adj.outcome, 'SUCCESS'); assert.ok(r.adj.manual);
+    g.turns.t1.cv.ef = 'NO'; assert.equal(E.runPath(op, c, e, cfg, g).turns[0].results.find(x => x.x.eng.id === 'ef').adj.outcome, 'FAILURE');
+    /* opción (a): P(éxito) no depende del fijar. Con «defensa precipitada» el mismo enfrentamiento (1:2 frente a 1:2,5) sí cuenta */
+    const pFix = E.monteCarlo(op, c, e, cfg, { n: 400 }).pSuccess;
+    c.plan.t1.eng[0].task = 'hastyDef'; const pDef = E.monteCarlo(op, c, e, cfg, { n: 400 }).pSuccess;
+    c.plan.t1.eng.splice(0, 1); const pOnly = E.monteCarlo(op, c, e, cfg, { n: 400 }).pSuccess;
+    assert.ok(Math.abs(pFix - pOnly) < 0.06, 'P(éxito) con fijar ≈ sin ese enfrentamiento: ' + pFix + ' / ' + pOnly);
+    assert.ok(pDef <= pFix, 'como defensa precipitada sí penaliza: ' + pDef + ' ≤ ' + pFix);
+  });
+
+  ctx.test('F-6: MAR AZUL y TRYZUB no cambian (no usan los cometidos nuevos)', () => {
+    ctx.need('WGEngine'); ctx.need('WGScenarios'); const E = ctx.E, cfg = JSON.parse(JSON.stringify(E.DEFAULT_CONFIG));
+    ['marazul', 'tryzub'].forEach(k => { const op = ctx.SC[k].build(); const A = E.analyseAll(op, cfg);
+      op.coas.forEach(c => op.ecoas.forEach(e => { const a = A[c.id + '|' + e.id]; assert.ok(a.pSuccess >= 0 && a.pSuccess <= 1); }));
+      assert.ok(!op.coas.some(c => Object.values(c.plan || {}).some(pl => (pl.eng || []).some(x => cfg.tasks[x.task] && cfg.tasks[x.task].cond))), k); });
+  });
 };

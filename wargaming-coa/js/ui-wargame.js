@@ -117,6 +117,9 @@
     return `<div class="adj ${en.me ? 'me' : ''}">
       <div class="row between"><div class="row"><b>${esc(en.label || t('Enfrentamiento'))}</b><span class="tag">${esc(sec)}</span>${en.me ? '<span class="tag info">ME</span>' : ''}</div>${U.resTag(r.adj.outcome, r.adj.manual ? t('árbitro') : '')}</div>
       <div class="small muted">${x.blue.map(b => esc(U.uname(umap[b.u])) + (+b.pct !== 100 && b.pct !== '' && b.pct != null ? ' (' + b.pct + ' %)' : '')).join(', ') || '—'} <b>vs</b> ${x.red.map(b => esc(U.uname(umap[b.u])) + (+b.pct !== 100 && b.pct != null ? ' (' + b.pct + ' %)' : '')).join(', ') || t('sin fuerzas rojas en contacto')}</div>
+      ${r.adj.cond ? `<div class="hint gold"><b>${esc(t(c.taskLabel))}</b>${en.cond && en.cond.what ? ': ' + esc(en.cond.what) : ''}${en.cond && en.cond.ent && umap[en.cond.ent] ? ' · ' + esc(U.uname(umap[en.cond.ent])) : ''}${en.cond && en.cond.where ? ' · ' + esc(en.cond.where) : ''}${en.cond && en.cond.win ? ' · ' + esc(en.cond.win) : ''}
+        <div class="row"><label class="fl nm">${t('Cometido cumplido (decide el árbitro)')}</label>${fSel(pfx + '.cv.' + en.id, [['', '— ' + t('pendiente') + ' —'], ['SI', t('Cumplido')], ['PARCIAL', t('En parte')], ['NO', t('No cumplido')]], 'self', '', 'g')}</div>
+        <p class="small muted">${t('El ratio y las bajas de abajo son información: no deciden el resultado ni entran en P(éxito).')}</p></div>` : ''}
       ${c.contact ? `<div class="kvs">
         <div class="kv"><span class="k">FE ${t('azul')}</span><span class="v">${c.feB.toFixed(2)}</span></div><div class="kv"><span class="k">FE ${t('rojo')}</span><span class="v">${c.feR.toFixed(2)}</span></div>
         <div class="kv"><span class="k">${t('Modif.')}</span><span class="v">×${c.mod.toFixed(2)}</span></div><div class="kv"><span class="k">${t('Ratio A:R')}</span><span class="v">${E.fmtR(c.rEff)}</span></div>

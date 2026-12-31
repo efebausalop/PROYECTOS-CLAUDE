@@ -1217,3 +1217,11 @@ Object.assign(window.WGI18N.en, {
 "Segregada (de…)": "Detached (from…)", "A disposición": "At disposal", "Segregada de {u}": "Detached from {u}", "de": "from",
 "Segregada de (unidad de origen)": "Detached from (parent unit)", "p. ej. 2.º BIM": "e.g. 2nd Marine Bn"
 });
+Object.assign(window.WGI18N.en, {
+"Fijar": "Fix", "Bloquear": "Block", "Contener": "Contain", "Defensa precipitada": "Hasty defence", "Defensa preparada": "Prepared defence",
+"Cometido con condición": "Task with a condition", "lo decide el árbitro (cumplido, en parte, no cumplido); el ratio y las bajas son información y no entran en P(éxito).": "the arbiter decides it (achieved, partly, not achieved); ratio and losses are information and do not count in P(success).",
+"Condición: qué no debe poder hacer el enemigo": "Condition: what the enemy must not be able to do", "p. ej. no abandona la zona X": "e.g. does not leave area X", "Entidad enemiga": "Enemy unit", "Lugar": "Place", "Ventana o duración": "Window or duration",
+"Cometido cumplido (decide el árbitro)": "Task achieved (arbiter decides)", "pendiente": "pending", "Cumplido": "Achieved", "En parte": "Partly", "No cumplido": "Not achieved",
+"El ratio y las bajas de abajo son información: no deciden el resultado ni entran en P(éxito).": "Ratio and losses below are information: they do not decide the result or count in P(success).",
+"Los cometidos de fijar, bloquear y contener los decide el árbitro y no entran en P(éxito).": "Fix, block and contain tasks are decided by the arbiter and do not count in P(success)."
+});
