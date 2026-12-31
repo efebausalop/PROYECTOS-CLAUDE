@@ -50,7 +50,7 @@ th { background: var(--navy); color: #fff; font-family: var(--h); letter-spacing
   <h1>TACTICAL PLANNING WARGAME ENGINE</h1>
   <p class="sub">Manual de instrucciones · Confrontación de líneas de acción (Paso 4 OTAN)</p>
   <p class="sub">Departamento de Guerra Anfibia · EIMGAF</p>
-  <p class="meta">Versión 0.3.5 · AJP-5(A) · APP-28(B) Anexo D · CGSC ST 100-3 · FM 5-0 / 6-0<br>Uso didáctico</p>
+  <p class="meta">Versión 0.3.6 · AJP-5(A) · APP-28(B) Anexo D · CGSC ST 100-3 · FM 5-0 / 6-0<br>Uso didáctico</p>
 </section>
 
 <section class="page">
@@ -192,7 +192,7 @@ th { background: var(--navy); color: #fff; font-family: var(--h); letter-spacing
     <tr><td>F.E. supuesto</td><td>F.E. personalizado, sin validar por el Departamento</td><td>SEG / A DISP</td><td>Segregada de… / a disposición</td></tr>
   </table>
   <div class="box"><b>Atajos útiles:</b> «Duplicar COA con su plan» para crear variantes; «Copiar del turno anterior» en Planes; «Sugerir» en las células usa las reacciones previstas en los eventos críticos.</div>
-  <p class="small">TACTICAL PLANNING WARGAME ENGINE v0.3.5 · Departamento de Guerra Anfibia · EIMGAF · Uso didáctico.</p>
+  <p class="small">TACTICAL PLANNING WARGAME ENGINE v0.3.6 · Departamento de Guerra Anfibia · EIMGAF · Uso didáctico.</p>
 </section>
 
 <section class="page">
@@ -249,15 +249,15 @@ th { background: var(--navy); color: #fff; font-family: var(--h); letter-spacing
   <h2><span class="n">13</span>Fijar, bloquear y contener</h2>
   <p>Fijar, bloquear y contener son <b>cometidos con condición</b>: se cumplen si el enemigo no puede hacer algo en un lugar y un tiempo, no por ganar un combate. Por eso son tareas propias, separadas de la defensa precipitada y de la preparada.</p>
   <div class="grid2">
-    <div><img class="shot" src="img/org-plan.jpg" alt="Enfrentamiento de fijar en Planes, con su condición"><p class="small">En Planes: tarea «Fijar», condición y agrupación empeñada (▣).</p></div>
-    <div><img class="shot" src="img/fijar.jpg" alt="Valoración del árbitro en la confrontación"><p class="small">En la confrontación: el árbitro valora el cometido.</p></div>
+    <div><img class="shot fit" src="img/org-plan.jpg" alt="Enfrentamiento de fijar en Planes, con su condición"><p class="small">En Planes: tarea «Fijar», condición y agrupación empeñada (▣).</p></div>
+    <div><img class="shot fit" src="img/fijar.jpg" alt="Valoración del árbitro en la confrontación"><p class="small">En la confrontación: el árbitro valora el cometido.</p></div>
   </div>
   <ol class="steps">
     <li><span>En <b>4 Planes COA / ECOA</b>, elija la tarea <b>Fijar</b>, <b>Bloquear</b> o <b>Contener</b>. Aparecen cuatro campos: <b>condición</b> (qué no debe poder hacer el enemigo), <b>entidad enemiga</b> (cualquier unidad roja, también la superior aunque el F.E. esté en sus subordinadas), <b>lugar</b> y <b>ventana o duración</b>.</span></li>
     <li><span>En la <b>confrontación</b>, el árbitro elige en «Cometido cumplido»: <b>cumplido</b> (éxito), <b>en parte</b> (éxito parcial) o <b>no cumplido</b> (fracaso). Mientras no lo valore, el enfrentamiento queda <b>pendiente</b> y no cuenta para el resultado sugerido del turno.</span></li>
     <li><span>El <b>ratio y las bajas</b> se siguen calculando y se muestran en gris, como información (sin barra de probabilidades); las bajas desgastan a la unidad en los turnos siguientes.</span></li>
   </ol>
-  <div class="box red"><b>Fuera de P(éxito).</b> Estos cometidos no entran en la probabilidad de éxito ni en «todas las DC»: un fijar de 1:2 frente a un batallón no hunde la estadística de la COA. La matriz y la exposición lo dicen: «sin contar 2 cometidos con condición: 1 cumplido, 1 pendiente». Si <b>todo el esfuerzo principal</b> de la COA son cometidos con condición, P(éxito) muestra <b>«—»</b>: decide la valoración del árbitro. La exposición lista cada cometido con su valoración. «Canalizar» no está incluido.</div>
+  <div class="box red"><b>Fuera de P(éxito).</b> Estos cometidos no entran en la probabilidad de éxito ni en «todas las DC»: un fijar de 1:2 frente a un batallón no hunde la estadística de la COA. La matriz y la exposición lo dicen: «sin contar 2 cometidos con condición: 1 cumplido, 1 pendiente». Si <b>todo el esfuerzo principal</b> de la COA son cometidos con condición, P(éxito) muestra <b>«—»</b>: decide la valoración del árbitro. El <b>color de la celda</b> no cambia el porcentaje, pero lo matiza: pasa a ámbar si un cometido con condición del esfuerzo principal está pendiente o «en parte», y a rojo si está «no cumplido». La exposición lista cada cometido con su valoración. «Canalizar» no está incluido.</div>
   <p class="small">Las operaciones anteriores que usaban «defensa precipitada» para fijar no se convierten solas: cambie la tarea en Planes. La IA ya interpreta fijar, bloquear y contener con su condición.</p>
 </section>
 
@@ -275,7 +275,7 @@ th { background: var(--navy); color: #fff; font-family: var(--h); letter-spacing
       <tr><td>Exposición</td><td>Listas de F.E. supuestos y por analogía (con el tipo de la tabla), en pantalla y en el texto copiado.</td></tr>
     </table></div>
   </div>
-  <div class="box gold"><b>Unidades segregadas.</b> En «Relación con la superior», <b>Segregada (de…)</b> es una relación propia, distinta de agregada. Pide la <b>unidad de origen</b> y la <b>unidad de destino</b>; el árbol la muestra como «SEG de …» o «SEG → …» (en el ejemplo, la sección de zapadores, segregada a la Agrupación Norte). Si un documento dice «segregada» y no se lee ni el origen ni el destino, la app lo avisa. También está <b>A disposición</b> (A DISP). La IA reconoce «segregada de …», «segregada a …» y «a disposición».</div>
+  <div class="box gold"><b>Unidades segregadas.</b> En «Relación con la superior», <b>Segregada (de…)</b> es una relación propia, distinta de agregada. Pide la <b>unidad de origen</b> y la <b>unidad de destino</b>; el árbol la muestra como «SEG de …» o «SEG → …» (en el ejemplo, la sección de zapadores, segregada a la Agrupación Norte). Si un documento dice «segregada» y no se lee ni el origen ni el destino, la app lo avisa. También está <b>A disposición</b> (A DISP). La IA y la importación reconocen «segregada de …», «segregada a …», las dos juntas («segregada del Bn Y al Grupo Z») y «a disposición».</div>
 </section>
 
 </body>

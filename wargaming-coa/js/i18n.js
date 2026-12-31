@@ -1262,3 +1262,41 @@ Object.assign(window.WGI18N.en, {
 "F.E. por analogía: la unidad toma el valor de «{s}», un tipo del catálogo (tabla ST 100-3 de EE. UU. o valores derivados de ella). Pendiente de validación por el Departamento. Los productos lo indican.": "F.E. by analogy: the unit takes the value of “{s}”, a catalogue type (US ST 100-3 table or values derived from it). Pending validation by the Department. The products show it.",
 "{n} unidades propias con F.E. por analogía (tipo del catálogo ST 100-3, sin validar por el Departamento).": "{n} friendly units with F.E. by analogy (ST 100-3 catalogue type, not validated by the Department)."
 });
+/* Informe 04 (v0.3.6) */
+Object.assign(window.WGI18N.en, {
+"Color en rojo: el esfuerzo principal tiene un cometido con condición «no cumplido».": "Red: the main effort has a task with a condition that was “not achieved”.",
+"Color en ámbar: el esfuerzo principal tiene cometidos con condición pendientes o «en parte».": "Amber: the main effort has tasks with a condition that are pending or “partly” achieved.",
+"Elija qué retirar de la plantilla. Lo que está en uso y los sectores vienen desmarcados. Se limpian también las referencias de lo retirado en planes y confrontaciones.": "Choose what to remove from the template. Items in use and sectors come unticked. References to removed items in plans and wargames are cleared too.",
+"Desmarcados: el terreno se conserva aunque ningún plan combata en él (en una anfibia, el mar). Márquelos si quiere retirarlos.": "Unticked: terrain is kept even if no plan fights in it (in an amphibious operation, the sea). Tick them to remove them.",
+"{n} agrupación": "{n} grouping", "{n} aviso de validación": "{n} validation warning", "{n} aviso": "{n} warning", "{n} carácter cargado": "{n} character loaded",
+"{n} elemento aplicado": "{n} item applied", "{n} elemento de la plantilla retirado": "{n} template item removed", "Queda {n} elemento de la plantilla": "{n} template item remains",
+"{n} imagen del documento no se lee como texto (croquis, superponible o tabla pegada como imagen). Transcríbala con la petición de abajo y añada el texto.": "{n} image in the document cannot be read as text (sketch, overlay or table pasted as an image). Transcribe it with the request below and add the text.",
+"{n} imágenes del documento no se leen como texto (croquis, superponibles, tablas pegadas como imagen). Transcríbalas con la petición de abajo y añada el texto.": "{n} images in the document cannot be read as text (sketches, overlays, tables pasted as images). Transcribe them with the request below and add the text.",
+"{n} casilla rellenada (marcada «auto»): revísela": "{n} cell filled (marked “auto”): review it", "{n} casillas rellenadas (marcadas «auto»): revíselas": "{n} cells filled (marked “auto”): review them", "{n} unidad incorporada": "{n} unit added",
+"{n} supuesto sin comprobar — confírmelo o conviértalo en CCIR.": "{n} assumption still untested — confirm it or convert it into a CCIR.",
+"{n} supuestos sin comprobar — confírmelos o conviértalos en CCIR.": "{n} assumptions still untested — confirm them or convert them into CCIRs.",
+"{n} unidad con F.E. supuesto (personalizado, sin validar por el Departamento): los porcentajes dependen de ese valor.": "{n} unit with an assumed F.E. (custom, not validated by the Department): the percentages depend on that value.",
+"{n} unidad propia con F.E. por analogía (tipo del catálogo ST 100-3, sin validar por el Departamento).": "{n} friendly unit with F.E. by analogy (ST 100-3 catalogue type, not validated by the Department).",
+"sin contar {n} cometido con condición": "excluding {n} task with a condition",
+"¿Eliminar {n} unidad, incluidas las subordinadas?": "Delete {n} unit, including subordinates?", "¿Eliminar {n} unidades, incluidas las subordinadas?": "Delete {n} units, including subordinates?",
+"Fuerzas rojas sin oposición en {n} sector": "Unopposed red forces in {n} sector", "Fuerzas rojas sin oposición en {n} sectores": "Unopposed red forces in {n} sectors",
+"cumplidos": "achieved", "no cumplidos": "not achieved", "pendientes": "pending"
+});
+/* T-3: concordancia de número. Clave = texto con {n} tal como se llama a t(); valor = [singular, plural]
+   (null: el plural es la propia clave). t() elige por {n} y traduce la forma elegida. */
+window.WGI18N.num = {
+"{n} agrupaciones": ["{n} agrupación", null], "{n} avisos de validación": ["{n} aviso de validación", null], "{n} avisos": ["{n} aviso", null],
+"{n} caracteres cargados": ["{n} carácter cargado", null], "{n} elementos aplicados": ["{n} elemento aplicado", null],
+"{n} elementos de la plantilla retirados": ["{n} elemento de la plantilla retirado", null], "Quedan {n} elementos de la plantilla": ["Queda {n} elemento de la plantilla", null],
+"{n} imagen(es) del documento no se leen como texto (croquis, superponibles, tablas pegadas como imagen). Transcríbalas con la petición de abajo y añada el texto.": [
+  "{n} imagen del documento no se lee como texto (croquis, superponible o tabla pegada como imagen). Transcríbala con la petición de abajo y añada el texto.",
+  "{n} imágenes del documento no se leen como texto (croquis, superponibles, tablas pegadas como imagen). Transcríbalas con la petición de abajo y añada el texto."],
+"{n} casillas rellenadas (marcadas «auto»): revíselas": ["{n} casilla rellenada (marcada «auto»): revísela", null], "{n} unidades incorporadas": ["{n} unidad incorporada", null],
+"{n} supuesto(s) sin comprobar — confírmelos o conviértalos en CCIR.": ["{n} supuesto sin comprobar — confírmelo o conviértalo en CCIR.", "{n} supuestos sin comprobar — confírmelos o conviértalos en CCIR."],
+"{n} unidades con F.E. supuesto (personalizado, sin validar por el Departamento): los porcentajes dependen de esos valores.": ["{n} unidad con F.E. supuesto (personalizado, sin validar por el Departamento): los porcentajes dependen de ese valor.", null],
+"{n} unidades propias con F.E. por analogía (tipo del catálogo ST 100-3, sin validar por el Departamento).": ["{n} unidad propia con F.E. por analogía (tipo del catálogo ST 100-3, sin validar por el Departamento).", null],
+"sin contar {n} cometidos con condición": ["sin contar {n} cometido con condición", null],
+"¿Eliminar {n} unidad(es), incluidas las subordinadas?": ["¿Eliminar {n} unidad, incluidas las subordinadas?", "¿Eliminar {n} unidades, incluidas las subordinadas?"],
+"Fuerzas rojas sin oposición en {n} sector(es)": ["Fuerzas rojas sin oposición en {n} sector", "Fuerzas rojas sin oposición en {n} sectores"],
+"{n} cumplido": ["cumplido", "cumplidos"], "{n} no cumplido": ["no cumplido", "no cumplidos"], "{n} pendiente": ["pendiente", "pendientes"], "{n} en parte": ["en parte", "en parte"]
+};

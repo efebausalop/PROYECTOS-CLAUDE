@@ -138,7 +138,6 @@
   Object.assign(U, { record, observations });
 
   /* =============================== ANÁLISIS ESTADÍSTICO =============================== */
-  function heat(p) { return p >= 0.7 ? 'h-ok' : p >= 0.4 ? 'h-warn' : 'h-bad'; }
   U.R.stats = function () {
     const o = U.op(), cfg = U.cfg();
     if (!o.coas.length || !o.ecoas.length) return secH(t('Análisis estadístico'), '') + `<p class="warnbox">${t('Defina al menos una COA propia y una COA enemiga.')}</p>`;
@@ -159,7 +158,7 @@
           const CI = U.condInfo(o, k, a); /* S-2 */
           if (CI.meOut) { skip++; return `<td><button class="mcell h-off" data-a="statPair" data-k="${esc(k)}" aria-current="${pair === k}"><span class="big num">—</span><span class="small">${esc(CI.why)}</span><span class="small muted">${esc(CI.txt)}</span></button></td>`; }
           wS += a.pSuccess * w; wCP += a.meanBlueCP * w; wSum += w; if (!worst || a.pSuccess < worst.a.pSuccess) worst = { a, e };
-          return `<td><button class="mcell ${heat(a.pSuccess)}" data-a="statPair" data-k="${esc(k)}" aria-current="${pair === k}"><span class="big num">${pct(a.pSuccess)}</span><span class="small">P(${t('éxito')}) · ${t('todas las DC')} ${pct(a.pDC)}</span>${CI.n ? `<span class="small warn-t">${esc(CI.txt)}</span>` : ''}<span class="small muted">CP ${t('azul')} ${pct(a.meanBlueCP)} · FFIR ${pct(a.pFFIR)}</span>${(a.unopposed || []).length ? `<span class="small warn-t">⚠ ${t('Fuerzas rojas sin oposición en {n} sector(es)', { n: a.unopposed.length })}</span>` : ''}</button></td>`; }).join('');
+          return `<td><button class="mcell ${U.heatCap(a.pSuccess, CI.cap)}" data-a="statPair" data-k="${esc(k)}" aria-current="${pair === k}"${CI.capWhy ? ` title="${esc(CI.capWhy)}"` : ''}><span class="big num">${pct(a.pSuccess)}</span><span class="small">P(${t('éxito')}) · ${t('todas las DC')} ${pct(a.pDC)}</span>${CI.n ? `<span class="small warn-t">${esc(CI.txt)}</span>` : ''}<span class="small muted">CP ${t('azul')} ${pct(a.meanBlueCP)} · FFIR ${pct(a.pFFIR)}</span>${(a.unopposed || []).length ? `<span class="small warn-t">⚠ ${t('Fuerzas rojas sin oposición en {n} sector(es)', { n: a.unopposed.length })}</span>` : ''}</button></td>`; }).join('');
         return `<tr><th scope="row" class="rowh">${esc(c.name)}</th>${cells}<td class="num"><b class="big">${worst && wSum ? pct(wS / wSum) : '—'}</b><br><span class="small muted">CP ${worst && wSum ? pct(wCP / wSum) : '—'}</span>${worst && skip ? `<br><span class="small muted">${t('sólo ECOA valoradas')}</span>` : ''}</td><td class="num"><b class="big">${worst ? pct(worst.a.pSuccess) : '—'}</b><br><span class="small muted">${worst ? t('frente a') + ' ' + esc(worst.e.tag || worst.e.name) : ''}</span></td></tr>`; }).join('') +
       `</tbody></table></div><div class="legend"><span><i class="h-ok"></i>P ≥ 70 %</span><span><i class="h-warn"></i>40–69 %</span><span><i class="h-bad"></i>&lt; 40 %</span></div>`, 'gold');
     const [bId, rId] = pair.split('|'), c = o.coas.find(x => x.id === bId), e = o.ecoas.find(x => x.id === rId), a = A[pair];

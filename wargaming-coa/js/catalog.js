@@ -192,9 +192,20 @@ const REL_SYN = [[/\bopcom\b|mando operativo|operational command/, 'opcom'], [/\
   [/segregad/, 'seg'], [/a disposicion|at (the )?disposal/, 'disp'],
   [/agregad|attach|^att\b/, 'att'], [/organic|organica|^org\b/, 'org'], [/en apoyo|apoyo a|support/, 'spt']];
 /* «Segregada de 2.º BIM» → «2.º BIM» (unidad de origen) */
-function relFrom(v) { const m = String(v == null ? '' : v).match(/segregad[ao]s?\s+(?:de(?:l)?|from)\s+(.+)$/i); return m ? m[1].trim() : ''; }
-/* S-7: «Segregada al Grupo Z» / «segregada a la Cía. X» → destino */
-function relTo(v) { const m = String(v == null ? '' : v).match(/segregad[ao]s?\s+(?:a\s+l[ao]s?|al|a|to)\s+(.+)$/i); return m ? m[1].trim() : ''; }
+/* S-7 y T-2: «segregada de X», «segregada al Grupo Z» y «segregada de X al Grupo Z» → origen y destino.
+   En el origen el destino empieza en el primer « al », « a la(s) », « a los » o « to » y, si no hay, en el primer « a ».
+   El enlace se busca en minúsculas para no partir «Cía. A»; en un texto todo en mayúsculas se acepta también «AL». */
+function relParts(v) {
+  const m = String(v == null ? '' : v).match(/segregad[ao]s?\s+(.+)$/i); if (!m) return { from: '', to: '' };
+  const rest = m[1].trim(), fl = /[A-ZÁÉÍÓÚÑ]/.test(rest) && rest === rest.toUpperCase() ? 'i' : '';
+  const f = rest.match(/^(?:del?|from)\s+(.+)$/i);
+  if (!f) { const tt = rest.match(/^(?:a\s+l[ao]s?|al|a|to)\s+(.+)$/i); return { from: '', to: tt ? tt[1].trim() : '' }; }
+  const fr = f[1].replace(/^(?:la|las|los)\s+/, ''); /* «de la Cía. X» → «Cía. X», como el destino; «Las Palmas» no se toca */
+  const sp = fr.match(new RegExp('^(.+?)\\s+(?:al|a\\s+l[ao]s?|to)\\s+(.+)$', fl)) || fr.match(new RegExp('^(.+?)\\s+a\\s+(.+)$', fl));
+  return sp ? { from: sp[1].trim(), to: sp[2].trim() } : { from: fr.trim(), to: '' };
+}
+function relFrom(v) { return relParts(v).from; }
+function relTo(v) { return relParts(v).to; }
 function normRel(v) { const s = nrm(v); if (!s) return null; if (REL.some(x => x[0] === s)) return s; for (const [rx, key] of REL_SYN) if (rx.test(s)) return key; return null; }
 
 const MKEYS = ['critical','belt','box','avenue'];

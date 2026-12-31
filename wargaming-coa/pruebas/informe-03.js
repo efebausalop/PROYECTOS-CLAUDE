@@ -62,7 +62,7 @@ const DOC = {
   /* S-2: el árbitro dice «no cumplido» en los dos fijar; el turno 3 sólo tiene fijar como esfuerzo principal */
   await p.evaluate(() => { const o = WGUI.op(), g = WGModel.game(o, null, true), c = o.coas[0]; Object.keys(c.plan).forEach(tid => { (c.plan[tid].eng || []).filter(e => e.task === 'fix').forEach(e => { g.turns[tid] = g.turns[tid] || {}; g.turns[tid].cv = Object.assign(g.turns[tid].cv || {}, { [e.id]: 'NO' }); }); }); WGUI.save(true); WGUI.render(); });
   await act.go('stats'); out.celda = (await p.locator('.mcell').first().innerText()).replace(/\s+/g, ' ');
-  await act.go('brief'); out.exposicion = /sin contar 2 cometidos con condición: 2 no cumplido/.test(await p.locator('#main').innerText());
+  await act.go('brief'); out.exposicion = /sin contar 2 cometidos con condición: 2 no cumplidos/.test(await p.locator('#main').innerText());
   out.sugeridoArbitro = /según el árbitro/.test(await p.locator('#main').innerText());
   /* S-1: retirar plantilla por elemento (la plantilla de la operación sigue: sectores y fases en uso) */
   await act.go('ai'); await act.click('[data-a="tplDrop"]');

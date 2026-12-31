@@ -38,6 +38,8 @@
     catch (e) { storageOK = false; setSS('⚠ ' + t('Almacenamiento bloqueado — use Exportar'), true); }
     U.renderNav(); U.renderAssist();
   }
+  /* T-1: color de una celda de P(éxito), limitado por los cometidos con condición del esfuerzo principal (el peor de los dos) */
+  U.heatCap = (p, cap) => { const h = p >= 0.7 ? 'h-ok' : p >= 0.4 ? 'h-warn' : 'h-bad'; return cap === 'bad' ? 'h-bad' : cap === 'warn' && h === 'h-ok' ? 'h-warn' : h; };
   function setSS(txt, err) { const e = $('saveState'); if (e) { e.textContent = txt; e.className = err ? 'err' : ''; } }
 
   const $ = id => document.getElementById(id);
@@ -54,9 +56,10 @@
   };
   /* S-2: lo que P(éxito) deja fuera (cometidos con condición) y si se puede dar */
   U.condInfo = (o, key, a) => {
-    const T = E.condTally(a, W.game(o, key)); if (!T.n) return { n: 0, meOut: false, txt: '' };
-    const parts = [[T.SI, 'cumplido'], [T.PARCIAL, 'en parte'], [T.NO, 'no cumplido'], [T.pend, 'pendiente']].filter(x => x[0]).map(x => x[0] + ' ' + t(x[1]));
-    return { n: T.n, meOut: T.meOut, txt: t('sin contar {n} cometidos con condición', { n: T.n }) + ': ' + parts.join(', '),
+    const T = E.condTally(a, W.game(o, key)); if (!T.n) return { n: 0, meOut: false, cap: '', txt: '' };
+    const parts = [[T.SI, 'cumplido'], [T.PARCIAL, 'en parte'], [T.NO, 'no cumplido'], [T.pend, 'pendiente']].filter(x => x[0]).map(x => x[0] + ' ' + t('{n} ' + x[1], { n: x[0] })); /* T-3: «4 pendientes» */
+    return { n: T.n, meOut: T.meOut, cap: T.cap, txt: t('sin contar {n} cometidos con condición', { n: T.n }) + ': ' + parts.join(', '),
+      capWhy: T.cap === 'bad' ? t('Color en rojo: el esfuerzo principal tiene un cometido con condición «no cumplido».') : T.cap === 'warn' ? t('Color en ámbar: el esfuerzo principal tiene cometidos con condición pendientes o «en parte».') : '',
       why: T.meOut ? t('No se da P(éxito): el esfuerzo principal es un cometido con condición en todos los turnos y lo valora el árbitro.') : '' };
   };
   function op() { return store.ops.find(o => o.id === store.cur) || store.ops[0]; }
@@ -72,6 +75,8 @@
 
   /* ------------------------------ idioma ------------------------------ */
   function t(s, vars) {
+    const F = vars && vars.n != null && global.WGI18N && global.WGI18N.num && global.WGI18N.num[s]; /* T-3: singular o plural según {n} */
+    if (F) s = F[+vars.n === 1 ? 0 : 1] || s;
     let out = (store && store.lang === 'en' && global.WGI18N && global.WGI18N.en[s]) || s;
     if (vars) Object.keys(vars).forEach(k => { out = out.split('{' + k + '}').join(vars[k]); });
     return out;

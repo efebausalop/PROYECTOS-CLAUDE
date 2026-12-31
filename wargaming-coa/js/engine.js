@@ -353,8 +353,12 @@
 
   /* S-2: recuento de la valoración del árbitro de los cometidos con condición de una pareja */
   function condTally(a, game) {
-    const out = { n: 0, SI: 0, PARCIAL: 0, NO: 0, pend: 0, meOut: !!(a && a.cond && a.cond.meOut) };
-    ((a && a.cond && a.cond.list) || []).forEach(x => { const v = game && game.turns && game.turns[x.turnId] && game.turns[x.turnId].cv && game.turns[x.turnId].cv[x.engId]; out.n++; if (CV[v]) out[v]++; else out.pend++; });
+    const out = { n: 0, SI: 0, PARCIAL: 0, NO: 0, pend: 0, meNO: 0, meOpen: 0, meOut: !!(a && a.cond && a.cond.meOut) };
+    ((a && a.cond && a.cond.list) || []).forEach(x => { const v = game && game.turns && game.turns[x.turnId] && game.turns[x.turnId].cv && game.turns[x.turnId].cv[x.engId]; out.n++; if (CV[v]) out[v]++; else out.pend++;
+      if (x.me && v === 'NO') out.meNO++; else if (x.me && v !== 'SI') out.meOpen++; });
+    /* T-1: el color no puede decir «bien» si el esfuerzo principal tiene un cometido con condición sin cumplir.
+       cap = 'bad' (alguno «no cumplido»), 'warn' (pendiente o «en parte») o '' (todos cumplidos o ninguno). P(éxito) no cambia. */
+    out.cap = out.meNO ? 'bad' : out.meOpen ? 'warn' : '';
     return out;
   }
   function analyseAll(op, cfg) {

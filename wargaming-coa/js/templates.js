@@ -289,5 +289,11 @@
     return U;
   }
 
-  global.WGTemplates = { LIST, apply, parseOrbat, normOrbat, docHtmlToText, pptxXmlToText, TPL_KINDS, dropTemplate, dropDefault, templateLeft, dropAllTemplate, templateUse };
+  /* T-4: en «Retirar plantilla» viene marcado lo que nada usa, salvo los sectores: el terreno se conserva aunque ningún plan
+     combata en él (en una anfibia, el mar). Devuelve las claves 'kind:id' que se proponen retirar. */
+  const KEEP_KINDS = { sectors: true };
+  const keepKind = k => !!KEEP_KINDS[k];
+  const dropSuggest = o => { const use = templateUse(o);
+    return templateLeft(o).reduce((a, x) => keepKind(x[0]) ? a : a.concat(x[2].map(y => x[0] + ':' + y.id).filter(k => !use[k])), []); };
+  global.WGTemplates = { LIST, apply, parseOrbat, normOrbat, docHtmlToText, pptxXmlToText, TPL_KINDS, dropTemplate, dropDefault, templateLeft, dropAllTemplate, templateUse, dropSuggest, keepKind };
 })(typeof window !== 'undefined' ? window : globalThis);
