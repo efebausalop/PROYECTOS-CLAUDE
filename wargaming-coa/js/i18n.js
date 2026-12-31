@@ -1183,3 +1183,15 @@ Object.assign(window.WGI18N.en, {
 "Adjunte la imagen en claude.ai junto con esta petición y pegue en el cuadro de arriba el texto que devuelva.": "Attach the image in claude.ai together with this request and paste the returned text in the box above.",
 "Copiar petición": "Copy request"
 });
+Object.assign(window.WGI18N.en, {
+"Despliegue propio frente a {c}": "Own deployment against {c}",
+"Este despliegue sólo vale en la pareja {c} × {e}; se creó a partir del despliegue general de la COA enemiga.": "This deployment only applies to the {c} × {e} pair; it was created from the enemy COA's general deployment.",
+"Despliegue general de {e}: vale frente a todas las COA propias que no tengan uno propio. Márquelo si la COA enemiga reacciona de otra forma frente a {c}.": "General deployment of {e}: it applies against every friendly COA without its own. Tick it if the enemy COA reacts differently against {c}.",
+"Despliegue propio de la pareja creado a partir del general": "Pair deployment created from the general one",
+"¿Quitar el despliegue propio de esta pareja? Se volverá a usar el despliegue general de la COA enemiga.": "Remove this pair's own deployment? The enemy COA's general deployment will be used again.",
+"Sin contacto: la COA enemiga despliega en sectores donde esta COA no combate": "No contact: the enemy COA deploys in sectors where this COA does not fight",
+"Fuerzas rojas sin oposición en {n} sector(es)": "Unopposed red forces in {n} sector(s)",
+"La COA enemiga sí tiene despliegue, pero en sectores donde esta COA no tiene enfrentamientos: no hay contacto y el resultado no se puede valorar. Si la COA enemiga reacciona de otra forma frente a esta COA, márquelo en «Planes COA / ECOA» (despliegue propio de la pareja).": "The enemy COA is deployed, but in sectors where this COA has no engagements: there is no contact and the result cannot be assessed. If the enemy COA reacts differently against this COA, set it in “COA / ECOA plans” (pair deployment).",
+"Fuerzas rojas sin oposición (desplegadas en sectores sin enfrentamiento de esta COA)": "Unopposed red forces (deployed in sectors without an engagement of this COA)",
+"Despliegue por turnos de {e} frente a {c}": "Turn deployment of {e} against {c}"
+});

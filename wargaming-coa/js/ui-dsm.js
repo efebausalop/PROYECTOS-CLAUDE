@@ -89,7 +89,7 @@
     syncCsv: () => {
       const o = U.op(), c = U.coa(), e = U.ecoa(), g = U.game(true), turns = U.pathFor(c, e, g).turns.map(T => T.t);
       const lines = [[t('Función')].concat(turns.map(x => x.label + ' (' + x.time + ')'))];
-      lines.push([t('Enemigo (esperado)')].concat(turns.map(x => ((e.plan[x.id] || {}).pre || (e.plan[x.id] || {}).r || ''))));
+      const RP = U.redPlan(e, c); lines.push([t('Enemigo (esperado)')].concat(turns.map(x => ((RP[x.id] || {}).pre || (RP[x.id] || {}).r || ''))));
       U.FUNCS.forEach(f => lines.push([t(f[1])].concat(turns.map(x => (((g.sync || {})[f[0]] || {})[x.id] || '')))));
       lines.push([t('Puntos de decisión')].concat(turns.map(x => (g.turns[x.id] || {}).dp || '')));
       U.dl(U.fileName(o.meta.title) + '_matriz_sincronizacion_' + c.id + '_' + e.id + '.csv', '\ufeff' + lines.map(l => l.map(csvq).join(';')).join('\n'), 'text/csv');

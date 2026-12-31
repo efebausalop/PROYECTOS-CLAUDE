@@ -55,7 +55,9 @@
     op.inputs.est = op.inputs.est || []; op.inputs.criteria = op.inputs.criteria || []; if (op.inputs.cpg == null) op.inputs.cpg = '';
     op.coas = op.coas || []; op.ecoas = op.ecoas || [];
     op.coas.forEach(c => { c.plan = c.plan || {}; });
-    op.ecoas.forEach(e => { e.plan = e.plan || {}; e.bySector = e.bySector || {}; if (e.lik == null) e.lik = 0; if (e.tag == null) e.tag = ''; });
+    op.ecoas.forEach(e => { e.plan = e.plan || {}; e.bySector = e.bySector || {}; if (e.lik == null) e.lik = 0; if (e.tag == null) e.tag = '';
+      /* F-4: despliegues propios por pareja; sólo se conservan los de COA que existen */
+      e.pairs = (Array.isArray(e.pairs) ? e.pairs : []).filter(p => p && op.coas.some(c => c.id === p.coa)); e.pairs.forEach(p => { p.plan = p.plan || {}; }); });
     op.orbat = op.orbat || []; op.ces = op.ces || [];
     op.orbat.forEach(u => { if (u.comp == null) u.comp = ''; if (u.rel == null) u.rel = ''; }); /* componente y relación de mando (v0.3.2) */
     op.ces.forEach(c => { if (!c.r || typeof c.r !== 'object') c.r = {}; });

@@ -245,7 +245,7 @@ COA AZUL: ${JSON.stringify({ id: c.id, name: c.name, stmt: c.stmt, existingPlanA
 Texto adicional del usuario: ${inp || '(ninguno)'}
 Operación: ${JSON.stringify(opSummary(o))}
 Catálogo: ${JSON.stringify(catalog(o))}
-Despliegue rojo de referencia (${ec ? ec.id : '—'}): ${JSON.stringify(ec ? Object.fromEntries(Object.entries(ec.plan || {}).map(([k, v]) => [k, (v.place || []).map(p => p.u + '@' + p.sector + ':' + p.pct)])) : {})}
+Despliegue rojo de referencia (${ec ? ec.id : '—'}): ${JSON.stringify(ec ? Object.fromEntries(Object.entries(U.redPlan(ec, c)).map(([k, v]) => [k, (v.place || []).map(p => p.u + '@' + p.sector + ':' + p.pct)])) : {})}
 Fuerzas AZULES con F.E.: ${JSON.stringify(forces(o, 'B'))}
 Fuerzas ROJAS con F.E.: ${JSON.stringify(forces(o, 'R'))}` };
       },
@@ -259,8 +259,8 @@ Fuerzas ROJAS con F.E.: ${JSON.stringify(forces(o, 'R'))}` };
       title: 'Interpretar la COA enemiga por turnos', input: true, optional: true,
       desc: 'La IA traduce la COA enemiga del IPOE en la pre-acción, la reacción y el despliegue por sector de cada turno, con unidades rojas del ORBAT.',
       build(o, inp, prm) {
-        const e = o.ecoas.find(x => x.id === prm.ecoa) || U.ecoa(), c = U.coa();
-        return { system: SYS(), user: `Interpreta la COA ROJA "${e.id}" (producto del IPOE) y define, para cada turno, cómo actúa el adversario. Devuelve:
+        const e = o.ecoas.find(x => x.id === prm.ecoa) || U.ecoa(), c = o.coas.find(x => x.id === prm.coa) || U.coa(), pr = c && E.redPair(e, c.id);
+        return { system: SYS(), user: `Interpreta la COA ROJA "${e.id}" (producto del IPOE) y define, para cada turno, cómo actúa el adversario${pr ? ` FRENTE A LA COA AZUL "${c.id}": el despliegue es propio de esta pareja, así que haz que el adversario reaccione a esa COA concreta (sus sectores y su esfuerzo principal)` : ''}. Devuelve:
 {"plan":{"<turnId>":{"pre":"pre-acción roja","r":"reacción roja","place":[{"u":"<id rojo>","sector":"<sectorId>","pct":100}]}},"bySector":{"<sectorId>":"resumen de su actuación en el sector"},"notes":[""]}
 Juega al adversario de forma realista según su doctrina y capacidades; empeña la reserva cuando su COA lo prevé.
 COA ROJA: ${JSON.stringify({ id: e.id, name: e.name, tag: e.tag, text: e.text, bySector: e.bySector })}
@@ -271,8 +271,9 @@ Plan azul de referencia (${c ? c.id : '—'}): ${JSON.stringify(c ? Object.fromE
 Fuerzas ROJAS con F.E.: ${JSON.stringify(forces(o, 'R'))}` };
       },
       validate(o, j, prm) {
-        const warn = [], plan = cleanEcoaPlan(o, j.plan, warn), e = o.ecoas.find(x => x.id === prm.ecoa) || U.ecoa();
-        const items = [{ k: 'plan', l: t('Despliegue por turnos de {c}', { c: e.name }), n: Object.keys(plan).length, html: planSummary(o, plan, true), on: true, apply: () => { Object.keys(plan).forEach(k => { e.plan[k] = plan[k]; }); } }];
+        const warn = [], plan = cleanEcoaPlan(o, j.plan, warn), e = o.ecoas.find(x => x.id === prm.ecoa) || U.ecoa(), c = o.coas.find(x => x.id === prm.coa) || U.coa(), pr = c && E.redPair(e, c.id);
+        /* F-4: si la pareja tiene despliegue propio, la interpretación se aplica a esa pareja; si no, al despliegue general */
+        const items = [{ k: 'plan', l: pr ? t('Despliegue por turnos de {e} frente a {c}', { e: e.name, c: c.name }) : t('Despliegue por turnos de {c}', { c: e.name }), n: Object.keys(plan).length, html: planSummary(o, plan, true), on: true, apply: () => { const P = pr ? pr.plan : e.plan; Object.keys(plan).forEach(k => { P[k] = plan[k]; }); } }];
         if (j.bySector && typeof j.bySector === 'object') items.push({ k: 'bySector', l: t('Actuación por sector'), n: Object.keys(j.bySector).length, html: Object.keys(j.bySector).map(k => `<div class="small"><b>${esc(k)}</b>: ${esc(j.bySector[k])}</div>`).join(''), on: true,
           apply: () => { const R = resolver(o); Object.keys(j.bySector).forEach(k => { const s = R.sector(k); if (s) e.bySector[s] = String(j.bySector[k]); }); } });
         return { warn, notes: j.notes, items };
@@ -334,7 +335,7 @@ En "sync", para cada función, una o dos frases concretas sobre lo que debe hace
 Indicaciones del usuario: ${inp || '(ninguna)'}
 Evento crítico: ${JSON.stringify(ce ? { id: ce.id, title: ce.title, dc: ce.dc, expectedRed: ce.r ? ce.r[e.id] : '', expectedCR: ce.cr } : null)}
 Acción azul: ${JSON.stringify((c.plan[tt.id] || {}).a || '')}
-Plan rojo del turno: ${JSON.stringify({ pre: (e.plan[tt.id] || {}).pre || '', r: (e.plan[tt.id] || {}).r || '' })}
+Plan rojo del turno: ${JSON.stringify({ pre: (U.redPlan(e, c)[tt.id] || {}).pre || '', r: (U.redPlan(e, c)[tt.id] || {}).r || '' })}
 Registrado ya en el turno: ${JSON.stringify({ cr: gt.cr || '', rem: gt.rem || '', branch: gt.branch || '', res: gt.res || '' })}
 Cálculo del motor (FE, ratio en el punto de contacto, resultado y bajas): ${JSON.stringify(engs)}
 Fuerzas rojas sin oposición: ${JSON.stringify(T.warnings.map(w => ({ sector: w.sector, units: w.units.map(u => U.uname(um[u])) })))}
@@ -345,12 +346,12 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
       },
       validate(o, j, prm) {
         const c = U.coa(), e = U.ecoa(), g = U.game(true), tid = prm.tid, ci = o.coas.indexOf(c), ei = o.ecoas.indexOf(e);
-        e.plan[tid] = e.plan[tid] || { pre: '', r: '', place: [] }; g.turns[tid] = g.turns[tid] || { cr: '', assets: [], dp: '', ccir: '', rem: '', branch: '', res: '', bcp: '', rcp: '', fr: '', ovr: {}, mods: {} };
+        const RP = U.redPlan(e, c); RP[tid] = RP[tid] || { pre: '', r: '', place: [] }; g.turns[tid] = g.turns[tid] || { cr: '', assets: [], dp: '', ccir: '', rem: '', branch: '', res: '', bcp: '', rcp: '', fr: '', ovr: {}, mods: {} };
         const gt = g.turns[tid], items = [], warn = [];
         const add = (k, l, v, cur, set) => { if (!v) return; items.push({ k, l, n: '', on: !String(cur || '').trim(), html: `<p class="small">${esc(v)}</p>${String(cur || '').trim() ? `<p class="small muted">${t('Actual')}: ${esc(short(cur, 200))}</p>` : ''}`, apply: set }); };
         const R = j.red || {}, B = j.blue || {}, Wt = j.white || {};
-        add('pre', t('Pre-acción roja'), R.pre, e.plan[tid].pre, () => { e.plan[tid].pre = R.pre; });
-        add('r', t('Reacción roja'), R.r, e.plan[tid].r, () => { e.plan[tid].r = R.r; });
+        add('pre', t('Pre-acción roja'), R.pre, RP[tid].pre, () => { RP[tid].pre = R.pre; });
+        add('r', t('Reacción roja'), R.r, RP[tid].r, () => { RP[tid].r = R.r; });
         add('cr', t('Contrarreacción azul'), B.cr, gt.cr, () => { gt.cr = B.cr; });
         add('rem', t('Justificación del árbitro'), Wt.rem, gt.rem, () => { gt.rem = Wt.rem; });
         add('branch', t('Ramas y secuelas'), Wt.branch, gt.branch, () => { gt.branch = Wt.branch; });
@@ -367,7 +368,7 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
       desc: 'Con el registro de todos los turnos, la IA propone la evaluación FACDS, fortalezas, debilidades, la conclusión para el comandante y el enunciado de la COA refinada.',
       build(o, inp) {
         const c = U.coa(), e = U.ecoa(), g = U.game(true), path = U.pathFor(c, e, g), A = U.analysis();
-        const rec = path.turns.map(T => { const gt = g.turns[T.t.id] || {}; return { turn: T.t.label, title: T.t.title, blue: short((c.plan[T.t.id] || {}).a, 300), red: short((e.plan[T.t.id] || {}).r, 300), cr: short(gt.cr, 300), result: gt.res || T.suggested, engine: T.suggested, bcp: T.bcpCalc == null ? null : Math.round(T.bcpCalc * 100), rcp: T.rcpCalc == null ? null : Math.round(T.rcpCalc * 100), dp: gt.dp, branch: short(gt.branch, 200), rem: short(gt.rem, 200) }; });
+        const rec = path.turns.map(T => { const gt = g.turns[T.t.id] || {}; return { turn: T.t.label, title: T.t.title, blue: short((c.plan[T.t.id] || {}).a, 300), red: short((U.redPlan(e, c)[T.t.id] || {}).r, 300), cr: short(gt.cr, 300), result: gt.res || T.suggested, engine: T.suggested, bcp: T.bcpCalc == null ? null : Math.round(T.bcpCalc * 100), rcp: T.rcpCalc == null ? null : Math.round(T.rcpCalc * 100), dp: gt.dp, branch: short(gt.branch, 200), rem: short(gt.rem, 200) }; });
         const cell = A && A[c.id + '|' + e.id];
         return { system: SYS(), user: `Redacta las conclusiones de la confrontación de ${c.name} frente a ${e.name}. Devuelve:
 {"facds":{"F":{"v":"SI|COND|NO","t":"justificación"},"A":{"v":"","t":""},"C":{"v":"","t":""},"D":{"v":"","t":""},"S":{"v":"","t":""}},"strengths":"","weaknesses":"","conclusions":"conclusión para el comandante (riesgo, condiciones, recomendación)","refinedText":"enunciado de la COA refinada con los cambios de organización operativa, tiempos, DP y medidas de control","notes":[""]}
@@ -401,7 +402,7 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
     const MG = !!(AI.cur && AI.cur.merge && AI.cur.target !== 'new');
     const put = (cur, nu, key, keep) => { if (!MG) return nu; key = key || 'id'; const out = (cur || []).slice();
       nu.forEach(x => { const i = out.findIndex(y => String(y[key]) === String(x[key])); if (i < 0) out.push(x); else out[i] = keep ? keep(out[i], x) : x; }); return out; };
-    const keepPlan = (a, b) => Object.assign(b, { plan: a.plan || {} });
+    const keepPlan = (a, b) => Object.assign(b, { plan: a.plan || {} }, a.pairs ? { pairs: a.pairs } : {});
     if (MG) warn.push(t('Modo combinar: lo importado se añade a la operación; los elementos con el mismo id se actualizan y lo demás se conserva.'));
     const it = (k, l, n, html, apply, on) => items.push({ k, l, n, html, apply, on: on !== false });
     const li = (xs, f) => `<ul class="small rl">${xs.slice(0, 12).map(x => `<li>${esc(f(x))}</li>`).join('')}${xs.length > 12 ? `<li class="muted">… +${xs.length - 12}</li>` : ''}</ul>`;
@@ -420,7 +421,7 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
       const fe = units.filter(u => u.frT).length;
       it('orbat', t('ORBAT'), units.length, `<p class="small">${t('Azul')}: ${units.filter(u => u.side === 'B').length} · ${t('Rojo')}: ${units.filter(u => u.side === 'R').length} · ${t('con F.E.')}: ${fe}</p>` + li(units, u => (u.side === 'R' ? '◆ ' : '▪ ') + u.name + (u.rel ? ' · ' + C.RELS[u.rel] : '') + (u.frT ? ' [' + u.frT + ']' : '')),
         () => { if (MG) { o.orbat = put(o.orbat, units); units.filter(u => !u.p).forEach(u => { o.ui.open[u.id] = 1; }); return; }
-          o.orbat = units; o.ui.open = {}; o.orbat.filter(u => !u.p).forEach(u => { o.ui.open[u.id] = 1; }); o.coas.forEach(c => { c.plan = {}; }); o.ecoas.forEach(e => { e.plan = {}; }); o.games = {}; o.prep.positions = []; });
+          o.orbat = units; o.ui.open = {}; o.orbat.filter(u => !u.p).forEach(u => { o.ui.open[u.id] = 1; }); o.coas.forEach(c => { c.plan = {}; }); o.ecoas.forEach(e => { e.plan = {}; e.pairs = []; }); o.games = {}; o.prep.positions = []; });
       if (!MG && o.coas.some(c => Object.keys(c.plan || {}).length)) warn.push(t('Sustituir el ORBAT borra los planes por turno y las confrontaciones actuales (sus unidades dejan de existir).'));
     }
     if (arr(j.coas).length) it('coas', t('COA propias'), j.coas.length, li(j.coas, c => c.name + ': ' + short(c.stmt, 120)), () => { o.coas = put(o.coas, j.coas.map((c, i) => ({ id: String(c.id || 'COA-' + (i + 1)), name: c.name || 'COA ' + (i + 1), stmt: c.stmt || '', plan: {} })), 'id', keepPlan); if (!MG) o.games = {}; });

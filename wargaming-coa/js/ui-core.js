@@ -49,6 +49,11 @@
   function game(create) { return W.game(op(), null, create); }
   function coa() { const o = op(); return o.coas.find(c => c.id === o.prep.coa); }
   function ecoa() { const o = op(); return o.ecoas.find(c => c.id === o.prep.acoa); }
+  /* F-4: plan rojo de una pareja (el propio de la pareja si lo tiene; si no, el general de la ECOA) y su ruta de edición */
+  function redPlan(e, c) { return global.WGEngine.redPlan(e, c && c.id); }
+  function redPath(e, c) { const o = op(), ei = o.ecoas.indexOf(e), pi = (e && e.pairs || []).findIndex(p => p.coa === (c && c.id)); return pi >= 0 ? 'ecoas.' + ei + '.pairs.' + pi + '.plan' : 'ecoas.' + ei + '.plan'; }
+  /* todos los planes rojos de una ECOA: el general y los de cada pareja */
+  function redPlans(e) { return [e.plan || {}].concat((e.pairs || []).map(p => p.plan || {})); }
 
   /* ------------------------------ idioma ------------------------------ */
   function t(s, vars) {
@@ -297,7 +302,7 @@
 
   /* ------------------------------ arranque ------------------------------ */
   Object.assign(U, { $, esc, short, pct, t, resL, resCls, resTag, getP, setP, rootOf, fIn, fNum, fTa, fSel, fChk, statusCls, O, METHODS, NAV,
-    secH, card, pills, statusColor, toast, ask, closeModal, save, op, cfg, game, coa, ecoa, pathFor, analysis, dl, stamp, fileName, importText, depth, uname,
+    secH, card, pills, statusColor, toast, ask, closeModal, save, op, cfg, game, coa, ecoa, redPlan, redPath, redPlans, pathFor, analysis, dl, stamp, fileName, importText, depth, uname,
     freshStore, mergeCfg, storageOK: () => storageOK });
   Object.defineProperty(U, 'store', { get: () => store, set: v => { store = v; } });
   U.boot = function () {

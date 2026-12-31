@@ -115,7 +115,7 @@ a.tbtn { text-decoration: none; }
 .scroll { max-height: 360px; overflow: auto; }
 .muted { color: var(--ink-3); } .small { font-size: .8rem; } .strong { font-weight: 600; } .big { font-size: 1.15rem; } .center { text-align: center; }
 .num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
-.blue-t { color: var(--blue); } .red-t { color: var(--red); } .ok-t { color: var(--ok); } .bad-t { color: var(--bad); }
+.blue-t { color: var(--blue); } .red-t { color: var(--red); } .ok-t { color: var(--ok); } .bad-t { color: var(--bad); } .warn-t { color: var(--warn); display: block; }
 .side-b, .side-r { font-family: var(--f-head); font-size: .78rem; letter-spacing: .08em; padding: 1px 6px; border-radius: 3px; }
 .side-b { background: var(--blue-soft); color: var(--blue); } .side-r { background: var(--red-soft); color: var(--red); }
 

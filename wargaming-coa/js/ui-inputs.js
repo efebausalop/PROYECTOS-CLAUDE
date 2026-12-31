@@ -155,7 +155,7 @@
   U.prepReadiness = function () {
     const o = U.op(), p = o.prep, m = E.unitMap(o);
     const pos = p.positions.filter(x => x.u), sides = new Set(pos.map(x => (m[x.u] || {}).side));
-    const planned = o.coas.some(c => Object.values(c.plan || {}).some(x => (x.eng || []).length)) && o.ecoas.some(e => Object.values(e.plan || {}).some(x => (x.place || []).length));
+    const planned = o.coas.some(c => Object.values(c.plan || {}).some(x => (x.eng || []).length)) && o.ecoas.some(e => U.redPlans(e).some(pl => Object.values(pl).some(x => (x.place || []).length)));
     const items = [
       [t('COA propia y COA adversaria seleccionadas'), !!(p.coa && p.acoa)],
       [t('Técnica de análisis seleccionada'), !!p.technique],
@@ -223,13 +223,13 @@
     const c = U.coa(), e = U.ecoa(), ci = o.coas.indexOf(c), ei = o.ecoas.indexOf(e);
     let h = secH(t('Planes COA / ECOA por turno'), t('Para cada turno: la COA propia define sus enfrentamientos (unidades, tarea, sector, HPT, modificadores) y la COA enemiga su despliegue por sector. El motor los empareja automáticamente en la confrontación y en la matriz estadística.'));
     h += `<div class="card"><div class="cb"><div class="g2 tight"><div><label class="fl">BLUE COA</label>${fSel('prep.coa', O.coa(), 'self')}</div><div><label class="fl">RED COA</label>${fSel('prep.acoa', O.ecoa(), 'self')}</div></div>
-      <label class="fl">${t('Turno')}</label><div class="turns">${o.turns.map(x => { const nE = c && c.plan[x.id] ? (c.plan[x.id].eng || []).length : 0, nP = e && e.plan[x.id] ? (e.plan[x.id].place || []).length : 0;
+      <label class="fl">${t('Turno')}</label><div class="turns">${o.turns.map(x => { const RPx = e ? U.redPlan(e, c) : {}, nE = c && c.plan[x.id] ? (c.plan[x.id].eng || []).length : 0, nP = RPx[x.id] ? (RPx[x.id].place || []).length : 0;
         return `<button class="turn-btn ${o.prep.methods[x.m] ? '' : 'off'}" data-a="uitab" data-k="planTurn" data-t="${esc(x.id)}" aria-current="${x.id === tid}"><b>${esc(x.label)}</b><span>${esc(x.time)}</span><span class="small">${nE} ${t('enf.')} · ${nP} ${t('uds. rojas')}</span></button>`; }).join('')}</div>
       <p class="small muted">${esc(turn.title)}${o.prep.methods[turn.m] ? '' : ' · <b>' + t('método desactivado en Preparación') + '</b>'}${turn.sim === false ? ' · <b>' + t('no encadena bajas en la simulación') + '</b>' : ''}</p></div></div>`;
     if (!c || !e) return h + `<p class="warnbox">${t('Defina al menos una COA propia y una COA enemiga en «Datos de planeamiento».')}</p>`;
     c.plan[tid] = c.plan[tid] || { a: '', eng: [] }; c.plan[tid].eng = c.plan[tid].eng || [];
-    e.plan[tid] = e.plan[tid] || { pre: '', r: '', place: [] }; e.plan[tid].place = e.plan[tid].place || [];
-    const bp = 'coas.' + ci + '.plan.' + tid, rp = 'ecoas.' + ei + '.plan.' + tid;
+    const RP = U.redPlan(e, c), pair = E.redPair(e, c.id); RP[tid] = RP[tid] || { pre: '', r: '', place: [] }; RP[tid].place = RP[tid].place || [];
+    const bp = 'coas.' + ci + '.plan.' + tid, rp = U.redPath(e, c) + '.' + tid;
     const taskOpts = Object.keys(cfg.tasks).map(k => [k, t(cfg.tasks[k].label) + ' (' + E.fmtR(cfg.tasks[k].req) + ')']);
     const pairOpts = [['', t('Por defecto de la tarea')]].concat(Object.keys(C.DMG).map(k => [k, k]));
     const redOpts = [['', '— ' + t('ninguno') + ' —']].concat(O.fight('R').slice(1));
@@ -242,17 +242,19 @@
          <div class="g2 tight"><div><span class="fl">${t('Unidades azules empeñadas (% empeñado)')}</span>
            ${(x.units || []).map((uu, k) => `<div class="urow">${fSel(xb + '.units.' + k + '.u', blueF, 'self')}${fNum(xb + '.units.' + k + '.pct', 'min="0" max="100" step="5" aria-label="%"')}<button class="btn ghost sm" data-a="delRow" data-p="${xb}.units" data-i="${k}" aria-label="${t('Quitar')}">✕</button></div>`).join('')}
            <button class="btn sm" data-a="addRow" data-p="${xb}.units" data-kind="unit">＋ ${t('Unidad')}</button></div>
-           <div>${vsPicker(o, tid, x, xb)}</div></div>
+           <div>${vsPicker(o, tid, x, xb, c)}</div></div>
          <details><summary class="small">${t('Modificadores y tabla de bajas')}: ${esc(modSummary(x.mods))}</summary>
            <div class="g3 tight">${Object.keys(cfg.mods).map(k => { const md = cfg.mods[k]; return `<div><label class="fl">${t(md.label)}</label>${fSel(xb + '.mods.' + k, md.opts.map((op_, i) => [i, t(op_[0]) + ' ×' + op_[1]]), 'self')}</div>`; }).join('')}
            <div><label class="fl">${t('Combinación de misiones (tabla BCTP)')}</label>${fSel(xb + '.pair', pairOpts, 'self')}</div></div></details>
        </div>`; }).join('')}
        <div class="row"><button class="btn pri sm" data-a="addEng" data-p="${bp}.eng">＋ ${t('Añadir enfrentamiento')}</button>${ti > 0 ? `<button class="btn sm" data-a="copyPrev" data-side="coa" data-from="${esc(o.turns[ti - 1].id)}">⧉ ${t('Copiar del turno anterior')}</button>` : ''}</div>`, 'blue', (global.WGAI ? `<button class="btn sm" data-a="aiOpen" data-k="coaPlan" data-coa="${esc(c.id)}">✦ ${t('Interpretar con IA')}</button>` : ''));
     const red = card(`<span class="side-r">RED</span> ${esc(e.name)}`,
-      `<div class="g2 tight"><div><label class="fl">${t('Pre-acción roja')}</label>${fTa(rp + '.pre', 3)}</div><div><label class="fl">${t('Reacción roja')}</label>${fTa(rp + '.r', 3)}</div></div>
+      `<label class="chk"><input type="checkbox" data-ch="pairPlan"${pair ? ' checked' : ''}><span>${t('Despliegue propio frente a {c}', { c: esc(c.name) })}</span></label>
+       <p class="small muted">${pair ? t('Este despliegue sólo vale en la pareja {c} × {e}; se creó a partir del despliegue general de la COA enemiga.', { c: esc(c.name), e: esc(e.name) }) : t('Despliegue general de {e}: vale frente a todas las COA propias que no tengan uno propio. Márquelo si la COA enemiga reacciona de otra forma frente a {c}.', { c: esc(c.name), e: esc(e.name) })}</p>
+       <div class="g2 tight"><div><label class="fl">${t('Pre-acción roja')}</label>${fTa(rp + '.pre', 3)}</div><div><label class="fl">${t('Reacción roja')}</label>${fTa(rp + '.r', 3)}</div></div>
        <span class="fl">${t('Despliegue rojo en contacto (unidad · sector · % empeñado)')}</span>
-       ${e.plan[tid].place.map((pp, k) => `<div class="urow place">${fSel(rp + '.place.' + k + '.u', O.fight('R'), 'self')}${fSel(rp + '.place.' + k + '.sector', O.sectors(), 'self')}${fNum(rp + '.place.' + k + '.pct', 'min="0" max="100" step="5" aria-label="%"')}<button class="btn ghost sm" data-a="delRow" data-p="${rp}.place" data-i="${k}" aria-label="${t('Quitar')}">✕</button></div>`).join('')}
-       <div class="row"><button class="btn pri sm" data-a="addRow" data-p="${rp}.place" data-kind="place">＋ ${t('Unidad')}</button>${ti > 0 ? `<button class="btn sm" data-a="copyPrev" data-side="ecoa" data-from="${esc(o.turns[ti - 1].id)}">⧉ ${t('Copiar del turno anterior')}</button>` : ''}</div>`, 'red', (global.WGAI ? `<button class="btn sm" data-a="aiOpen" data-k="ecoaPlan" data-ecoa="${esc(e.id)}">✦ ${t('Interpretar con IA')}</button>` : ''));
+       ${RP[tid].place.map((pp, k) => `<div class="urow place">${fSel(rp + '.place.' + k + '.u', O.fight('R'), 'self')}${fSel(rp + '.place.' + k + '.sector', O.sectors(), 'self')}${fNum(rp + '.place.' + k + '.pct', 'min="0" max="100" step="5" aria-label="%"')}<button class="btn ghost sm" data-a="delRow" data-p="${rp}.place" data-i="${k}" aria-label="${t('Quitar')}">✕</button></div>`).join('')}
+       <div class="row"><button class="btn pri sm" data-a="addRow" data-p="${rp}.place" data-kind="place">＋ ${t('Unidad')}</button>${ti > 0 ? `<button class="btn sm" data-a="copyPrev" data-side="ecoa" data-from="${esc(o.turns[ti - 1].id)}">⧉ ${t('Copiar del turno anterior')}</button>` : ''}</div>`, 'red', (global.WGAI ? `<button class="btn sm" data-a="aiOpen" data-k="ecoaPlan" data-ecoa="${esc(e.id)}" data-coa="${esc(c.id)}">✦ ${t('Interpretar con IA')}</button>` : ''));
     h += `<div class="g2">${blue}${red}</div>`;
     const path = U.pathFor(c, e, W.game(o, null, false));
     const T = path && path.turns.find(x => x.t.id === tid);
@@ -260,9 +262,9 @@
     return h;
   };
   /* «Frente a»: sólo unidades rojas que alguna COA enemiga despliega en ese sector y turno. */
-  function vsPicker(o, tid, x, xb) {
+  function vsPicker(o, tid, x, xb, c) {
     const um = E.unitMap(o), ids = new Set(x.vs || []);
-    o.ecoas.forEach(e => (((e.plan || {})[tid] || {}).place || []).forEach(p => { if (p.u && p.sector === x.sector) ids.add(p.u); }));
+    o.ecoas.forEach(e => ((U.redPlan(e, c)[tid] || {}).place || []).forEach(p => { if (p.u && p.sector === x.sector) ids.add(p.u); }));
     const list = [...ids].filter(id => um[id]);
     return `<details${(x.vs || []).length ? ' open' : ''}><summary class="fl">${t('Frente a (opcional; si no, resto del sector)')} · ${(x.vs || []).length}</summary>
       <div class="chips">${list.map(id => `<label class="chip-c"><input type="checkbox" data-ch="vs" data-p="${xb}.vs" data-u="${esc(id)}"${(x.vs || []).indexOf(id) >= 0 ? ' checked' : ''}>${esc(short(U.uname(um[id]), 30))}</label>`).join('') || `<span class="muted small">${t('Ninguna COA enemiga despliega unidades en este sector y turno.')}</span>`}</div></details>`;
@@ -300,7 +302,8 @@
     delOp: () => U.ask(t('¿Eliminar la operación «{n}» de este navegador? Exporte antes una copia si la necesita.', { n: U.op().meta.title }), () => { U.store.ops = U.store.ops.filter(x => x.id !== U.op().id); if (!U.store.ops.length) U.store.ops.push(W.blankOp()); U.store.cur = U.store.ops[0].id; U.save(true); U.render(); U.toast(t('Operación eliminada')); }),
     loadEx: d => { const o = SC[d.k].build(); o.id = o.id + '-' + Date.now().toString(36); U.store.ops.push(o); U.store.cur = o.id; U.save(true); U.render(); U.toast(t('Escenario cargado: {n}', { n: SC[d.k].name })); },
     addCoa: () => { const o = U.op(); const id = nid('COA-', o.coas); o.coas.push({ id, name: 'COA ' + id.replace('COA-', ''), stmt: '', plan: {} }); U.save(true); U.render(); },
-    dupCoa: () => { const o = U.op(), src = U.coa(); if (!src) return; const c = W.clone(src); c.id = nid('COA-', o.coas); c.name = src.name + ' (' + t('copia') + ')'; Object.values(c.plan).forEach(p => (p.eng || []).forEach(x => { x.id = 'e' + Math.random().toString(36).slice(2, 8); })); o.coas.push(c); o.prep.coa = c.id; U.save(true); U.render(); U.toast(t('COA duplicada con su plan')); },
+    dupCoa: () => { const o = U.op(), src = U.coa(); if (!src) return; const c = W.clone(src); c.id = nid('COA-', o.coas); c.name = src.name + ' (' + t('copia') + ')'; Object.values(c.plan).forEach(p => (p.eng || []).forEach(x => { x.id = 'e' + Math.random().toString(36).slice(2, 8); })); o.coas.push(c); o.prep.coa = c.id;
+      o.ecoas.forEach(e => { const pr = E.redPair(e, src.id); if (pr) e.pairs.push({ coa: c.id, plan: W.clone(pr.plan) }); }); U.save(true); U.render(); U.toast(t('COA duplicada con su plan')); },
     delCoa: d => U.ask(t('¿Eliminar esta COA y sus confrontaciones?'), () => { const o = U.op(), c = o.coas[+d.i]; o.coas.splice(+d.i, 1); Object.keys(o.games).forEach(k => { if (k.split('|')[0] === c.id) delete o.games[k]; }); W.ensure(o); U.save(true); U.render(); }),
     addEcoa: () => { const o = U.op(); const id = nid('ECOA-', o.ecoas); o.ecoas.push({ id, name: 'ECOA ' + id.replace('ECOA-', ''), tag: '', lik: 0, text: '', bySector: {}, plan: {} }); U.save(true); U.render(); },
     delEcoa: d => U.ask(t('¿Eliminar esta COA enemiga y sus confrontaciones?'), () => { const o = U.op(), c = o.ecoas[+d.i]; o.ecoas.splice(+d.i, 1); Object.keys(o.games).forEach(k => { if (k.split('|')[1] === c.id) delete o.games[k]; }); W.ensure(o); U.save(true); U.render(); }),
@@ -319,11 +322,11 @@
       U.ask(t('¿Eliminar {n} unidad(es), incluidas las subordinadas?', { n: del.size }), () => {
         o.orbat = o.orbat.filter(u => !del.has(u.id)); o.prep.positions.forEach(p => { if (del.has(p.u)) p.u = ''; });
         o.coas.forEach(c => Object.values(c.plan).forEach(p => (p.eng || []).forEach(x => { x.units = (x.units || []).filter(z => !del.has(z.u)); })));
-        o.ecoas.forEach(c => Object.values(c.plan).forEach(p => { p.place = (p.place || []).filter(z => !del.has(z.u)); }));
+        o.ecoas.forEach(c => U.redPlans(c).forEach(pl => Object.values(pl).forEach(p => { p.place = (p.place || []).filter(z => !del.has(z.u)); })));
         Object.values(o.games).forEach(g => Object.values(g.turns).forEach(x => { x.assets = (x.assets || []).filter(a => !del.has(a)); }));
         o.ui.selU = ''; U.save(true); U.render(); }); },
     ufr: d => { const o = U.op(), u = o.orbat.find(x => x.id === d.id); if (!u.frT) { U.toast(t('Asigne antes un tipo de correlación de fuerzas a la unidad')); return; } o.fr[u.side === 'B' ? 'f' : 'e'].push({ n: +u.frQ || 1, s: (+u.cp || 0) / 100, t: u.frT, fe: +u.frFE || 0, lbl: u.name }); U.save(true); U.toast(t('Añadida a la calculadora')); U.go('fr'); },
-    posall: () => { const o = U.op(), ids = new Set(); o.coas.forEach(c => Object.values(c.plan).forEach(p => (p.eng || []).forEach(x => (x.units || []).forEach(z => z.u && ids.add(z.u))))); o.ecoas.forEach(c => Object.values(c.plan).forEach(p => (p.place || []).forEach(z => z.u && ids.add(z.u))));
+    posall: () => { const o = U.op(), ids = new Set(); o.coas.forEach(c => Object.values(c.plan).forEach(p => (p.eng || []).forEach(x => (x.units || []).forEach(z => z.u && ids.add(z.u))))); o.ecoas.forEach(c => U.redPlans(c).forEach(pl => Object.values(pl).forEach(p => (p.place || []).forEach(z => z.u && ids.add(z.u)))));
       ids.forEach(id => { if (!o.prep.positions.some(p => p.u === id)) o.prep.positions.push({ u: id, loc: '', task: '' }); }); U.save(true); U.render(); },
     /* PLANES */
     addEng: d => { const o = U.op(), arr = U.getP(o, d.p) || []; arr.push({ id: 'e' + Date.now().toString(36), sector: (o.sectors[0] || {}).id || '', label: t('Enfrentamiento'), task: 'hastyDef', me: false, hpt: '', vs: [], pair: '', units: [{ u: '', pct: 100 }], mods: {} }); U.setP(o, d.p, arr); U.save(true); U.render(); },
@@ -332,8 +335,12 @@
     delRow: d => { U.getP(U.op(), d.p).splice(+d.i, 1); U.save(true); U.render(); },
     copyPrev: d => { const o = U.op(), tid = o.ui.planTurn;
       if (d.side === 'coa') { const c = U.coa(); const src = (c.plan[d.from] || {}).eng || []; c.plan[tid].eng = W.clone(src).map(x => Object.assign(x, { id: 'e' + Math.random().toString(36).slice(2, 8) })); }
-      else { const e = U.ecoa(); e.plan[tid].place = W.clone((e.plan[d.from] || {}).place || []); }
-      U.save(true); U.render(); U.toast(t('Copiado del turno anterior')); }
+      else { const RP = U.redPlan(U.ecoa(), U.coa()); RP[tid] = RP[tid] || { pre: '', r: '', place: [] }; RP[tid].place = W.clone((RP[d.from] || {}).place || []); }
+      U.save(true); U.render(); U.toast(t('Copiado del turno anterior')); },
+    /* F-4: despliegue propio de la pareja COA × ECOA, creado a partir del general */
+    pairPlan: (d, el) => { const c = U.coa(), e = U.ecoa(); if (!c || !e) return; e.pairs = e.pairs || []; const i = e.pairs.findIndex(p => p.coa === c.id);
+      if (el.checked) { if (i < 0) e.pairs.push({ coa: c.id, plan: W.clone(e.plan || {}) }); U.save(true); U.render(); U.toast(t('Despliegue propio de la pareja creado a partir del general')); return; }
+      el.checked = true; if (i >= 0) U.ask(t('¿Quitar el despliegue propio de esta pareja? Se volverá a usar el despliegue general de la COA enemiga.'), () => { e.pairs.splice(i, 1); U.save(true); U.render(); }); }
   });
 
   /* ------------------------------ asistente de nueva operación ------------------------------ */
@@ -372,7 +379,7 @@
     orbApply: () => {
       const o = U.op(), r = orbP.res || TPL().parseOrbat(orbP.text, C); if (!r.units.length) return;
       const go = () => {
-        if (orbP.mode === 'rep') { o.orbat = []; o.coas.forEach(c => { c.plan = {}; }); o.ecoas.forEach(e => { e.plan = {}; }); o.games = {}; o.prep.positions = []; }
+        if (orbP.mode === 'rep') { o.orbat = []; o.coas.forEach(c => { c.plan = {}; }); o.ecoas.forEach(e => { e.plan = {}; e.pairs = []; }); o.games = {}; o.prep.positions = []; }
         const have = new Set(o.orbat.map(u => u.id)), ren = {};
         r.units.forEach(u => { if (have.has(u.id)) { const n = u.id + '-' + Math.random().toString(36).slice(2, 5); ren[u.id] = n; u.id = n; } have.add(u.id); });
         r.units.forEach(u => { if (u.p && ren[u.p]) u.p = ren[u.p]; o.orbat.push(u); if (!u.p) o.ui.open[u.id] = 1; });

@@ -46,8 +46,8 @@
     const T = list[idx], tt = T.t, gt = gturn(g, tt.id), st = steps(o);
     let si = Math.min(o.ui.wgStep || 0, st.length - 1); const stepId = st[si][0];
     const ci = o.coas.indexOf(c), ei = o.ecoas.indexOf(e), oi = o.turns.indexOf(tt);
-    c.plan[tt.id] = c.plan[tt.id] || { a: '', eng: [] }; e.plan[tt.id] = e.plan[tt.id] || { pre: '', r: '', place: [] };
-    const bp = 'coas.' + ci + '.plan.' + tt.id, rp = 'ecoas.' + ei + '.plan.' + tt.id, gp = 'turns.' + tt.id;
+    const RP = U.redPlan(e, c); c.plan[tt.id] = c.plan[tt.id] || { a: '', eng: [] }; RP[tt.id] = RP[tt.id] || { pre: '', r: '', place: [] };
+    const bp = 'coas.' + ci + '.plan.' + tt.id, rp = U.redPath(e, c) + '.' + tt.id, gp = 'turns.' + tt.id;
     const ce = o.ces.find(x => x.id === tt.ce), forced = U.roleCell ? U.roleCell() : null, cell = forced || o.ui.cell || 'white', role = U.role ? U.role() : null;
     const mc = E.monteCarlo(o, c, e, U.cfg(), { onlyTurn: tt.id, startStr: T.startStr, game: g, n: Math.min(1000, U.cfg().sim.n), tag: 'turn' });
     const cls = id => (stepId === id ? ' active-step' : '');
@@ -123,7 +123,7 @@
   /* ---------- tarjetas (formato wargaming_nato v2) ---------- */
   function cardView(o, c, e, g, T) {
     const tt = T.t, i = o.turns.indexOf(tt), gt = gturn(g, tt.id), ce = o.ces.find(x => x.id === tt.ce);
-    const ci = o.coas.indexOf(c), ei = o.ecoas.indexOf(e); c.plan[tt.id] = c.plan[tt.id] || { a: '', eng: [] }; e.plan[tt.id] = e.plan[tt.id] || { pre: '', r: '', place: [] };
+    const ci = o.coas.indexOf(c), RP = U.redPlan(e, c); c.plan[tt.id] = c.plan[tt.id] || { a: '', eng: [] }; RP[tt.id] = RP[tt.id] || { pre: '', r: '', place: [] };
     const m = E.unitMap(o), dp = o.reg.dp.find(d => d.id === gt.dp), cc = o.reg.ccir.find(x => x.id === gt.ccir), gp = 'turns.' + tt.id;
     return `<article class="turn" id="turn-${esc(tt.id)}">
       <div class="th"><input class="lb" data-b="turns.${i}.label" value="${esc(tt.label)}" aria-label="${t('Etiqueta')}"><input class="tt" data-b="turns.${i}.title" value="${esc(tt.title)}" aria-label="${t('Título')}"><input class="tm" data-b="turns.${i}.time" value="${esc(tt.time)}" aria-label="${t('Tiempo')}">
@@ -133,7 +133,7 @@
       ${ce ? `<div class="ceband"><b>${esc(ce.id)}</b> ${esc(ce.title)} · <span class="tag info">${esc(ce.dc)}</span></div>` : ''}
       <div class="arc">
         <div><div class="al A">▲ ${t('Acción — azul')}</div>${fTa('coas.' + ci + '.plan.' + tt.id + '.a', 6)}</div>
-        <div><div class="al R">◆ ${t('Reacción — rojo')}${ce && ce.r && ce.r[e.id] ? `<button class="sg" data-a="sug" data-f="r" data-id="${esc(tt.id)}">✦ ${t('Sugerir')}</button>` : ''}</div>${fTa('ecoas.' + ei + '.plan.' + tt.id + '.r', 6)}</div>
+        <div><div class="al R">◆ ${t('Reacción — rojo')}${ce && ce.r && ce.r[e.id] ? `<button class="sg" data-a="sug" data-f="r" data-id="${esc(tt.id)}">✦ ${t('Sugerir')}</button>` : ''}</div>${fTa(U.redPath(e, c) + '.' + tt.id + '.r', 6)}</div>
         <div><div class="al C">● ${t('Contrarreacción — azul')}${ce && ce.cr ? `<button class="sg" data-a="sug" data-f="cr" data-id="${esc(tt.id)}">✦ ${t('Sugerir')}</button>` : ''}</div>${fTa(gp + '.cr', 6, '', '', 'g')}</div>
       </div>
       <div class="wf">
@@ -156,9 +156,9 @@
   function sheetView(o, c, e, g, list) {
     const m = E.unitMap(o);
     return `<section class="card"><div class="tw"><table class="t"><thead><tr><th style="width:90px">${t('Turno')}</th><th>${t('Acción')}</th><th>${t('Reacción')}</th><th>${t('Contrarreacción')}</th><th style="width:140px">${t('Medios')}</th><th style="width:100px">${t('Tiempo')}</th><th style="width:120px">DP</th><th style="width:120px">CCIR</th><th>${t('Observaciones')}</th><th style="width:150px">${t('Resultado')}</th></tr></thead><tbody>` +
-      list.map(T => { const tt = T.t, gt = gturn(g, tt.id), ci = o.coas.indexOf(c), ei = o.ecoas.indexOf(e), gp = 'turns.' + tt.id;
-        c.plan[tt.id] = c.plan[tt.id] || { a: '', eng: [] }; e.plan[tt.id] = e.plan[tt.id] || { pre: '', r: '', place: [] };
-        return `<tr><td><b>${esc(tt.label)}</b><div class="muted small">${t(U.METHODS[tt.m].l)}</div></td><td>${fTa('coas.' + ci + '.plan.' + tt.id + '.a', 5)}</td><td>${fTa('ecoas.' + ei + '.plan.' + tt.id + '.r', 5)}</td><td>${fTa(gp + '.cr', 5, '', '', 'g')}</td>
+      list.map(T => { const tt = T.t, gt = gturn(g, tt.id), ci = o.coas.indexOf(c), RP = U.redPlan(e, c), gp = 'turns.' + tt.id;
+        c.plan[tt.id] = c.plan[tt.id] || { a: '', eng: [] }; RP[tt.id] = RP[tt.id] || { pre: '', r: '', place: [] };
+        return `<tr><td><b>${esc(tt.label)}</b><div class="muted small">${t(U.METHODS[tt.m].l)}</div></td><td>${fTa('coas.' + ci + '.plan.' + tt.id + '.a', 5)}</td><td>${fTa(U.redPath(e, c) + '.' + tt.id + '.r', 5)}</td><td>${fTa(gp + '.cr', 5, '', '', 'g')}</td>
           <td class="small">${(gt.assets || []).map(a => m[a] ? esc(m[a].name) : '').join('<br>')}</td><td class="small">${esc(tt.time)}</td><td>${fSel(gp + '.dp', O.dp(), '', '', 'g')}</td><td>${fSel(gp + '.ccir', O.ccir(), '', '', 'g')}</td><td>${fTa(gp + '.rem', 5, '', '', 'g')}</td>
           <td>${fSel(gp + '.res', [['', '—']].concat(C.RESULTS.map(x => [x, U.resL(x)])), 'nav', '', 'g')}${T.suggested ? `<div class="small">${t('Motor')}: ${U.resTag(T.suggested)}</div>` : ''}</td></tr>`; }).join('') + '</tbody></table></div></section>';
   }
@@ -307,15 +307,15 @@
     addturn: () => { const o = U.op(), x = newTurn(o.ui.wgM); o.prep.methods[x.m] = true; o.turns.push(x); U.save(true); U.render(); U.toast(t('Turno añadido')); },
     mvturn: d => { const o = U.op(), i = +d.i, j = i + (+d.d); if (j < 0 || j >= o.turns.length) return; [o.turns[i], o.turns[j]] = [o.turns[j], o.turns[i]]; U.save(true); U.render(); },
     delturn: d => U.ask(t('¿Eliminar este turno de la operación (en todas las COA y confrontaciones)?'), () => { const o = U.op(), x = o.turns[+d.i]; o.turns.splice(+d.i, 1);
-      o.coas.forEach(c => delete c.plan[x.id]); o.ecoas.forEach(c => delete c.plan[x.id]); Object.values(o.games).forEach(g => delete g.turns[x.id]); U.save(true); U.render(); }),
+      o.coas.forEach(c => delete c.plan[x.id]); o.ecoas.forEach(c => U.redPlans(c).forEach(pl => delete pl[x.id])); Object.values(o.games).forEach(g => delete g.turns[x.id]); U.save(true); U.render(); }),
     addasset: (d, el) => { if (!el.value) return; const gt = gturn(U.game(true), d.id); gt.assets = gt.assets || []; if (!gt.assets.includes(el.value)) gt.assets.push(el.value); U.save(true); U.render(); },
     rmasset: d => { gturn(U.game(true), d.id).assets.splice(+d.k, 1); U.save(true); U.render(); },
     sug: d => { const o = U.op(), x = o.turns.find(z => z.id === d.id), ce = o.ces.find(z => z.id === x.ce); if (!ce) { U.toast(t('Asigne antes un evento crítico al turno')); return; }
       const apply = () => {
-        if (d.f === 'r') { const e = U.ecoa(); e.plan[x.id] = e.plan[x.id] || { pre: '', r: '', place: [] }; e.plan[x.id].r = ce.r[e.id] || ''; }
+        if (d.f === 'r') { const e = U.ecoa(), RP = U.redPlan(e, U.coa()); RP[x.id] = RP[x.id] || { pre: '', r: '', place: [] }; RP[x.id].r = ce.r[e.id] || ''; }
         else { const gt = gturn(U.game(true), x.id); gt.cr = ce.cr; if (!gt.dp && ce.dp) gt.dp = ce.dp; if (!gt.ccir && ce.ccir) gt.ccir = ce.ccir; }
         U.save(true); U.render(); U.toast('✦ ' + t('Sugerencia aplicada')); };
-      const cur = d.f === 'r' ? ((U.ecoa().plan[x.id] || {}).r || '') : (gturn(U.game(true), x.id).cr || '');
+      const cur = d.f === 'r' ? ((U.redPlan(U.ecoa(), U.coa())[x.id] || {}).r || '') : (gturn(U.game(true), x.id).cr || '');
       if (cur.trim()) U.ask(t('¿Sustituir el texto actual por la sugerencia?'), apply); else apply(); },
     applySug: d => { gturn(U.game(true), d.id).res = d.v; U.save(true); U.render(); },
     clearOvr: d => { const gt = gturn(U.game(true), d.id); if (gt.ovr) delete gt.ovr[d.e]; if (gt.mods) delete gt.mods[d.e]; U.save(true); U.render(); },
@@ -328,7 +328,7 @@
     adjt: d => { U.op().adj.target = d.id; U.save(true); U.go('adj'); },
     csv: () => { const o = U.op(), c = U.coa(), e = U.ecoa(), g = U.game(true), m = E.unitMap(o), path = U.pathFor(c, e, g), q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
       const rows = [['Turn #', 'Method', 'Critical event', 'Action', 'Reaction', 'Counter Action', 'Assets', 'Approximate Time', 'Decision Point', 'CCIR', 'Remarks', 'Branch', 'Result', 'Engine result', 'Blue CP %', 'Red CP %']];
-      path.turns.forEach(T => { const x = T.t, gt = g.turns[x.id] || {}; rows.push([x.label, U.METHODS[x.m].l, x.ce, (c.plan[x.id] || {}).a, (e.plan[x.id] || {}).r, gt.cr, (gt.assets || []).map(a => m[a] ? m[a].name : '').join(' / '), x.time, gt.dp, gt.ccir, gt.rem, gt.branch, gt.res, T.suggested, gt.bcp !== '' && gt.bcp != null ? gt.bcp : (T.bcpCalc == null ? '' : Math.round(T.bcpCalc * 100)), gt.rcp !== '' && gt.rcp != null ? gt.rcp : (T.rcpCalc == null ? '' : Math.round(T.rcpCalc * 100))]); });
+      path.turns.forEach(T => { const x = T.t, gt = g.turns[x.id] || {}; rows.push([x.label, U.METHODS[x.m].l, x.ce, (c.plan[x.id] || {}).a, (U.redPlan(e, c)[x.id] || {}).r, gt.cr, (gt.assets || []).map(a => m[a] ? m[a].name : '').join(' / '), x.time, gt.dp, gt.ccir, gt.rem, gt.branch, gt.res, T.suggested, gt.bcp !== '' && gt.bcp != null ? gt.bcp : (T.bcpCalc == null ? '' : Math.round(T.bcpCalc * 100)), gt.rcp !== '' && gt.rcp != null ? gt.rcp : (T.rcpCalc == null ? '' : Math.round(T.rcpCalc * 100))]); });
       U.dl(U.fileName(o.meta.title) + '_' + c.id + '_vs_' + e.id + '_worksheet.csv', '﻿sep=;\n' + rows.map(r => r.map(q).join(';')).join('\n'), 'text/csv;charset=utf-8'); U.toast(t('Hoja de trabajo exportada (se abre en Excel)')); },
     /* correlación */
     frload: (d, el) => { const o = U.op(), u = o.orbat.find(x => x.id === el.value); if (u) { o.fr[d.side].push({ n: +u.frQ || 1, s: (+u.cp || 0) / 100, t: u.frT, fe: +u.frFE || 0, lbl: u.name }); U.save(true); U.render(); } },

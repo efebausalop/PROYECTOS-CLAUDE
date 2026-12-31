@@ -76,6 +76,13 @@
     });
   }
 
+  /* F-4: fuerzas rojas desplegadas en sectores donde la COA no combate */
+  function unopp(a) {
+    const o = U.op(), L = (a.unopposed || []); if (!L.length) return '';
+    const tl = id => (o.turns.find(x => x.id === id) || {}).label || id, um = E.unitMap(o);
+    return `<div class="warnbox small">${t('Fuerzas rojas sin oposición (desplegadas en sectores sin enfrentamiento de esta COA)')}:<ul class="rl">${L.map(w => `<li>${esc(tl(w.turnId))} · ${esc(w.sector)}: ${esc(w.units.map(id => um[id] ? U.uname(um[id]) : id).join(', '))}</li>`).join('')}</ul></div>`;
+  }
+
   /* =============================== RESUMEN Y EVALUACIÓN =============================== */
   U.R.results = function () {
     const rec = record(); if (!rec) return secH(t('Resumen y evaluación'), '') + `<p class="warnbox">${t('Defina al menos una COA propia y una COA enemiga.')}</p>`;
@@ -99,10 +106,10 @@
     h += `<div class="g2"><div>` + card(t('Potencia de combate a lo largo de la confrontación'), lineChart([{ l: t('CP azul (ME)'), v: bcpS }, { l: t('CP rojo'), v: rcpS, dash: true }], labels, { refs: [{ v: o.ffir / 100, l: 'FFIR-1', cls: 'warn' }, { v: o.dcLine / 100, l: 'DC', cls: 'bad' }], aria: t('Potencia de combate por turno') }) + `<p class="small muted">${t('Valores registrados por el árbitro o, si están vacíos, calculados por el motor.')}</p>`, 'blue') + `</div><div>` +
       card(t('Observaciones automáticas'), `<div class="scroll">${observations(rec).map(x => `<div class="tip-i ${x[0]}">${esc(x[1])}</div>`).join('')}</div><p class="small muted">${t('Puntuación media por turno')}: <b>${score.toFixed(2)}</b> (−2 … +2)</p>`, 'gold') + `</div></div>`;
     h += card(t('Registro de la confrontación'), `<div class="tw"><table class="t ro"><thead><tr><th>${t('Turno')}</th><th>${t('Tiempo')}</th><th>${t('Evento / DC')}</th><th>${t('Acción azul')}</th><th>${t('Reacción roja')}</th><th>${t('Contrarreacción')}</th><th>DP</th><th>CCIR</th><th>${t('Resultado')}</th><th>${t('Motor')}</th><th>CP A/R</th></tr></thead><tbody>` +
-      rows.map(r => { const ce = o.ces.find(x => x.id === r.t.ce); return `<tr><td><b>${esc(r.t.label)}</b><div class="muted small">${t(U.METHODS[r.t.m].l)}</div></td><td class="small">${esc(r.t.time)}</td><td class="small">${ce ? esc(ce.id) + ' · ' + esc(ce.dc) : ''}</td><td class="small">${esc(short((c.plan[r.t.id] || {}).a, 160))}</td><td class="small">${esc(short((e.plan[r.t.id] || {}).r, 160))}</td><td class="small">${esc(short(r.gt.cr, 160))}</td><td class="small">${esc(r.gt.dp)}</td><td class="small">${esc(r.gt.ccir)}</td><td>${U.resTag(r.res)}</td><td>${U.resTag(r.sug)}</td><td class="small num"><b class="blue-t">${r.bcp == null ? '—' : r.bcp}</b>/<b class="red-t">${r.rcp == null ? '—' : r.rcp}</b></td></tr>`; }).join('') + '</tbody></table></div>');
+      rows.map(r => { const ce = o.ces.find(x => x.id === r.t.ce); return `<tr><td><b>${esc(r.t.label)}</b><div class="muted small">${t(U.METHODS[r.t.m].l)}</div></td><td class="small">${esc(r.t.time)}</td><td class="small">${ce ? esc(ce.id) + ' · ' + esc(ce.dc) : ''}</td><td class="small">${esc(short((c.plan[r.t.id] || {}).a, 160))}</td><td class="small">${esc(short((U.redPlan(e, c)[r.t.id] || {}).r, 160))}</td><td class="small">${esc(short(r.gt.cr, 160))}</td><td class="small">${esc(r.gt.dp)}</td><td class="small">${esc(r.gt.ccir)}</td><td>${U.resTag(r.res)}</td><td>${U.resTag(r.sug)}</td><td class="small num"><b class="blue-t">${r.bcp == null ? '—' : r.bcp}</b>/<b class="red-t">${r.rcp == null ? '—' : r.rcp}</b></td></tr>`; }).join('') + '</tbody></table></div>');
     const FN = U.FUNCS.map(f => [f[0], t(f[1])]);
     h += card(t('Matriz de sincronización (funciones × turnos)'), `<div class="tw"><table class="t sync"><thead><tr><th>${t('Función')}</th>${rows.map(r => `<th>${esc(r.t.label)}<div class="muted small">${esc(r.t.time)}</div></th>`).join('')}</tr></thead><tbody>
-      <tr class="enemy"><th scope="row">${t('Enemigo (esperado)')}</th>${rows.map(r => `<td class="small">${esc(short(((e.plan[r.t.id] || {}).pre || (e.plan[r.t.id] || {}).r || ''), 180))}</td>`).join('')}</tr>
+      <tr class="enemy"><th scope="row">${t('Enemigo (esperado)')}</th>${rows.map(r => { const rp = U.redPlan(e, c)[r.t.id] || {}; return `<td class="small">${esc(short((rp.pre || rp.r || ''), 180))}</td>`; }).join('')}</tr>
       ${FN.map(f => `<tr><th scope="row">${f[1]}</th>${rows.map(r => `<td>${fTa('sync.' + f[0] + '.' + r.t.id, 2, '', '', 'g')}</td>`).join('')}</tr>`).join('')}
       <tr><th scope="row">${t('Puntos de decisión')}</th>${rows.map(r => `<td class="small">${esc(r.gt.dp)}</td>`).join('')}</tr></tbody></table></div>`, 'blue',
       `<button class="btn sm" data-a="syncAuto" title="${t('Rellenar casillas vacías con lo deducible del plan')}">✦ ${t('Rellenar casillas vacías con lo deducible del plan')}</button><button class="btn sm" data-a="syncCsv">⬇ CSV</button>`);
@@ -143,14 +150,15 @@
       o.coas.map(c => { let wS = 0, wCP = 0, wSum = 0, skip = 0, worst = null;
         const cells = o.ecoas.map(e => { const k = c.id + '|' + e.id, a = A[k], w = (+e.lik || 0) / likeSum;
           if (!a.hasPlan) return `<td><button class="mcell h-off" data-a="statPair" data-k="${esc(k)}" aria-current="${pair === k}"><span class="small">${t('Sin plan de enfrentamientos')}</span></button></td>`;
-          if (!a.hasRed) { skip++; return `<td><button class="mcell h-off" data-a="statPair" data-k="${esc(k)}" aria-current="${pair === k}"><span class="small">${t('La COA enemiga no tiene despliegue por turnos: sin contacto, no se puede valorar')}</span></button></td>`; }
+          if (!a.hasRed) { skip++; return `<td><button class="mcell h-off" data-a="statPair" data-k="${esc(k)}" aria-current="${pair === k}"><span class="small">${a.hasRedPlan ? t('Sin contacto: la COA enemiga despliega en sectores donde esta COA no combate') : t('La COA enemiga no tiene despliegue por turnos: sin contacto, no se puede valorar')}</span></button></td>`; }
           wS += a.pSuccess * w; wCP += a.meanBlueCP * w; wSum += w; if (!worst || a.pSuccess < worst.a.pSuccess) worst = { a, e };
-          return `<td><button class="mcell ${heat(a.pSuccess)}" data-a="statPair" data-k="${esc(k)}" aria-current="${pair === k}"><span class="big num">${pct(a.pSuccess)}</span><span class="small">P(${t('éxito')}) · ${t('todas las DC')} ${pct(a.pDC)}</span><span class="small muted">CP ${t('azul')} ${pct(a.meanBlueCP)} · FFIR ${pct(a.pFFIR)}</span></button></td>`; }).join('');
+          return `<td><button class="mcell ${heat(a.pSuccess)}" data-a="statPair" data-k="${esc(k)}" aria-current="${pair === k}"><span class="big num">${pct(a.pSuccess)}</span><span class="small">P(${t('éxito')}) · ${t('todas las DC')} ${pct(a.pDC)}</span><span class="small muted">CP ${t('azul')} ${pct(a.meanBlueCP)} · FFIR ${pct(a.pFFIR)}</span>${(a.unopposed || []).length ? `<span class="small warn-t">⚠ ${t('Fuerzas rojas sin oposición en {n} sector(es)', { n: a.unopposed.length })}</span>` : ''}</button></td>`; }).join('');
         return `<tr><th scope="row" class="rowh">${esc(c.name)}</th>${cells}<td class="num"><b class="big">${worst && wSum ? pct(wS / wSum) : '—'}</b><br><span class="small muted">CP ${worst && wSum ? pct(wCP / wSum) : '—'}</span>${worst && skip ? `<br><span class="small muted">${t('sólo ECOA valoradas')}</span>` : ''}</td><td class="num"><b class="big">${worst ? pct(worst.a.pSuccess) : '—'}</b><br><span class="small muted">${worst ? t('frente a') + ' ' + esc(worst.e.tag || worst.e.name) : ''}</span></td></tr>`; }).join('') +
       `</tbody></table></div><div class="legend"><span><i class="h-ok"></i>P ≥ 70 %</span><span><i class="h-warn"></i>40–69 %</span><span><i class="h-bad"></i>&lt; 40 %</span></div>`, 'gold');
     const [bId, rId] = pair.split('|'), c = o.coas.find(x => x.id === bId), e = o.ecoas.find(x => x.id === rId), a = A[pair];
     if (!a.hasPlan) return h + card(esc(c.name) + ' — ' + esc(e.name), `<p class="muted">${t('Esta COA no tiene enfrentamientos definidos. Complete su plan en «Planes COA / ECOA».')}</p>`);
-    if (!a.hasRed) return h + card(esc(c.name) + ' — ' + esc(e.name), `<p class="muted">${t('La COA enemiga no tiene despliegue por turnos: no hay contacto y el resultado no se puede valorar. Complete su despliegue en «Planes COA / ECOA».')}</p>`);
+    if (!a.hasRed) return h + card(esc(c.name) + ' — ' + esc(e.name), `<p class="muted">${a.hasRedPlan ? t('La COA enemiga sí tiene despliegue, pero en sectores donde esta COA no tiene enfrentamientos: no hay contacto y el resultado no se puede valorar. Si la COA enemiga reacciona de otra forma frente a esta COA, márquelo en «Planes COA / ECOA» (despliegue propio de la pareja).') : t('La COA enemiga no tiene despliegue por turnos: no hay contacto y el resultado no se puede valorar. Complete su despliegue en «Planes COA / ECOA».')}</p>` + unopp(a));
+    h += unopp(a);
     const path = E.runPath(o, c, e, cfg), um = path.umap;
     const engRows = a.turns.map((tid, ti) => { const T = path.turns.find(x => x.t.id === tid); if (!T) return '';
       return T.results.map((r, xi) => { const m = a.engs[ti][xi], pOk = (m.p['DECISIVE SUCCESS'] || 0) + (m.p.SUCCESS || 0);
@@ -225,7 +233,7 @@
       path.turns.forEach(T => { const gt = g.turns[T.t.id] || {};
         if (!gt.res) it.push(['warn', 'wargame', t('{l}: sin adjudicar.', { l: T.t.label })]);
         /* Confrontar de verdad: un turno adjudicado sin reacción roja o sin contrarreacción azul no se ha jugado */
-        else if (T.results.length && !String((e.plan[T.t.id] || {}).r || '').trim()) it.push(['warn', 'wargame', t('{l}: adjudicado sin reacción roja registrada. La célula roja debe jugar su reacción antes del árbitro.', { l: T.t.label })]);
+        else if (T.results.length && !String((U.redPlan(e, c)[T.t.id] || {}).r || '').trim()) it.push(['warn', 'wargame', t('{l}: adjudicado sin reacción roja registrada. La célula roja debe jugar su reacción antes del árbitro.', { l: T.t.label })]);
         else if (T.results.length && !String(gt.cr || '').trim()) it.push(['info', 'wargame', t('{l}: sin contrarreacción azul registrada.', { l: T.t.label })]);
         if (!gt.dp) it.push(['info', 'wargame', t('{l}: sin punto de decisión vinculado.', { l: T.t.label })]); else if (!dpIds.has(gt.dp)) it.push(['bad', 'wargame', t('{l}: {d} ya no existe en el registro de DP.', { l: T.t.label, d: gt.dp })]);
         if (gt.ccir && !ccIds.has(gt.ccir)) it.push(['bad', 'wargame', t('{l}: {d} ya no existe.', { l: T.t.label, d: gt.ccir })]);

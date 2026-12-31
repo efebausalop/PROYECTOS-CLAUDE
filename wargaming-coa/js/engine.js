@@ -114,10 +114,16 @@
   function activeTurns(op) { return op.turns.filter(t => op.prep.methods[t.m]); }
   function simTurns(op) { return activeTurns(op).filter(t => t.sim !== false); }
 
+  /* F-4: despliegue rojo por pareja COA × ECOA. Cada ECOA guarda su despliegue general (plan) y,
+     si se quiere, uno propio frente a cada COA (pairs: [{ coa, plan }]). Sin despliegue propio
+     de la pareja se usa el general: las operaciones anteriores no cambian. */
+  function redPair(ecoa, coaId) { return ecoa && Array.isArray(ecoa.pairs) ? ecoa.pairs.find(p => p && p.coa === coaId) || null : null; }
+  function redPlan(ecoa, coaId) { if (!ecoa) return {}; const p = redPair(ecoa, coaId); return p ? (p.plan || {}) : (ecoa.plan || {}); }
+
   /* Empareja los enfrentamientos de la COA con el despliegue de la ECOA en un turno. */
   function buildEngagements(op, coa, ecoa, turnId) {
     const bp = (coa && coa.plan && coa.plan[turnId]) || {};
-    const rp = (ecoa && ecoa.plan && ecoa.plan[turnId]) || {};
+    const rp = redPlan(ecoa, coa && coa.id)[turnId] || {};
     const engs = (bp.eng || []).map(e => ({ eng: e, blue: (e.units || []).filter(x => x.u), red: [] }));
     const warnings = [], bySec = {};
     (rp.place || []).forEach(p => { if (p.u) (bySec[p.sector] = bySec[p.sector] || []).push(p); });
@@ -278,7 +284,12 @@
     const meanB = avg(bl), meanR = avg(rl);
     const pS = ok / n, pDC = dcAll / n, pF = breach / n, w = cfg.score;
     const score = 100 * (w.wSuccess * pS + w.wCP * meanB + w.wFFIR * (1 - pF)) / ((+w.wSuccess + +w.wCP + +w.wFFIR) || 1);
-    return { n, turns: turns.map(t => t.id), engs, end, pSuccess: pS, pDC, pFFIR: pF, pUnit, meanBlueCP: meanB, meanRedCP: meanR, score, engagedBlue: bl, engagedRed: rl, hasPlan: nEng > 0, hasRed: rl.length > 0 };
+    /* hasRedPlan: la ECOA despliega fuerzas en estos turnos (aunque sea en otros sectores);
+       unopposed: fuerzas rojas desplegadas en sectores sin enfrentamiento azul de esta COA. */
+    const RP = redPlan(ecoa, coa.id), hasRedPlan = turns.some(t => ((RP[t.id] || {}).place || []).some(p => p.u));
+    const unopposed = []; built.forEach((b, ti) => b.warnings.forEach(w => unopposed.push({ turnId: turns[ti].id, sector: w.sector, units: w.units })));
+    return { n, turns: turns.map(t => t.id), engs, end, pSuccess: pS, pDC, pFFIR: pF, pUnit, meanBlueCP: meanB, meanRedCP: meanR, score, engagedBlue: bl, engagedRed: rl, hasPlan: nEng > 0, hasRed: rl.length > 0,
+      hasRedPlan, unopposed };
   }
 
   function analyseAll(op, cfg) {
@@ -296,5 +307,5 @@
   }
 
   global.WGEngine = { OUT, NC, RANK, DEFAULT_CONFIG, fmtR, dmgAt, unitFE, unitMap, initialStr, outcomeOf, modFactor,
-    activeTurns, simTurns, buildEngagements, evalEngagement, applyLosses, runPath, monteCarlo, analyseAll, rollEngagement, mulberry32 };
+    activeTurns, simTurns, redPair, redPlan, buildEngagements, evalEngagement, applyLosses, runPath, monteCarlo, analyseAll, rollEngagement, mulberry32 };
 })(typeof window !== 'undefined' ? window : globalThis);

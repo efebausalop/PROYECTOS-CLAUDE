@@ -75,5 +75,31 @@ module.exports = async (ctx, assert) => {
     assert.deepStrictEqual(R[1].chk, [], 'DP con dos NAI'); assert.equal(R[1].nais.length, 2);
     assert.ok(R[2].chk.some(c => c[0] === 'bad' && /NAI-9/.test(c[1])), 'NAI inexistente'); assert.ok(R[2].chk.some(c => /se responde en/.test(c[1])), 'NAI fuera de la lista del CCIR');
   });
+
+  ctx.test('F-4: despliegue rojo por pareja COA × ECOA y aviso de rojos sin oposición', () => {
+    ctx.need('WGEngine', 'WGModel');
+    const E = ctx.G.WGEngine, W = ctx.W, cfg = ctx.cfg();
+    const op = W.blankOp('Prueba F-4'); TP.apply(op, 'jointAmph'); Object.keys(op.prep.methods).forEach(k => { op.prep.methods[k] = true; });
+    op.orbat = [{ id: 'B1', side: 'B', name: 'Batallón azul', type: 'amphibious', ech: 'battalion', frT: 'Infantry Bn', frQ: 1, cp: 100 },
+      { id: 'R1', side: 'R', name: 'Compañía roja', type: 'mech', ech: 'company', frT: 'Custom F.E.', frFE: 0.3, frQ: 1, cp: 100 }];
+    const tid = op.turns[1].id, eng = sec => ({ [tid]: { a: '', eng: [{ id: 'e1', sector: sec, label: 'Asalto', task: 'hastyAtk', me: true, units: [{ u: 'B1', pct: 100 }], mods: {} }] } });
+    op.coas = [{ id: 'COA-1', name: 'LA 1', stmt: '', plan: eng('P1') }, { id: 'COA-2', name: 'LA 2', stmt: '', plan: eng('P2') }];
+    op.ecoas = [{ id: 'ECOA-1', name: 'LAE 1', tag: 'MLCOA', lik: 60, text: '', bySector: {}, plan: { [tid]: { pre: '', r: '', place: [{ u: 'R1', sector: 'P2', pct: 100 }] } } }];
+    op.prep.coa = 'COA-1'; op.prep.acoa = 'ECOA-1'; W.ensure(op);
+    assert.deepStrictEqual(op.ecoas[0].pairs, [], 'operación sin despliegues por pareja: no cambia');
+    const [c1, c2] = op.coas, e = op.ecoas[0];
+    let a1 = E.monteCarlo(op, c1, e, cfg), a2 = E.monteCarlo(op, c2, e, cfg);
+    assert.equal(a1.hasRed, false); assert.equal(a1.hasRedPlan, true, 'la ECOA sí despliega, en otro sector');
+    assert.equal(a1.unopposed.length, 1); assert.equal(a1.unopposed[0].sector, 'P2');
+    assert.equal(a2.hasRed, true); assert.deepStrictEqual(a2.unopposed, []);
+    /* despliegue propio frente a COA-1, a partir del general */
+    e.pairs.push({ coa: 'COA-1', plan: W.clone(e.plan) }); e.pairs[0].plan[tid].place[0].sector = 'P1';
+    assert.equal(E.redPlan(e, 'COA-1')[tid].place[0].sector, 'P1'); assert.equal(E.redPlan(e, 'COA-2')[tid].place[0].sector, 'P2', 'COA-2 sigue con el general');
+    a1 = E.monteCarlo(op, c1, e, cfg); const a2b = E.monteCarlo(op, c2, e, cfg);
+    assert.equal(a1.hasRed, true, 'las dos parejas tienen contacto'); assert.deepStrictEqual(a1.unopposed, []);
+    assert.equal(a2b.pSuccess, a2.pSuccess, 'la otra pareja no cambia');
+    /* al borrar la COA, su despliegue de pareja desaparece */
+    op.coas = [c2]; W.ensure(op); assert.deepStrictEqual(op.ecoas[0].pairs, []);
+  });
 };
 
