@@ -70,12 +70,13 @@ const PLAN_M = {
 const TYPES = [['infantry','Infantería / asalto'],['mech','Infantería mecanizada'],['motorized','Infantería motorizada / protegida'],['armor','Carros de combate / acorazada'],['recon','Reconocimiento / caballería'],['artillery','Artillería de campaña'],['mlrs','Artillería lanzacohetes'],['mortar','Morteros'],['antitank','Contracarro'],['airdefence','Defensa antiaérea'],['engineer','Ingenieros / zapadores'],['uas','Aeronaves no tripuladas (UAS / FPV)'],['ew','Guerra electrónica'],['signal','Transmisiones'],['hq','Cuartel general / mando y control'],['supply','Abastecimiento / apoyo logístico'],['maint','Mantenimiento'],['medical','Sanidad'],['transport','Transporte'],['cbrn','Defensa NBQ'],['mp','Policía militar'],['amphibious','Infantería de marina / anfibia'],
   ['sof','Operaciones especiales'],['aviation','Helicópteros (aviación del Ejército / embarcada)'],['coastal','Defensa de costa / misiles antibuque'],['cimic','Cooperación cívico-militar (CIMIC)'],['psyops','Operaciones de información / PSYOPS'],['cyber','Ciberdefensa'],['emergency','Intervención en emergencias'],
   ['ship','Buque de combate de superficie','sea'],['amphship','Buque anfibio (LHD, LPD)','sea'],['landingcraft','Embarcaciones / lanchas de desembarco','sea'],['mcm','Guerra de minas (MCM)','sea'],['auxship','Buque de aprovisionamiento / auxiliar','sea'],['sub','Submarino','sub'],
-  ['fighter','Aviones de combate (ala fija)','air'],['mpa','Patrulla marítima / ISR aéreo','air'],['airlift','Transporte aéreo / reabastecimiento','air']];
+  ['fighter','Aviones de combate (ala fija)','air'],['mpa','Patrulla marítima / ISR aéreo','air'],['airlift','Transporte aéreo / reabastecimiento','air'],
+  ['unk','Sin determinar']];
 const DIM = {}; TYPES.forEach(x => { DIM[x[0]] = x[2] || 'land'; });
 const ECHO = ['team','squad','section','platoon','company','battalion','regiment','brigade','division','corps','army'];
 /* Escalones válidos: la escala terrestre (ECHO, ordenada) + «none» (buque, aeronave o plataforma, sin escalón APP-6). */
 const ECH_ALL = ECHO.concat(['none']);
-const ECHL = {team:'Equipo / escuadra',squad:'Pelotón',section:'Sección OTAN (●●)',platoon:'Sección (●●●)',company:'Compañía / batería / escuadrón',battalion:'Batallón / grupo',regiment:'Regimiento / tercio / agrupación',brigade:'Brigada',division:'División',corps:'Cuerpo de ejército',army:'Ejército',none:'Sin escalón (buque, aeronave, plataforma)'};
+const ECHL = {team:'Equipo / escuadra',squad:'Pelotón',section:'Sección OTAN (●●)',platoon:'Sección (●●●)',company:'Compañía / batería / escuadrón',battalion:'Batallón / grupo',regiment:'Regimiento / tercio / agrupación',brigade:'Brigada',division:'División',corps:'Cuerpo de ejército',army:'Ejército',none:'Sin escalón o sin determinar (buque, aeronave, plataforma)'};
 const ECHM = {team:'Ø',squad:'●',section:'●●',platoon:'●●●',company:'I',battalion:'II',regiment:'III',brigade:'X',division:'XX',corps:'XXX',army:'XXXX',none:''};
 /* Componente de la fuerza conjunta y relación de mando o de apoyo con la unidad superior. */
 const COMP = [['','—'],['joint','Mando conjunto / CG de la fuerza'],['maritime','Marítimo / naval'],['land','Terrestre'],['air','Aéreo'],['amphibious','Anfibio (fuerza de desembarco)'],['sof','Operaciones especiales'],['cyber','Ciberespacio'],['log','Apoyo logístico conjunto']];
@@ -87,13 +88,16 @@ const RELS = {org:'ORG',opcom:'OPCOM',opcon:'OPCON',tacom:'TACOM',tacon:'TACON',
    habitual. Devuelven la clave o null si no reconocen el valor. */
 const nrm = s => String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[._]/g, ' ').replace(/\s+/g, ' ').trim();
 const ECH_SYN = [
-  [/^(team|crew|equipo|escuadra|tripulacion|binomio)\b/, 'team'], [/^(squad|peloton|pn)\b/, 'squad'], [/^section\b/, 'section'],
-  [/^(platoon|pl|pltn|seccion|secc|scc)\b/, 'platoon'],
-  [/^(company|coy|co|cia|compania|bateria|bia|bty|escuadron|esc|escuadrilla|subgrupo|sgt|troop|tp)\b/, 'company'],
-  [/^(battalion|bn|btn|bon|batallon|grupo|gt|gr|grupo tactico|squadron|sqn)\b/, 'battalion'],
-  [/^(regiment|regt|rgt|rgto|regimiento|tercio|agrupacion|agt|ala|wing)\b/, 'regiment'],
-  [/^(brigade|bde|bda|brig|brigada|brimar)\b/, 'brigade'], [/^(division|div)\b/, 'division'], [/^(corps|cuerpo)\b/, 'corps'], [/^(army|ejercito)\b/, 'army'],
-  [/^(none|ninguno|sin escalon|n\/a|na|buque|unidad naval|aeronave|plataforma|ship|vessel|aircraft|platform|-)$/, 'none']
+  /* mandos y agrupaciones navales (CTG 000.00, TF 00, TG, TU, TE, grupo de tareas…): sin escalón terrestre. Van primero: «CTG» sin número es compañía */
+  [/^c?t[fgue][\s-]*\d/, 'none'],
+  [/^(grupo|unidad|elemento|fuerza) de tareas?\b|^task (force|group|unit|element)\b|^(agrupacion|grupo|fuerza|unidad) naval\b/, 'none'],
+  [/^(team|crew|equipo|escuadra|tripulacion|binomio)\b/, 'team'], [/^(squad|peloton|pn|pel)\b/, 'squad'], [/^section\b/, 'section'],
+  [/^(platoon|pl|pltn|seccion|secc|scc|sc|sec)\b/, 'platoon'],
+  [/^(company|coy|co|cia|compania|bateria|bia|bty|escuadron|esc|escuadrilla|subgrupo|sgt|ctg|troop|tp)\b/, 'company'],
+  [/^(battalion|bn|btn|bon|batallon|grupo|gt|gr|btg|gad|gaca|brd|grupo tactico|squadron|sqn)\b/, 'battalion'],
+  [/^(regiment|regt|rgt|rgto|regimiento|tercio|tcio|agrupacion|agrup|agr|agt|ala|wing)\b/, 'regiment'],
+  [/^(brigade|bde|bda|brig|brigada|brimar|brimz|bri[a-z]{2,4})\b/, 'brigade'], [/^(division|div)\b/, 'division'], [/^(corps|cuerpo)\b/, 'corps'], [/^(army|ejercito)\b/, 'army'],
+  [/^(none|ninguno|sin escalon|sin determinar|desconocido|n\/a|na|buque|unidad naval|aeronave|plataforma|ship|vessel|aircraft|platform|-)$/, 'none']
 ];
 function normEch(v) {
   const s = nrm(v); if (!s) return null; if (ECH_ALL.includes(s)) return s;
@@ -107,29 +111,55 @@ const TYPE_SYN = [
   [/\blhd\b|\blpd\b|\blsd\b|\blst\b|buque anfibio|buque de asalto|amphibious (assault )?ship/, 'amphship'],
   [/lanchas? de desembarco|embarcaci.*desembarco|\blcm\b|\blcu\b|\blcac\b|\blcvp\b|landing craft/, 'landingcraft'],
   [/aprovisionamiento|buque auxiliar|petrolero|\baor\b|replenishment|auxiliary/, 'auxship'],
-  [/fragata|corbeta|destructor|patrullero|cazaminas|buque de combate|buque de escolta|\bffg?\b|\bddg?\b|frigate|corvette|destroyer|warship|surface combatant/, 'ship'],
+  [/fragata|corbeta|destructor|patrullero|buque de combate|buque de escolta|\bffg?\b|\bddg?\b|frigate|corvette|destroyer|warship|surface combatant/, 'ship'],
+  /* defensa contra drones antes que UAS; UAS antes que helicópteros, aviones y reconocimiento («escuadrilla de aeronaves no tripuladas», «sección UAS de reconocimiento») */
+  [/c-?uas|contra-?(uas|drones?\b)|anti-?drones?\b|counter-?(uas|drone)/, 'airdefence'],
+  [/\buas\b|\buav\b|\brpas?\b|\bdron(es)?\b|\bdrones?\b|no tripulad|fpv|unmanned/, 'uas'],
   [/patrulla maritima|\bmpa\b|\bp-3\b|maritime patrol|awacs|aew/, 'mpa'],
   [/transporte aereo|reabastecimiento en vuelo|airlift|tanker|\ba400\b|c-?130|c-?295/, 'airlift'],
-  [/caza|avion(es)? de combate|ala fija|ataque a tierra|harrier|av-?8|eurofighter|f-?18|f-?35|fighter|fixed[- ]wing|\bcas\b/, 'fighter'],
+  [/\bcazas?\b|cazabombarder|avion(es)? de combate|ala fija|ataque a tierra|harrier|av-?8|eurofighter|f-?18|f-?35|fighter|fixed[- ]wing|\bcas\b/, 'fighter'],
   [/helicoptero|\bhel\b|ala rotatoria|rotary|aviacion del ejercito|famet|escuadrilla.*aeronave|nh-?90|tigre|chinook|cougar|apache|attack helo/, 'aviation'],
-  [/defensa de costa|misil(es)? antibuque|anti-?ship|coastal/, 'coastal'],
+  [/defensa de costa|artilleria de costa|costera|misil(es)? antibuque|anti-?ship|coastal/, 'coastal'],
   [/cimic|cooperacion civico/, 'cimic'], [/psyops|operaciones psicologicas|operaciones de informacion|info ?ops|\bpsyop\b/, 'psyops'],
   [/ciber|cyber/, 'cyber'], [/emergencia|\bume\b|proteccion civil|disaster/, 'emergency'],
-  [/infanteria de marina|desembarco|\bbdd?\b|\bim\b|marine|amphib/, 'amphibious'],
+  [/infanteria de marina|desembarco|anfibi|\bbdd?\b|\bim\b|marine|amphib/, 'amphibious'],
   [/mecanizad|mechani|\bifv\b|pizarro|bmp/, 'mech'], [/motorizad|protegid|ruedas|wheeled|motori/, 'motorized'],
+  /* «contracarro» y «anticarro» antes que «carro» */
+  [/contracarro|anticarro|anti-?tank|\bat\b/, 'antitank'],
   [/carro|acorazad|tanque|armou?r|tank/, 'armor'], [/reconocimiento|caballeria|\brecce?\b|\brecon/, 'recon'],
   [/lanzacohetes|cohetes|mlrs|rocket/, 'mlrs'], [/mortero|mortar/, 'mortar'], [/antiaere|defensa aerea|\bada?\b|air defen/, 'airdefence'],
-  [/artiller/, 'artillery'], [/contracarro|anticarro|anti-?tank|\bat\b/, 'antitank'], [/ingenier|zapador|engineer|sapper/, 'engineer'],
-  [/\buas\b|\buav\b|dron|no tripulad|fpv|unmanned/, 'uas'], [/guerra electronica|\bew\b|electronic warfare/, 'ew'],
+  [/artiller/, 'artillery'], [/ingenier|zapador|engineer|sapper/, 'engineer'],
+  [/guerra electronica|\bew\b|electronic warfare/, 'ew'],
   [/transmisiones|signal|comunicaciones/, 'signal'], [/cuartel general|\bcg\b|\bhq\b|mando y control|puesto de mando|headquarters|\bc2\b/, 'hq'],
   [/sanidad|sanitari|medical|hospital|\brole ?[123]\b/, 'medical'], [/mantenimiento|maintenance/, 'maint'],
   [/abastecimiento|logistic|logistica|apoyo de servicios|\bcss\b|supply|grupo de playa|apoyo en playa/, 'supply'], [/transporte|transport/, 'transport'],
-  [/\bnbq\b|\bnbqr\b|\bcbrn\b|\bnrbq\b/, 'cbrn'], [/policia militar|\bmp\b|military police/, 'mp'], [/infanteria|infantry|asalto|fusileros/, 'infantry']
+  [/\bnbq\b|\bnbqr\b|\bcbrn\b|\bnrbq\b/, 'cbrn'], [/policia militar|\bmp\b|military police/, 'mp']
 ];
+/* Modelo de material → tipo. Se consulta después de los términos de función y antes de
+   «infantería», para que «Cía. sobre Piraña» o «Bía. obús 155/52» lleguen a su tipo. Lista abierta. */
+const MAT_SYN = [
+  [/super ?puma|\bsh-?60\b|seahawk|\bab-?212\b|\bka-?52\b|\bmi-?(8|17|24|28|35)\b|\bhind\b|\bah-?1\w?\b|\buh-?1\w?\b|\bch-?47\b|\bmv-?22\b|osprey/, 'aviation'],
+  [/\bsu-?\d{2}\b|\bmig-?\d{2}\b|mirage|rafale|typhoon|gripen|\bf-?1[56]\b|\bav-?8b?\b/, 'fighter'],
+  [/\bobus|obuses|howitzer|\bcanon(es)?\b|\bm-?109|\bm-?777|\bl-?118|light gun|\bsiac\b|155 ?\/ ?52|105 ?\/ ?(14|30|37)|caesar|pzh|\bd-?(20|30)\b|\b2s(1|3|19)\b/, 'artillery'],
+  [/himars|\bm-?270\b|\bsilam\b|\bbm-?(21|27|30)\b|\bgrad\b|smerch|uragan/, 'mlrs'],
+  [/\bspike\b|\btow\b|\bmilan\b|javelin|kornet|konkurs|\bmetis\b|\bc-?90\b|alcotan/, 'antitank'],
+  [/mistral|nasams|patriot|\bhawk\b|stinger|skyguard|aspide|roland|\btor\b|pantsir|\bbuk\b|\bs-?[34]00\b|igla|strela|manpads/, 'airdefence'],
+  [/raven|scan ?eagle|orbiter|searcher|predator|reaper|orlan|lancet|shahed|fulmar/, 'uas'],
+  [/radar.*(vigilancia aerea|alerta|antiaere|aire)|air surveillance radar/, 'airdefence'],
+  [/radar.*(contrabateria|localizacion)|arthur|\bcobra\b|weapon locating|counter-?battery/, 'artillery'],
+  [/radar|vigilancia del campo de batalla|ground surveillance/, 'recon'],
+  [/leopard|abrams|\bm-?1a\d|\bm-?60\b|\bt-?(55|62|64|72|80|90)\b|challenger|leclerc|merkava/, 'armor'],
+  [/centauro|\bvrcc\b/, 'recon'],
+  [/\baav\w*|lvtp|\bacv\b|vehiculos? anfibios?|amphibious (assault )?vehicle/, 'amphibious'],
+  [/pizarro|\bbmp|\bbmd|bradley|\bcv-?90\b|\bm-?113\b|ascod|\btoa\b/, 'mech'],
+  [/pirana|piranha|vamtac|\blmv\b|lince|rg-?31|\bbmr\b|vcr ?8x8|dragon 8x8|\bbtr\b|\bbtr-?\d+|patria|\bmrap\b/, 'motorized'],
+  [/bastion|\bnsm\b|exocet.*cost|harpoon.*cost/, 'coastal']
+];
+const GEN_SYN = [[/infanteria|infantry|asalto|fusileros|cazadores/, 'infantry']];
 function normType(v) {
   const s = nrm(v); if (!s) return null; if (DIM[s]) return s;
   const k = TYPES.find(x => nrm(x[1]) === s); if (k) return k[0];
-  for (const [rx, key] of TYPE_SYN) if (rx.test(s)) return key;
+  for (const [rx, key] of TYPE_SYN.concat(MAT_SYN, GEN_SYN)) if (rx.test(s)) return key;
   return null;
 }
 function normSide(v) {
@@ -138,13 +168,20 @@ function normSide(v) {
   if (/^(b|blue|azul|f|friend\w*|propi[oa]s?|amig[oa]s?)$/.test(s) || /^(blue|azul|propi|friend)\b/.test(s)) return 'B';
   return null;
 }
-const COMP_SYN = [[/conjunt|joint|jtf|jfc|cg de la fuerza/, 'joint'], [/anfibi|desembarco|amphib|\blf\b|\batf\b/, 'amphibious'], [/maritim|naval|armada|maritime|navy|\bmcc\b/, 'maritime'],
+const COMP_SYN = [
+  /* componentes con nombre propio, antes que «conjunto» («Joint Force Air Component» es aéreo) */
+  [/\bjfacc?\b|\bcfacc?\b|air component|componente aereo/, 'air'], [/\bjfmcc?\b|\bcfmcc?\b|maritime component|componente maritimo|^c?fao$/, 'maritime'],
+  [/\bjflcc?\b|\bcflcc?\b|land component|componente terrestre/, 'land'], [/\bjfsocc?\b|\bsocc\b|componente de operaciones especiales|special operations component/, 'sof'],
+  [/^c?f[ad]$|\bcatf\b|\bclf\b|fuerza de desembarco|fuerza anfibia|landing force/, 'amphibious'],
+  [/conjunt|joint|jtf|jfc|cg de la fuerza/, 'joint'], [/anfibi|desembarco|amphib|\blf\b|\batf\b/, 'amphibious'], [/maritim|naval|armada|maritime|navy|\bmcc\b/, 'maritime'],
   [/terrestr|tierra|land|\blcc\b|ejercito de tierra/, 'land'], [/aere|air|\bacc\b|ejercito del aire/, 'air'], [/especial|\bsof\b|\bsocc\b|^oe$|\bfgne\b|\bmoe\b/, 'sof'], [/ciber|cyber/, 'cyber'], [/logistic|\bjlsg\b/, 'log']];
 function normComp(v) { const s = nrm(v); if (!s) return null; if (COMP.some(x => x[0] === s)) return s; for (const [rx, key] of COMP_SYN) if (rx.test(s)) return key; return null; }
-const REL_SYN = [[/^opcom\b|mando operativo|operational command/, 'opcom'], [/^opcon\b|control operativo|operational control/, 'opcon'], [/^tacom\b|mando tactico|tactical command/, 'tacom'],
-  [/^tacon\b|control tactico|tactical control/, 'tacon'], [/^adcon\b|control administrativo|administrative control/, 'adcon'], [/^gsr\b|general.refuerzo|general support.reinforcing/, 'gsr'],
-  [/^ds\b|apoyo directo|direct support/, 'ds'], [/^gs\b|apoyo general|general support/, 'gs'], [/^r\b|^refuerzo|reinforc/, 'r'],
-  [/agregad|attach|^att\b/, 'att'], [/organic|organica|^org\b/, 'org'], [/en apoyo|apoyo a|support/, 'spt']];
+const REL_SYN = [[/\bopcom\b|mando operativo|operational command/, 'opcom'], [/\bopcon\b|control operativo|operational control/, 'opcon'], [/\btacom\b|mando tactico|tactical command/, 'tacom'],
+  [/\btacon\b|control tactico|tactical control/, 'tacon'], [/\badcon\b|control administrativo|administrative control/, 'adcon'],
+  [/^gsr\b|general.refuerzo|conjunto.refuerzo|general support.reinforcing/, 'gsr'],
+  [/^ds\b|apoyo directo|direct support/, 'ds'], [/^gs\b|apoyo general|accion de conjunto|general support/, 'gs'], [/^r\b|refuerzo|reinforc/, 'r'],
+  /* «segregada»: separada de su orgánica y puesta a las órdenes de la superior en la que figura */
+  [/agregad|segregad|attach|^att\b/, 'att'], [/organic|organica|^org\b/, 'org'], [/en apoyo|apoyo a|support/, 'spt']];
 function normRel(v) { const s = nrm(v); if (!s) return null; if (REL.some(x => x[0] === s)) return s; for (const [rx, key] of REL_SYN) if (rx.test(s)) return key; return null; }
 
 const MKEYS = ['critical','belt','box','avenue'];
@@ -206,7 +243,7 @@ function sym(u, w){
     cimic: T('CIMIC', 7), psyops: T('PSYOP', 7), cyber: T('CYB', 9), emergency: T('EMG', 9),
     ship: `<path d="M${cx-13} ${cy} H${cx+13} L${cx+8} ${cy+6} H${cx-8} Z M${cx-3} ${cy} V${cy-6} H${cx+4} V${cy}"/>`,
     amphship: T('AMPH', 7.5), landingcraft: T('LC', 10), mcm: T('MCM', 8), auxship: T('AUX', 8), sub: T('SS', 10),
-    fighter: T('F', 12), mpa: T('P', 12), airlift: T('C', 12)
+    fighter: T('F', 12), mpa: T('P', 12), airlift: T('C', 12), unk: ''
   };
   const ech = ECHM[u.ech] || '';
   return `<svg class="sym" width="${w}" height="${h}" viewBox="0 0 60 62" aria-hidden="true">${frame}<g stroke="#000" stroke-width="2" fill="none">${I[u.type] || ''}</g><text x="30" y="${hos || dim !== 'land' ? 10 : 16}" text-anchor="middle" font-size="${ech.length > 2 ? 8 : 10}" font-weight="800" fill="#000">${ech}</text></svg>`;

@@ -57,7 +57,7 @@ module.exports = async (ctx, assert) => {
     assert.equal(U.cs1.ech, 'platoon', 'sección española = platoon');
     assert.equal(U.r1.side, 'R', 'ROJO es adversario'); assert.equal(U.r1.ech, 'battalion'); assert.equal(U.r1.frT, 'Infantry Bn (BMP-1 / 2)');
     assert.equal(U.r2.side, 'R'); assert.equal(U.r2.type, 'coastal'); assert.equal(U.r2.frT, 'Custom F.E.'); assert.equal(U.r2.frFE, 0.2);
-    assert.equal(U.r3.type, 'infantry'); assert.equal(U.r3.ech, 'battalion'); assert.equal(U.r3.frT, '');
+    assert.equal(U.r3.type, 'unk', 'tipo desconocido: sin determinar'); assert.equal(U.r3.ech, 'none', 'escalón desconocido: sin escalón'); assert.equal(U.r3.frT, '');
     assert.ok(U.bd1_, 'id duplicado renombrado'); assert.equal(U.bd1_.p, null);
     const w = N.warn.join(' | ');
     ['zzz', 'qqq', 'Tipo inventado', 'Batería costera X', 'inexistente'].forEach(s => assert.ok(w.includes(s), 'avisa de «' + s + '»: ' + w));

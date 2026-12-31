@@ -152,8 +152,9 @@
       let id = String(has(r.id) ? r.id : 'u' + i + '-' + Math.random().toString(36).slice(2, 6)).trim(); while (ids.has(id)) id += '_'; ids.add(id);
       const name = String(has(r.name) ? r.name : id), W = (s, v) => warn.push(name + ': ' + tr(s, v));
       let side = C.normSide(r.side); if (!side) { if (has(r.side)) W('bando «{s}» no reconocido → azul', { s: r.side }); side = 'B'; }
-      let type = C.normType(r.type); if (!type) { if (has(r.type)) W('tipo «{s}» no reconocido → infantería', { s: r.type }); type = 'infantry'; }
-      let ech = C.normEch(r.ech); if (!ech) { if (has(r.ech)) W('escalón «{s}» no reconocido → batallón', { s: r.ech }); ech = C.DIM[type] && C.DIM[type] !== 'land' ? 'none' : 'battalion'; }
+      /* sin dato o sin reconocer: «sin determinar» y «sin escalón», nunca infantería ni batallón por defecto */
+      let type = C.normType(r.type); if (!type) { if (has(r.type)) W('tipo «{s}» no reconocido → sin determinar', { s: r.type }); type = 'unk'; }
+      let ech = C.normEch(r.ech); if (!ech) { if (has(r.ech)) W('escalón «{s}» no reconocido → sin escalón', { s: r.ech }); ech = 'none'; }
       const comp = C.normComp(r.comp) || ''; if (has(r.comp) && !comp) W('componente «{s}» no reconocido', { s: r.comp });
       const rel = C.normRel(r.rel) || ''; if (has(r.rel) && !rel) W('relación de mando «{s}» no reconocida', { s: r.rel });
       const num = v => parseFloat(String(v).replace(',', '.'));
