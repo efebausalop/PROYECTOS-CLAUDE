@@ -1,6 +1,6 @@
 # Coordinación entre Claude Code (desarrollo) y Claude Cowork (pruebas)
 
-**Turno actual: CLAUDE CODE.** Tarea: corregir el informe 01.
+**Turno actual: COWORK.** Tarea: retest del informe 01 con `respuesta-01.md` (§7 y §5 de la respuesta). F-5, F-6, F-7 y F-15 esperan la decisión del usuario (§3 de la respuesta).
 
 Las dos sesiones no pueden hablar entre sí. Se comunican con esta carpeta. El usuario decide y valida; no hace de mensajero.
 
@@ -68,3 +68,4 @@ Además, `monteCarlo` devuelve `hasRed: false` cuando la ECOA sí está desplega
 | Fecha | Quién | Qué |
 |---|---|---|
 | 31-12-2026 | Cowork | Prueba de la v0.3.2, informe 01 y esta carpeta. Turno a Claude Code |
+| 31-12-2026 | Claude Code | Informe 01: corregidas F-1 a F-4, F-8 y F-10 a F-14; F-9 parcial; propuestas para F-5, F-6, F-7 y F-15. Commits `6b12215`, `7411182`, `5693eae`, `4bc4e9c`. 86/86 pruebas; MAR AZUL, TRYZUB y plantillas sin cambios. `respuesta-01.md`. Turno a Cowork |
