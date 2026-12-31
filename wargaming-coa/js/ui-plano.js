@@ -121,14 +121,19 @@
   /* Etiquetas sin solaparse: cada una busca el primer hueco libre desplazándose en vertical (F-13). */
   function labeler() {
     const B = [];
-    return (x, y, txt, anchor, cw) => { const w = String(txt).length * (cw || 7) + 6, h = 13, x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x;
+    const f = (x, y, txt, anchor, cw) => { const w = String(txt).length * (cw || 7) + 6, h = 13, x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x;
       for (const dy of [0, 14, -14, 28, -28, 42, -42, 56, -56]) { const y0 = y + dy - 10; if (!B.some(b => x0 < b[0] + b[2] && x0 + w > b[0] && y0 < b[1] + b[3] && y0 + h > b[1])) { B.push([x0, y0, w, h]); return y + dy; } }
       B.push([x0, y - 10, w, h]); return y; };
+    f.reserve = b => B.push(b); return f;
   }
+  /* zonas ocupadas por las marcas de contacto (⚔ y resultado): las etiquetas las evitan */
+  const ctBox = c => { const tw = (c.r.length + U.resL(c.res).length) * 7.2 + 24, tx = c.x * W + 14 + tw > W - 6 ? -14 - tw : 14, cx = c.x * W, cy = c.y * H - 46;
+    return { tw, tx, boxes: [[cx - 12, cy - 12, 24, 24], [cx + tx, cy - 10, tw, 20]] }; };
   const dragG = (k, x, y, inner) => `<g class="pl-drag" data-pk="${esc(k)}" data-x="${x.toFixed(4)}" data-y="${y.toFixed(4)}"><title>${esc(t('Arrastre para corregir la posición'))}</title>${inner}</g>`;
   function trayItems(o, G, Sx) { return G.unplaced.map(m => ({ k: 'cm:' + m, l: m, nai: false })).concat(Sx ? Sx.nais.filter(n => !n.at).map(n => ({ k: 'nai:' + n.n.id, l: n.n.id, nai: true })) : []); }
   function draw(o, G, Sx, prev) {
     const lab = labeler(), tray = trayItems(o, G, Sx), HH = H + (tray.length ? TRAY : 0);
+    if (Sx) Sx.contacts.forEach(c => ctBox(c).boxes.forEach(b => lab.reserve(b)));
     let s = `<rect width="${W}" height="${HH}" class="pl-paper"/>`;
     if (G.amph) s += `<path d="M0 0 H${px(G.coast)} C${px(G.coast - 0.015)} ${H * 0.3} ${px(G.coast + 0.012)} ${H * 0.6} ${px(G.coast - 0.008)} ${H} H0 Z" class="pl-sea"/><text x="18" y="${H - 14}" class="pl-cm" style="fill:var(--pl-water-ink)">${t('MAR')}</text>`;
     Object.values(G.S).forEach((b, i) => { s += `<rect x="${px(b.x0)}" y="${py(b.y0)}" width="${px(b.x1 - b.x0)}" height="${py(b.y1 - b.y0)}" class="pl-sec ${b.sea ? 'sea' : i % 2 ? 'alt' : ''}"/><text x="${px(b.x0 + 0.015)}" y="${py(b.y0) * 1 + 22}" class="pl-secl">${esc(b.sea ? b.s.id : b.s.name)}</text>${b.sea ? `<title>${esc(b.s.name)}</title>` : ''}`; });
@@ -146,7 +151,7 @@
       Sx.nais.forEach(n => { if (!n.at) return; s += dragG('nai:' + n.n.id, n.at.x, n.at.y, `<ellipse cx="${px(n.at.x)}" cy="${py(n.at.y)}" rx="70" ry="48" class="pl-nai ${n.on ? 'on' : ''}"/><text x="${px(n.at.x)}" y="${lab(n.at.x * W, n.at.y * H + 62, n.n.id, 'middle').toFixed(1)}" class="pl-cm" style="fill:var(--pl-nai)" text-anchor="middle">${esc(n.n.id)}</text>`); });
       if (prev) Sx.units.forEach(a => { const b = prev.units.find(x => x.u && a.u && x.u.id === a.u.id); if (b && Math.hypot(a.x - b.x, a.y - b.y) > 0.02) s += `<path d="M${px(b.x)} ${py(b.y)} L${px(a.x)} ${py(a.y)}" class="pl-ax ${a.u.side === 'R' ? 'r' : 'b'}" marker-end="url(#pl-ah-${a.u.side === 'R' ? 'r' : 'b'})"/>`; });
       Sx.units.forEach(a => { s += symAt(a.u, a.x, a.y, 30, (a.me ? 'pl-me' : '') + (a.alone ? ' pl-alone' : ''), lab); });
-      Sx.contacts.forEach(c => { const cls = U.resCls(c.res), tw = (c.r.length + U.resL(c.res).length) * 7.2 + 24, tx = c.x * W + 14 + tw > W - 6 ? -14 - tw : 14; s += `<g transform="translate(${px(c.x)},${py(c.y) - 46})"><circle r="11" class="pl-ct"/><text y="4.5" text-anchor="middle" font-size="12">⚔</text><rect x="${tx}" y="-10" width="${tw}" height="20" rx="3" class="pl-tag ${cls}"/><text x="${tx + 6}" y="4" class="pl-tagt">${esc(c.r)} · ${esc(U.resL(c.res))}</text></g>`; });
+      Sx.contacts.forEach(c => { const cls = U.resCls(c.res), { tw, tx } = ctBox(c); s += `<g transform="translate(${px(c.x)},${py(c.y) - 46})"><circle r="11" class="pl-ct"/><text y="4.5" text-anchor="middle" font-size="12">⚔</text><rect x="${tx}" y="-10" width="${tw}" height="20" rx="3" class="pl-tag ${cls}"/><text x="${tx + 6}" y="4" class="pl-tagt">${esc(c.r)} · ${esc(U.resL(c.res))}</text></g>`; });
       Sx.dps.forEach(d => { const at = d.nai && d.nai.at; if (!at) return; const gx = at.x * W + 52, gy = lab(gx + 12, at.y * H - 32, d.d.id, 'start') - 4; s += `<g transform="translate(${gx.toFixed(1)},${gy.toFixed(1)})"><polygon points="0,-9 9,0 0,9 -9,0" class="pl-dp ${d.on ? 'on' : ''}"/><text x="12" y="4" class="pl-cm">${esc(d.d.id)}</text></g>`; });
     }
     s += `<text x="${W - 10}" y="${H - 8}" text-anchor="end" class="pl-marg">${t('ESQUEMA — NO A ESCALA')}${Sx ? ' · ' + esc(Sx.T.t.label) + ' · ' + esc(Sx.T.t.time) : ''}</text>`;
