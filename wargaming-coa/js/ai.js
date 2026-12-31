@@ -222,7 +222,7 @@ Reglas del motor de cálculo (aprendidas de las operaciones TRYZUB y MAR AZUL):
 "assumptions":[{"id":"A1","text":"","fail":"consecuencia si falla"}],
 "notes":["dudas, supuestos e información que falta"]}
 Criterios: ORBAT hasta batallón o compañía, ambos bandos; asigna a cada unidad de maniobra o de fuegos el tipo de Force Ratio Calculator Matrix más parecido (frT) o 'Custom F.E.' con frFE estimado y explícalo en "notes".
-En operaciones conjuntas o anfibias incluye también las unidades navales, aéreas, de operaciones especiales y de apoyo con su componente (comp) y su relación de mando o apoyo con la superior (rel: OPCOM, OPCON, TACOM, TACON, ADCON, agregada, DS, GS, R, GSR o en apoyo). Buques y aeronaves: ech "none" y, salvo que combatan en el punto de contacto terrestre, sin frT (su efecto se recoge con el modificador de fuegos o en la matriz de sincronización).
+En operaciones conjuntas o anfibias incluye también las unidades navales, aéreas, de operaciones especiales y de apoyo con su componente (comp) y su relación de mando o apoyo con la superior (rel: OPCOM, OPCON, TACOM, TACON, ADCON, agregada, «segregada de <unidad de origen>», «a disposición», DS, GS, R, GSR o en apoyo). Buques y aeronaves: ech "none" y, salvo que combatan en el punto de contacto terrestre, sin frT (su efecto se recoge con el modificador de fuegos o en la matriz de sincronización).
 Escalones españoles: escuadra = team; pelotón = squad; sección (Sc.) = platoon; compañía, batería o escuadrón = company; batallón o grupo = battalion; regimiento, tercio o agrupación = regiment; brigada = brigade. Mandos y agrupaciones navales (grupo de tareas, CTG, TF, TG o TU con número): ech "none". Si el documento no da el tipo o el escalón, usa type "unk" y ech "none": no supongas infantería ni batallón. Las fases, líneas y medidas de control se copian con su denominación original (p. ej. «Línea de cabeza de playa», «Área de transporte», «FSCL»). Los turnos deben seguir la lógica de la operación (eventos críticos, fajas, cajas o avenidas). "sim": false en los turnos que no son un combate terrestre medible por correlación de fuerzas (conformación, acciones navales, aéreas o de operaciones especiales): se confrontan igual, pero no encadenan bajas ni cuentan en la estadística. No resumas en exceso las COA: conserva unidades, tareas y secuencia.
 Enumeraciones: ${JSON.stringify(ENUMS())}
 Operación actual (para no duplicar): ${JSON.stringify(Object.assign({ title: o.meta.title, sectors: o.sectors.map(x => ({ id: x.id, name: x.name })), turns: o.turns.map(x => x.id + ' ' + x.label) }, AI.cur && AI.cur.merge && AI.cur.target !== 'new' ? { orbat: o.orbat.slice(0, 200).map(u => u.id + ' ' + u.name), coas: o.coas.map(c => c.id + ' ' + c.name), ecoas: o.ecoas.map(e => e.id + ' ' + e.name), dp: o.reg.dp.map(d => d.id), ccir: o.reg.ccir.map(c => c.id), nai: o.reg.nai.map(c => c.id) } : {}))}${AI.cur && AI.cur.merge && AI.cur.target !== 'new' ? '\nEste DOCUMENTO es una PARTE de la operación ya cargada: devuelve sólo lo que aporta, reutiliza los id existentes para referirte a unidades superiores, sectores, turnos, DP, CCIR y NAI, y usa id nuevos sólo para elementos nuevos.' : ''}
@@ -444,8 +444,12 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
       const left = TP.TPL_KINDS.filter(k => arr((src[k[0]] || [])[0]).length).map(k => { const ids = new Set(arr(src[k[0]][0]).map(x => String(x && x.id != null ? x.id : ''))); return [k, k[3](o).filter(x => x.tpl && !ids.has(String(x.id)))]; }).filter(x => x[1].length);
       if (left.length) {
         warn.push(t('Quedan elementos de la plantilla junto a los que trae el documento: se ofrece retirarlos («Retirar lo que queda de la plantilla»).'));
-        it('tplx', t('Retirar lo que queda de la plantilla'), left.reduce((a, x) => a + x[1].length, 0), li([].concat(...left.map(([k, xs]) => xs.map(x => t(k[1]) + ': ' + x.id + (x.name || x.title || x.n || x.q ? ' · ' + short(x.name || x.title || x.n || x.q, 60) : '')))), x => x),
-          () => left.forEach(([k]) => { const sel = items.find(x => x.k === src[k[0]][1]); if (sel && sel.on) TP.dropTemplate(o, k[0]); }));
+        /* R-1: una casilla por lista; sólo criterios y CCIR vienen marcados, porque las partes siguientes pueden traer
+           los sectores, fases o turnos que faltan. Al final de la carga: «Retirar plantilla» en la sección IA. */
+        left.forEach(([k, xs]) => it('tplx-' + k[0], t('Retirar lo que queda de la plantilla') + ' · ' + t(k[1]), xs.length,
+          li(xs.map(x => x.id + (x.name || x.title || x.n || x.q ? ' · ' + short(x.name || x.title || x.n || x.q, 60) : '')), x => x) +
+            (TP.dropDefault(k[0]) ? '' : `<p class="small muted">${t('Desmarcada: si la carga va por partes, las siguientes pueden traer estos elementos. Retírelos al final con «Retirar plantilla».')}</p>`),
+          () => { const sel = items.find(x => x.k === src[k[0]][1]); if (sel && sel.on) TP.dropTemplate(o, k[0]); }, TP.dropDefault(k[0])));
       }
     }
     return { warn, notes: j.notes, items };
@@ -591,6 +595,10 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
     aiMode: (d, el) => { st().mode = el.value; U.save(true); U.render(); },
     aiKeySave: () => { const v = (U.$('aiKey') || {}).value || ''; if (setKey(v.trim())) U.toast(v.trim() ? t('Clave guardada en este navegador') : t('Clave borrada')); else U.toast(t('Almacenamiento bloqueado: la clave no se puede guardar')); U.render(); },
     aiKeyDel: () => { setKey(''); U.toast(t('Clave borrada')); U.render(); },
+    /* R-1: retirada de la plantilla al final de la carga por partes (con confirmación) */
+    tplDrop: () => { const o = U.op(), L = TP.templateLeft(o); if (!L.length) return;
+      U.ask(t('¿Retirar lo que queda de la plantilla? {l}. Se limpian también sus referencias en planes y confrontaciones.', { l: L.map(x => t(x[1]) + ': ' + x[2].map(y => y.id).join(', ')).join(' · ') }),
+        () => { const gone = TP.dropAllTemplate(o); W.ensure(o); U.save(true); U.render(); U.toast(t('{n} elementos de la plantilla retirados', { n: gone.length })); }); },
     aiBatch: async () => {
       /* Interpreta todas las COA y ECOA en cadena; aplica automáticamente y resume los avisos. */
       if (AI.mode() === 'manual') { U.toast(t('La interpretación en cadena necesita un proveedor automático. En modo manual, interprete cada COA por separado.')); return; }
@@ -628,7 +636,8 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
       `</div><div>` + card(t('Desde un documento'),
       `<p class="small">${t('Orden de operaciones, CONOPS, IPOE, COA o guion de confrontación: la IA rellena operación, fases, sectores, orden superior, pasos 1–3, estimaciones, CPG y criterios, COA, ECOA, ORBAT, turnos, eventos críticos, registros y supuestos.')}</p>
        <button class="btn pri" data-a="aiOpen" data-k="doc">✦ ${t('Importar un documento')}</button>
-       <p class="small muted">${t('Después, interprete los planes por turno de cada COA y ECOA (abajo).')}</p>`, 'blue') +
+       <p class="small muted">${t('Después, interprete los planes por turno de cada COA y ECOA (abajo).')}</p>
+       ${(() => { const L = TP.templateLeft ? TP.templateLeft(o) : []; const n = L.reduce((a, x) => a + x[2].length, 0); return n ? `<div class="hint gold"><b>${t('Quedan {n} elementos de la plantilla', { n })}</b>: ${esc(L.map(x => t(x[1]) + ' (' + x[2].length + ')').join(' · '))}. ${t('Cuando termine de cargar todas las partes, retírelos.')}<div class="row"><button class="btn sm" data-a="tplDrop">${t('Retirar plantilla')}</button></div></div>` : ''; })()}`, 'blue') +
       card(t('Redactar con IA'), `<div class="row"><button class="btn" data-a="aiOpen" data-k="coaDraft">✦ ${t('Nueva COA propia')}</button><button class="btn" data-a="aiOpen" data-k="ecoaDraft">✦ ${t('Nueva COA enemiga')}</button><button class="btn" data-a="aiOpen" data-k="concl">✦ ${t('Conclusiones de la pareja activa')}</button></div>`) +
       `</div></div>`;
     const planned = p => Object.values(p || {}).filter(x => (x.eng || x.place || []).length).length;

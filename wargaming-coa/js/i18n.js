@@ -1208,3 +1208,12 @@ Object.assign(window.WGI18N.en, {
 "Eventos críticos": "Critical events", "Criterios": "Criteria"
 });
 
+/* ---------- informe 02 (v0.3.4) ---------- */
+Object.assign(window.WGI18N.en, {
+"Desmarcada: si la carga va por partes, las siguientes pueden traer estos elementos. Retírelos al final con «Retirar plantilla».": "Unticked: if the load comes in parts, later parts may bring these items. Remove them at the end with “Remove template”.",
+"Quedan {n} elementos de la plantilla": "{n} template items remain", "Cuando termine de cargar todas las partes, retírelos.": "When you have loaded every part, remove them.",
+"Retirar plantilla": "Remove template", "¿Retirar lo que queda de la plantilla? {l}. Se limpian también sus referencias en planes y confrontaciones.": "Remove what remains of the template? {l}. Its references in plans and wargames are cleared too.",
+"{n} elementos de la plantilla retirados": "{n} template items removed", "SIN SITUAR — arrastre al esquema para situar": "UNPLACED — drag onto the sketch to place",
+"Segregada (de…)": "Detached (from…)", "A disposición": "At disposal", "Segregada de {u}": "Detached from {u}", "de": "from",
+"Segregada de (unidad de origen)": "Detached from (parent unit)", "p. ej. 2.º BIM": "e.g. 2nd Marine Bn"
+});

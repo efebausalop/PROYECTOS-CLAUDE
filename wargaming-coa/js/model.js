@@ -59,7 +59,7 @@
       /* F-4: despliegues propios por pareja; sólo se conservan los de COA que existen */
       e.pairs = (Array.isArray(e.pairs) ? e.pairs : []).filter(p => p && op.coas.some(c => c.id === p.coa)); e.pairs.forEach(p => { p.plan = p.plan || {}; }); });
     op.orbat = op.orbat || []; op.ces = op.ces || [];
-    op.orbat.forEach(u => { if (u.comp == null) u.comp = ''; if (u.rel == null) u.rel = ''; }); /* componente y relación de mando (v0.3.2) */
+    op.orbat.forEach(u => { if (u.comp == null) u.comp = ''; if (u.rel == null) u.rel = ''; if (u.relFrom == null) u.relFrom = ''; }); /* componente y relación de mando (v0.3.2) */
     op.ces.forEach(c => { if (!c.r || typeof c.r !== 'object') c.r = {}; });
     op.prep = Object.assign({ coa: '', acoa: '', technique: '', initiative: 'red', methods: { critical: true, belt: true, box: true, avenue: true }, ceSel: [], dpSel: [], recording: '', adjMethod: '', timeline: '', positions: [], assumptions: [], notes: '' }, op.prep || {});
     op.turns = op.turns || []; op.turns.forEach(t => { if (t.sim == null) t.sim = true; });

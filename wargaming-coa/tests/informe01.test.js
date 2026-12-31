@@ -40,7 +40,7 @@ module.exports = async (ctx, assert) => {
     const comps = { JFAC: 'air', JFACC: 'air', 'Joint Force Air Component': 'air', JFMCC: 'maritime', FAO: 'maritime', CFAO: 'maritime', FD: 'amphibious', FA: 'amphibious',
       CFD: 'amphibious', JFLCC: 'land', JFSOCC: 'sof', 'Mando conjunto': 'joint' };
     Object.keys(comps).forEach(k => assert.equal(C.normComp(k), comps[k], k));
-    const rels = { 'En refuerzo': 'r', 'Refuerzo': 'r', 'Acción de conjunto': 'gs', 'Acción de conjunto-refuerzo': 'gsr', 'Segregada': 'att', 'Bajo TACON': 'tacon',
+    const rels = { 'En refuerzo': 'r', 'Refuerzo': 'r', 'Acción de conjunto': 'gs', 'Acción de conjunto-refuerzo': 'gsr', 'Segregada': 'seg' /* decisiones-01: marca propia */, 'Bajo TACON': 'tacon',
       'En apoyo directo': 'ds', 'Apoyo general-refuerzo': 'gsr' };
     Object.keys(rels).forEach(k => assert.equal(C.normRel(k), rels[k], k));
     const M = TP.normOrbat([{ id: 'D', side: 'Azul', name: 'Unidad D', type: '[SISTEMA]' }, { id: 'E', side: 'Azul', name: 'Unidad E' }], C);

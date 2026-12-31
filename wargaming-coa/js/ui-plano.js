@@ -130,25 +130,34 @@
   const ctBox = c => { const tw = (c.r.length + U.resL(c.res).length) * 7.2 + 24, tx = c.x * W + 14 + tw > W - 6 ? -14 - tw : 14, cx = c.x * W, cy = c.y * H - 46;
     return { tw, tx, boxes: [[cx - 12, cy - 12, 24, 24], [cx + tx, cy - 10, tw, 20]] }; };
   const dragG = (k, x, y, inner) => `<g class="pl-drag" data-pk="${esc(k)}" data-x="${x.toFixed(4)}" data-y="${y.toFixed(4)}"><title>${esc(t('Arrastre para corregir la posición'))}</title>${inner}</g>`;
-  function trayItems(o, G, Sx) { return G.unplaced.map(m => ({ k: 'cm:' + m, l: m, nai: false })).concat(Sx ? Sx.nais.filter(n => !n.at).map(n => ({ k: 'nai:' + n.n.id, l: n.n.id, nai: true })) : []); }
+  /* R-2: las NAI primero (son las que más cuesta situar) y después las medidas; las fichas se reparten en filas. */
+  function trayItems(o, G, Sx) { return (Sx ? Sx.nais.filter(n => !n.at).map(n => ({ k: 'nai:' + n.n.id, l: n.n.id + (n.n.loc ? ' · ' + n.n.loc : ''), nai: true })) : []).concat(G.unplaced.map(m => ({ k: 'cm:' + m, l: m, nai: false }))); }
+  const CHIP_MAX = 34; /* caracteres visibles por ficha; el nombre completo va en el título */
+  function trayLayout(tray) { let x = 14, row = 0; return { chips: tray.map(it => { const lbl = it.l.length > CHIP_MAX ? it.l.slice(0, CHIP_MAX - 1) + '…' : it.l, w = lbl.length * 7 + 18;
+      if (x + w > W - 8 && x > 14) { row++; x = 14; } const c = { it, lbl, x, w, cy: H + 38 + row * 28 }; x += w + 8; return c; }), rows: row + 1 }; }
+  /* R-3: un rótulo no se sale del plano: cambia el anclaje junto a los bordes y se acorta si es muy largo. */
+  const LBL_MAX = 44;
+  function fit(x, text, an) { const txt = text.length > LBL_MAX ? text.slice(0, LBL_MAX - 1) + '…' : text, w = txt.length * 6.6;
+    const left = an === 'start' ? x : an === 'end' ? x - w : x - w / 2, right = left + w;
+    if (left < 4) return { x: 4, an: 'start', txt }; if (right > W - 4) return { x: W - 4, an: 'end', txt }; return { x, an, txt }; }
   function draw(o, G, Sx, prev) {
-    const lab = labeler(), tray = trayItems(o, G, Sx), HH = H + (tray.length ? TRAY : 0);
+    const lab = labeler(), tray = trayItems(o, G, Sx), TL = trayLayout(tray), TRH = tray.length ? TRAY + (TL.rows - 1) * 28 : 0, HH = H + TRH;
     if (Sx) Sx.contacts.forEach(c => ctBox(c).boxes.forEach(b => lab.reserve(b)));
     let s = `<rect width="${W}" height="${HH}" class="pl-paper"/>`;
     if (G.amph) s += `<path d="M0 0 H${px(G.coast)} C${px(G.coast - 0.015)} ${H * 0.3} ${px(G.coast + 0.012)} ${H * 0.6} ${px(G.coast - 0.008)} ${H} H0 Z" class="pl-sea"/><text x="18" y="${H - 14}" class="pl-cm" style="fill:var(--pl-water-ink)">${t('MAR')}</text>`;
     Object.values(G.S).forEach((b, i) => { s += `<rect x="${px(b.x0)}" y="${py(b.y0)}" width="${px(b.x1 - b.x0)}" height="${py(b.y1 - b.y0)}" class="pl-sec ${b.sea ? 'sea' : i % 2 ? 'alt' : ''}"/><text x="${px(b.x0 + 0.015)}" y="${py(b.y0) * 1 + 22}" class="pl-secl">${esc(b.sea ? b.s.id : b.s.name)}</text>${b.sea ? `<title>${esc(b.s.name)}</title>` : ''}`; });
-    Object.keys(G.L).forEach(m => { const x = px(G.L[m]); s += `<line x1="${x}" y1="${py(0.04)}" x2="${x}" y2="${py(0.96)}" class="pl-line"/><text x="${x}" y="${lab(+x, 0.035 * H, m, 'middle').toFixed(1)}" class="pl-cm" text-anchor="middle">${esc(m)}</text>`; });
+    Object.keys(G.L).forEach(m => { const x = px(G.L[m]); const f = fit(+x, m, 'middle'); s += `<line x1="${x}" y1="${py(0.04)}" x2="${x}" y2="${py(0.96)}" class="pl-line"/><text x="${f.x}" y="${lab(f.x, 0.035 * H, f.txt, f.an).toFixed(1)}" class="pl-cm" text-anchor="${f.an}"><title>${esc(m)}</title>${esc(f.txt)}</text>`; });
     Object.keys(G.P).forEach(m => { const p = G.P[m]; let g = '';
       if (p.kind === 'beach') g += `<line x1="${px(p.x - 0.004)}" y1="${py(p.y - 0.09)}" x2="${px(p.x - 0.004)}" y2="${py(p.y + 0.09)}" class="pl-beach"/>`;
       else if (p.kind === 'obj') g += `<ellipse cx="${px(p.x)}" cy="${py(p.y)}" rx="58" ry="40" class="pl-obj"/>`;
       else g += `<circle cx="${px(p.x)}" cy="${py(p.y)}" r="5" class="pl-pt"/>`;
-      const tx = (p.x + (p.kind === 'beach' ? 0.012 : 0)) * W, an = p.kind === 'beach' ? 'start' : 'middle';
-      g += `<text x="${tx.toFixed(1)}" y="${lab(tx, p.y * H - (p.kind === 'obj' ? 46 : 12), m, an).toFixed(1)}" class="pl-cm" text-anchor="${an}">${esc(m)}</text>`;
+      const f = fit((p.x + (p.kind === 'beach' ? 0.012 : 0)) * W, m, p.kind === 'beach' ? 'start' : 'middle');
+      g += `<text x="${f.x.toFixed(1)}" y="${lab(f.x, p.y * H - (p.kind === 'obj' ? 46 : 12), f.txt, f.an).toFixed(1)}" class="pl-cm" text-anchor="${f.an}"><title>${esc(m)}</title>${esc(f.txt)}</text>`;
       s += dragG('cm:' + m, p.x, p.y, g); });
     if (Sx) {
       /* varias NAI en el mismo punto (misma localización): se reparten para que no se tapen */
       const seen = {}; Sx.nais.forEach(n => { if (!n.at || n.at.manual) return; const k = n.at.x.toFixed(3) + ',' + n.at.y.toFixed(3), j = seen[k] = (seen[k] || 0) + 1; if (j > 1) n.at = { x: n.at.x + ((j - 1) % 3) * 0.05 * (j % 2 ? 1 : -1), y: n.at.y + Math.ceil((j - 1) / 2) * 0.06 * (j % 2 ? 1 : -1) }; });
-      Sx.nais.forEach(n => { if (!n.at) return; s += dragG('nai:' + n.n.id, n.at.x, n.at.y, `<ellipse cx="${px(n.at.x)}" cy="${py(n.at.y)}" rx="70" ry="48" class="pl-nai ${n.on ? 'on' : ''}"/><text x="${px(n.at.x)}" y="${lab(n.at.x * W, n.at.y * H + 62, n.n.id, 'middle').toFixed(1)}" class="pl-cm" style="fill:var(--pl-nai)" text-anchor="middle">${esc(n.n.id)}</text>`); });
+      Sx.nais.forEach(n => { if (!n.at) return; s += dragG('nai:' + n.n.id, n.at.x, n.at.y, `<ellipse cx="${px(n.at.x)}" cy="${py(n.at.y)}" rx="70" ry="48" class="pl-nai ${n.on ? 'on' : ''}"/>${(f => `<text x="${f.x.toFixed(1)}" y="${lab(f.x, n.at.y * H + 62, f.txt, f.an).toFixed(1)}" class="pl-cm" style="fill:var(--pl-nai)" text-anchor="${f.an}">${esc(f.txt)}</text>`)(fit(n.at.x * W, n.n.id, 'middle'))}`); });
       if (prev) Sx.units.forEach(a => { const b = prev.units.find(x => x.u && a.u && x.u.id === a.u.id); if (b && Math.hypot(a.x - b.x, a.y - b.y) > 0.02) s += `<path d="M${px(b.x)} ${py(b.y)} L${px(a.x)} ${py(a.y)}" class="pl-ax ${a.u.side === 'R' ? 'r' : 'b'}" marker-end="url(#pl-ah-${a.u.side === 'R' ? 'r' : 'b'})"/>`; });
       Sx.units.forEach(a => { s += symAt(a.u, a.x, a.y, 30, (a.me ? 'pl-me' : '') + (a.alone ? ' pl-alone' : ''), lab); });
       Sx.contacts.forEach(c => { const cls = U.resCls(c.res), { tw, tx } = ctBox(c); s += `<g transform="translate(${px(c.x)},${py(c.y) - 46})"><circle r="11" class="pl-ct"/><text y="4.5" text-anchor="middle" font-size="12">⚔</text><rect x="${tx}" y="-10" width="${tw}" height="20" rx="3" class="pl-tag ${cls}"/><text x="${tx + 6}" y="4" class="pl-tagt">${esc(c.r)} · ${esc(U.resL(c.res))}</text></g>`; });
@@ -156,9 +165,9 @@
     }
     s += `<text x="${W - 10}" y="${H - 8}" text-anchor="end" class="pl-marg">${t('ESQUEMA — NO A ESCALA')}${Sx ? ' · ' + esc(Sx.T.t.label) + ' · ' + esc(Sx.T.t.time) : ''}</text>`;
     /* bandeja «sin situar»: lo que no tiene localización no se adivina; se arrastra al esquema para situarlo */
-    if (tray.length) { s += `<rect x="0" y="${H}" width="${W}" height="${TRAY}" class="pl-tray"/><text x="10" y="${H + 16}" class="pl-marg" style="text-anchor:start">${esc(t('SIN SITUAR — arrastre al esquema para situar'))}</text>`;
-      let x = 14; tray.forEach(it => { const w = it.l.length * 7 + 18; if (x + w > W - 8) return; const cx = x + w / 2, cy = H + 38;
-        s += dragG(it.k, cx / W, cy / H, `<rect x="${x}" y="${cy - 11}" width="${w}" height="20" rx="10" class="pl-chip${it.nai ? ' nai' : ''}"/><text x="${cx}" y="${cy + 3}" class="pl-cm" text-anchor="middle"${it.nai ? ' style="fill:var(--pl-nai)"' : ''}>${esc(it.l)}</text>`); x += w + 8; }); }
+    if (tray.length) { s += `<rect x="0" y="${H}" width="${W}" height="${TRH}" class="pl-tray"/><text x="10" y="${H + 16}" class="pl-marg" style="text-anchor:start">${esc(t('SIN SITUAR — arrastre al esquema para situar'))} (${tray.length})</text>`;
+      TL.chips.forEach(c => { const cx = c.x + c.w / 2, cy = c.cy, it = c.it;
+        s += dragG(it.k, cx / W, cy / H, `<title>${esc(it.l)}</title><rect x="${c.x}" y="${cy - 11}" width="${c.w}" height="20" rx="10" class="pl-chip${it.nai ? ' nai' : ''}"/><text x="${cx}" y="${cy + 3}" class="pl-cm" text-anchor="middle"${it.nai ? ' style="fill:var(--pl-nai)"' : ''}>${esc(c.lbl)}</text>`); }); }
     return `<svg class="pl-svg" viewBox="0 0 ${W} ${HH}" role="img" aria-label="${esc(t('Plano esquemático de la operación'))}"><defs>
       <marker id="pl-ah-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="pl-ahb"/></marker>
       <marker id="pl-ah-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="pl-ahr"/></marker></defs>${s}</svg>`;

@@ -108,7 +108,7 @@
         const cp = +u.cp || 0, col = U.statusColor(cp / 100), fe = E.unitFE(u);
         rows.push(`<div class="row-u ${o.ui.selU === u.id ? 'sel' : ''}" style="padding-left:${8 + d * 16}px" data-a="selu" data-id="${esc(u.id)}" role="treeitem" aria-expanded="${has ? open : ''}">
           <span class="tg" data-a="tog" data-id="${esc(u.id)}">${has ? (open ? '▾' : '▸') : ''}</span>${C.sym(u, 32)}
-          <div class="mn"><div class="nm">${esc(u.name)}</div><div class="eq">${u.rel ? `<span class="tag info" title="${esc(t((C.REL.find(x => x[0] === u.rel) || [])[1] || ''))}">${esc(C.RELS[u.rel] || u.rel)}</span> ` : ''}${u.ech === 'none' ? '' : esc(t(C.ECHL[u.ech] || ''))}${u.comp ? ' · ' + esc(t((C.COMP.find(x => x[0] === u.comp) || [])[1] || '')) : ''}${u.pers ? ' · ' + esc(u.pers) + ' pers' : ''}${u.equip ? ' · ' + esc(u.equip) : ''}</div></div>
+          <div class="mn"><div class="nm">${esc(u.name)}</div><div class="eq">${u.rel ? `<span class="tag info" title="${esc(u.rel === 'seg' && u.relFrom ? t('Segregada de {u}', { u: u.relFrom }) : t((C.REL.find(x => x[0] === u.rel) || [])[1] || ''))}">${esc(C.RELS[u.rel] || u.rel)}${u.rel === 'seg' && u.relFrom ? ' ' + esc(t('de')) + ' ' + esc(u.relFrom) : ''}</span> ` : ''}${u.ech === 'none' ? '' : esc(t(C.ECHL[u.ech] || ''))}${u.comp ? ' · ' + esc(t((C.COMP.find(x => x[0] === u.comp) || [])[1] || '')) : ''}${u.pers ? ' · ' + esc(u.pers) + ' pers' : ''}${u.equip ? ' · ' + esc(u.equip) : ''}</div></div>
           ${fe ? `<span class="fe">${fe.toFixed(2)} FE</span>` : ''}<span class="cpb"><i style="width:${cp}%;background:${col}"></i></span><span class="pct" style="color:${col}">${cp}%</span></div>`);
         if (has && open) walk(u.id, d + 1);
       });
@@ -121,7 +121,7 @@
         <label class="fl">${t('Designación')}</label>${fIn(P + 'name', '', '', '', 'self')}
         <div class="g2 tight"><div><label class="fl">${t('Bando')}</label>${fSel(P + 'side', [['B', t('Propio (azul)')], ['R', t('Adversario (rojo)')]], 'self')}</div><div><label class="fl">${t('Escalón')}</label>${fSel(P + 'ech', C.ECH_ALL.map(e => [e, t(C.ECHL[e])]), 'self')}</div></div>
         <label class="fl">${t('Función (icono APP-6)')}</label>${fSel(P + 'type', C.TYPES.map(x => [x[0], t(x[1])]), 'self')}
-        <div class="g2 tight"><div><label class="fl">${t('Componente')}</label>${fSel(P + 'comp', C.COMP.map(x => [x[0], t(x[1])]), 'self')}</div><div><label class="fl">${t('Relación con la superior')}</label>${fSel(P + 'rel', C.REL.map(x => [x[0], t(x[1])]), 'self')}</div></div>
+        <div class="g2 tight"><div><label class="fl">${t('Componente')}</label>${fSel(P + 'comp', C.COMP.map(x => [x[0], t(x[1])]), 'self')}</div><div><label class="fl">${t('Relación con la superior')}</label>${fSel(P + 'rel', C.REL.map(x => [x[0], t(x[1])]), 'self')}${u.rel === 'seg' ? `<label class="fl">${t('Segregada de (unidad de origen)')}</label>${fIn(P + 'relFrom', t('p. ej. 2.º BIM'))}` : ''}</div></div>
         <div class="g2 tight"><div><label class="fl">${t('Personal')}</label>${fIn(P + 'pers')}</div><div><label class="fl">${t('Ubicación')}</label>${fSel(P + 'loc', O.cm())}</div></div>
         <label class="fl">${t('Material / dotación')}</label>${fTa(P + 'equip', 2)}
         <label class="fl">${t('Papel / cometido')}</label>${fTa(P + 'role', 2)}

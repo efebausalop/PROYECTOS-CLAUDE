@@ -80,8 +80,8 @@ const ECHL = {team:'Equipo / escuadra',squad:'Pelotón',section:'Sección OTAN (
 const ECHM = {team:'Ø',squad:'●',section:'●●',platoon:'●●●',company:'I',battalion:'II',regiment:'III',brigade:'X',division:'XX',corps:'XXX',army:'XXXX',none:''};
 /* Componente de la fuerza conjunta y relación de mando o de apoyo con la unidad superior. */
 const COMP = [['','—'],['joint','Mando conjunto / CG de la fuerza'],['maritime','Marítimo / naval'],['land','Terrestre'],['air','Aéreo'],['amphibious','Anfibio (fuerza de desembarco)'],['sof','Operaciones especiales'],['cyber','Ciberespacio'],['log','Apoyo logístico conjunto']];
-const REL = [['','—'],['org','Orgánica'],['opcom','OPCOM — mando operativo'],['opcon','OPCON — control operativo'],['tacom','TACOM — mando táctico'],['tacon','TACON — control táctico'],['adcon','ADCON — control administrativo'],['att','Agregada'],['ds','DS — apoyo directo'],['gs','GS — apoyo general'],['r','R — refuerzo'],['gsr','GSR — apoyo general-refuerzo'],['spt','En apoyo (relación de apoyo)']];
-const RELS = {org:'ORG',opcom:'OPCOM',opcon:'OPCON',tacom:'TACOM',tacon:'TACON',adcon:'ADCON',att:'AGR',ds:'DS',gs:'GS',r:'R',gsr:'GSR',spt:'APOYO'};
+const REL = [['','—'],['org','Orgánica'],['opcom','OPCOM — mando operativo'],['opcon','OPCON — control operativo'],['tacom','TACOM — mando táctico'],['tacon','TACON — control táctico'],['adcon','ADCON — control administrativo'],['att','Agregada'],['seg','Segregada (de…)'],['disp','A disposición'],['ds','DS — apoyo directo'],['gs','GS — apoyo general'],['r','R — refuerzo'],['gsr','GSR — apoyo general-refuerzo'],['spt','En apoyo (relación de apoyo)']];
+const RELS = {org:'ORG',opcom:'OPCOM',opcon:'OPCON',tacom:'TACOM',tacon:'TACON',adcon:'ADCON',att:'AGR',seg:'SEG',disp:'A DISP',ds:'DS',gs:'GS',r:'R',gsr:'GSR',spt:'APOYO'};
 
 /* ---------- normalización de datos importados (IA, CSV, tablas) ----------
    Aceptan la clave interna, la etiqueta o la terminología española / OTAN
@@ -91,6 +91,8 @@ const ECH_SYN = [
   /* mandos y agrupaciones navales (CTG 000.00, TF 00, TG, TU, TE, grupo de tareas…): sin escalón terrestre. Van primero: «CTG» sin número es compañía */
   [/^c?t[fgue][\s-]*\d/, 'none'],
   [/^(grupo|unidad|elemento|fuerza) de tareas?\b|^task (force|group|unit|element)\b|^(agrupacion|grupo|fuerza|unidad) naval\b/, 'none'],
+  /* R-4: cuerpo de ejército «CE», subgrupo táctico «S/GT» y brigada con prefijo («XX-BDE») */
+  [/^ce\b/, 'corps'], [/^s ?\/ ?gt\w*\b/, 'company'], [/[\s-](bde|bda|brig)$|^[a-z]{1,6}-(bde|bda|brig)\b/, 'brigade'],
   [/^(team|crew|equipo|escuadra|tripulacion|binomio)\b/, 'team'], [/^(squad|peloton|pn|pel)\b/, 'squad'], [/^section\b/, 'section'],
   [/^(platoon|pl|pltn|seccion|secc|scc|sc|sec)\b/, 'platoon'],
   [/^(company|coy|co|cia|compania|bateria|bia|bty|escuadron|esc|escuadrilla|subgrupo|sgt|ctg|troop|tp)\b/, 'company'],
@@ -111,7 +113,7 @@ const TYPE_SYN = [
   [/\blhd\b|\blpd\b|\blsd\b|\blst\b|buque anfibio|buque de asalto|amphibious (assault )?ship/, 'amphship'],
   [/lanchas? de desembarco|embarcaci.*desembarco|\blcm\b|\blcu\b|\blcac\b|\blcvp\b|landing craft/, 'landingcraft'],
   [/aprovisionamiento|buque auxiliar|petrolero|\baor\b|replenishment|auxiliary/, 'auxship'],
-  [/fragata|corbeta|destructor|patrullero|buque de combate|buque de escolta|\bffg?\b|\bddg?\b|frigate|corvette|destroyer|warship|surface combatant/, 'ship'],
+  [/fragata|corbeta|destructor|patrullero|buque de combate|buque de escolta|escolta naval|escoltas?\b|\bffg?\b|\bddg?\b|frigate|corvette|destroyer|warship|surface combatant/, 'ship'],
   /* defensa contra drones antes que UAS; UAS antes que helicópteros, aviones y reconocimiento («escuadrilla de aeronaves no tripuladas», «sección UAS de reconocimiento») */
   [/c-?uas|contra-?(uas|drones?\b)|anti-?drones?\b|counter-?(uas|drone)/, 'airdefence'],
   [/\buas\b|\buav\b|\brpas?\b|\bdron(es)?\b|\bdrones?\b|no tripulad|fpv|unmanned/, 'uas'],
@@ -130,7 +132,9 @@ const TYPE_SYN = [
   [/lanzacohetes|cohetes|mlrs|rocket/, 'mlrs'], [/mortero|mortar/, 'mortar'], [/antiaere|defensa aerea|\bada?\b|air defen/, 'airdefence'],
   [/artiller/, 'artillery'], [/ingenier|zapador|engineer|sapper/, 'engineer'],
   [/guerra electronica|\bew\b|electronic warfare/, 'ew'],
-  [/transmisiones|signal|comunicaciones/, 'signal'], [/cuartel general|\bcg\b|\bhq\b|mando y control|puesto de mando|headquarters|\bc2\b/, 'hq'],
+  [/transmisiones|signal|comunicaciones/, 'signal'], [/cuartel general|\bcg\b|\bhq\b|mando y control|puesto de mando|headquarters|\bc2\b|estado mayor|plana mayor|\bplm\b|\bpcm\b|^em\b/, 'hq'],
+  /* R-4: puesto de observación (observadores, OP) como reconocimiento */
+  [/puesto de observacion|puestos de observacion|observation post|\bop\b|observadores?\b/, 'recon'],
   [/sanidad|sanitari|medical|hospital|\brole ?[123]\b/, 'medical'], [/mantenimiento|maintenance/, 'maint'],
   [/abastecimiento|logistic|logistica|apoyo de servicios|\bcss\b|supply|grupo de playa|apoyo en playa/, 'supply'], [/transporte|transport/, 'transport'],
   [/\bnbq\b|\bnbqr\b|\bcbrn\b|\bnrbq\b/, 'cbrn'], [/policia militar|\bmp\b|military police/, 'mp']
@@ -138,13 +142,15 @@ const TYPE_SYN = [
 /* Modelo de material → tipo. Se consulta después de los términos de función y antes de
    «infantería», para que «Cía. sobre Piraña» o «Bía. obús 155/52» lleguen a su tipo. Lista abierta. */
 const MAT_SYN = [
-  [/super ?puma|\bsh-?60\b|seahawk|\bab-?212\b|\bka-?52\b|\bmi-?(8|17|24|28|35)\b|\bhind\b|\bah-?1\w?\b|\buh-?1\w?\b|\bch-?47\b|\bmv-?22\b|osprey/, 'aviation'],
+  /* R-4: helicópteros navales por modelo (SH-60, SH-3D, AB-212, NH-90, Hughes 500…) */
+  [/super ?puma|\bsh-?60\w?\b|\bsh-?3\w?\b|sea ?king|\blynx\b|\bmerlin\b|\bhughes\b|\bmd-?500\b|\b(ec|h)-?135\b|seahawk|\bab-?212\b|\bka-?52\b|\bmi-?(8|17|24|28|35)\b|\bhind\b|\bah-?1\w?\b|\buh-?1\w?\b|\bch-?47\b|\bmv-?22\b|osprey/, 'aviation'],
   [/\bsu-?\d{2}\b|\bmig-?\d{2}\b|mirage|rafale|typhoon|gripen|\bf-?1[56]\b|\bav-?8b?\b/, 'fighter'],
   [/\bobus|obuses|howitzer|\bcanon(es)?\b|\bm-?109|\bm-?777|\bl-?118|light gun|\bsiac\b|155 ?\/ ?52|105 ?\/ ?(14|30|37)|caesar|pzh|\bd-?(20|30)\b|\b2s(1|3|19)\b/, 'artillery'],
   [/himars|\bm-?270\b|\bsilam\b|\bbm-?(21|27|30)\b|\bgrad\b|smerch|uragan/, 'mlrs'],
   [/\bspike\b|\btow\b|\bmilan\b|javelin|kornet|konkurs|\bmetis\b|\bc-?90\b|alcotan/, 'antitank'],
   [/mistral|nasams|patriot|\bhawk\b|stinger|skyguard|aspide|roland|\btor\b|pantsir|\bbuk\b|\bs-?[34]00\b|igla|strela|manpads/, 'airdefence'],
-  [/raven|scan ?eagle|orbiter|searcher|predator|reaper|orlan|lancet|shahed|fulmar/, 'uas'],
+  /* R-4: UAS por modelo (MQ-9, RQ-11…) */
+  [/raven|scan ?eagle|orbiter|searcher|predator|reaper|orlan|lancet|shahed|fulmar|\b[mr]q-?\d{1,2}\w?\b|black hornet|\bheron\b|\bhermes\b|atlante|\bpuma\b/, 'uas'],
   [/radar.*(vigilancia aerea|alerta|antiaere|aire)|air surveillance radar/, 'airdefence'],
   [/radar.*(contrabateria|localizacion)|arthur|\bcobra\b|weapon locating|counter-?battery/, 'artillery'],
   [/radar|vigilancia del campo de batalla|ground surveillance/, 'recon'],
@@ -173,6 +179,8 @@ const COMP_SYN = [
   [/\bjfacc?\b|\bcfacc?\b|air component|componente aereo/, 'air'], [/\bjfmcc?\b|\bcfmcc?\b|maritime component|componente maritimo|^c?fao$/, 'maritime'],
   [/\bjflcc?\b|\bcflcc?\b|land component|componente terrestre/, 'land'], [/\bjfsocc?\b|\bsocc\b|componente de operaciones especiales|special operations component/, 'sof'],
   [/^c?f[ad]$|\bcatf\b|\bclf\b|fuerza de desembarco|fuerza anfibia|landing force/, 'amphibious'],
+  /* R-4: Ejército del Aire (EA) y Ejército de Tierra (ET) como componente; mandos conjuntos españoles */
+  [/^ea$|ejercito del aire/, 'air'], [/^et$|ejercito de tierra/, 'land'], [/\bmops\b|\bemad\b|mando de operaciones/, 'joint'],
   [/conjunt|joint|jtf|jfc|cg de la fuerza/, 'joint'], [/anfibi|desembarco|amphib|\blf\b|\batf\b/, 'amphibious'], [/maritim|naval|armada|maritime|navy|\bmcc\b/, 'maritime'],
   [/terrestr|tierra|land|\blcc\b|ejercito de tierra/, 'land'], [/aere|air|\bacc\b|ejercito del aire/, 'air'], [/especial|\bsof\b|\bsocc\b|^oe$|\bfgne\b|\bmoe\b/, 'sof'], [/ciber|cyber/, 'cyber'], [/logistic|\bjlsg\b/, 'log']];
 function normComp(v) { const s = nrm(v); if (!s) return null; if (COMP.some(x => x[0] === s)) return s; for (const [rx, key] of COMP_SYN) if (rx.test(s)) return key; return null; }
@@ -180,8 +188,11 @@ const REL_SYN = [[/\bopcom\b|mando operativo|operational command/, 'opcom'], [/\
   [/\btacon\b|control tactico|tactical control/, 'tacon'], [/\badcon\b|control administrativo|administrative control/, 'adcon'],
   [/^gsr\b|general.refuerzo|conjunto.refuerzo|general support.reinforcing/, 'gsr'],
   [/^ds\b|apoyo directo|direct support/, 'ds'], [/^gs\b|apoyo general|accion de conjunto|general support/, 'gs'], [/^r\b|refuerzo|reinforc/, 'r'],
-  /* «segregada»: separada de su orgánica y puesta a las órdenes de la superior en la que figura */
-  [/agregad|segregad|attach|^att\b/, 'att'], [/organic|organica|^org\b/, 'org'], [/en apoyo|apoyo a|support/, 'spt']];
+  /* «segregada de…» es la marca propia del movimiento desde la unidad de origen, distinta de «agregada» (decisión del usuario, 31-12-2026) */
+  [/segregad/, 'seg'], [/a disposicion|at (the )?disposal/, 'disp'],
+  [/agregad|attach|^att\b/, 'att'], [/organic|organica|^org\b/, 'org'], [/en apoyo|apoyo a|support/, 'spt']];
+/* «Segregada de 2.º BIM» → «2.º BIM» (unidad de origen) */
+function relFrom(v) { const m = String(v == null ? '' : v).match(/segregad[ao]s?\s+(?:de(?:l)?|from)\s+(.+)$/i); return m ? m[1].trim() : ''; }
 function normRel(v) { const s = nrm(v); if (!s) return null; if (REL.some(x => x[0] === s)) return s; for (const [rx, key] of REL_SYN) if (rx.test(s)) return key; return null; }
 
 const MKEYS = ['critical','belt','box','avenue'];
@@ -252,5 +263,5 @@ function sym(u, w){
 const FRMAP = {}; FR_CAT.forEach(g => g.items.forEach(i => { FRMAP[i[0]] = i[1]; }));
 
 global.WGCat = { FR_CAT, FR_BASIS, FRMAP, MISSIONS, DMG_BP, DMG, HIST_RATIOS, PLAN_M, TYPES, DIM, ECHO, ECH_ALL, ECHL, ECHM, COMP, REL, RELS, MKEYS, RESULTS, RSCORE, ADJ, CONTEST, sym,
-  nrm, normEch, normType, normSide, normComp, normRel };
+  nrm, normEch, normType, normSide, normComp, normRel , relFrom};
 })(typeof window !== 'undefined' ? window : globalThis);

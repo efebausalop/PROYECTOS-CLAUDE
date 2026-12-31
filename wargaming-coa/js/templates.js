@@ -160,7 +160,8 @@
       const comp = C.normComp(r.comp) || ''; if (has(r.comp) && !comp) W('componente «{s}» no reconocido', { s: r.comp });
       const rel = C.normRel(r.rel) || ''; if (has(r.rel) && !rel) W('relación de mando «{s}» no reconocida', { s: r.rel });
       const num = v => parseFloat(String(v).replace(',', '.'));
-      const u = { id, p: has(r.p) ? String(r.p).trim() : null, side, name, type, ech, comp, rel, pers: String(r.pers || ''), equip: String(r.equip || ''), role: String(r.role || ''),
+      const relFrom = rel === 'seg' ? (C.relFrom(r.rel) || String(r.relFrom || r.from || '').trim()) : '';
+      const u = { id, p: has(r.p) ? String(r.p).trim() : null, side, name, type, ech, comp, rel, relFrom, pers: String(r.pers || ''), equip: String(r.equip || ''), role: String(r.role || ''),
         frT: '', frQ: has(r.frQ) ? (num(r.frQ) || 1) : 1, frFE: has(r.frFE) ? (num(r.frFE) || 0) : 0, cp: has(r.cp) ? Math.max(0, Math.min(100, isNaN(num(r.cp)) ? 100 : num(r.cp))) : 100, loc: String(r.loc || '') };
       /* F.E.: número → personalizado; tipo del catálogo (exacto o sin distinguir mayúsculas); tipo desconocido con valor → personalizado */
       const fe = has(r.fe) ? String(r.fe).trim() : '', fT = has(r.frT) ? String(r.frT).trim() : '';
@@ -258,5 +259,13 @@
     return [...ids];
   }
 
-  global.WGTemplates = { LIST, apply, parseOrbat, normOrbat, docHtmlToText, pptxXmlToText, TPL_KINDS, dropTemplate };
+  /* R-1: al combinar por partes, retirar lo que queda de la plantilla sólo viene marcado donde no se pierden datos
+     que lleguen en partes siguientes (criterios y CCIR). Sectores, fases, turnos y demás se retiran al final, a mano. */
+  const DROP_DEFAULT = { criteria: true, ccir: true };
+  const dropDefault = kind => !!DROP_DEFAULT[kind];
+  /* Lo que queda de la plantilla, por lista: [[kind, etiqueta, elementos]] */
+  const templateLeft = o => TPL_KINDS.map(k => [k[0], k[1], k[3](o).filter(x => x.tpl)]).filter(x => x[2].length);
+  const dropAllTemplate = o => templateLeft(o).reduce((a, x) => a.concat(dropTemplate(o, x[0]).map(id => x[0] + ':' + id)), []);
+
+  global.WGTemplates = { LIST, apply, parseOrbat, normOrbat, docHtmlToText, pptxXmlToText, TPL_KINDS, dropTemplate, dropDefault, templateLeft, dropAllTemplate };
 })(typeof window !== 'undefined' ? window : globalThis);
