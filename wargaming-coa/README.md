@@ -11,7 +11,7 @@ Herramienta para el **Paso 4 del planeamiento OTAN (AJP-5(A) / APP-28(B) Anexo D
 
 ## Novedades de la v0.3.5
 
-- **Nombre nuevo:** TACTICAL PLANNING WARGAME ENGINE (antes TACTICAL PLANNING WG SIMULATOR).
+- **Nombre nuevo:** TACTICAL PLANNING WARGAME ENGINE.
 - **Cometidos con condición más claros.** La matriz y la exposición dicen qué deja fuera P(éxito): «sin contar 2 cometidos con condición: 1 cumplido, 1 pendiente». Si todo el esfuerzo principal de una LA son cometidos con condición, no se da porcentaje («—»). En la confrontación, un «fijar» ya no se presenta como un combate ganado: ratio y bajas en gris, sin barra, «según el árbitro».
 - **Entidad enemiga superior.** Se puede fijar un batallón aunque el F.E. esté en sus compañías, a mano y con la IA.
 - **Fase de cada turno.** Se elige en el propio turno. Si no, se toma la del evento crítico; por tiempo sólo se deduce con horas claras y sin empate.
