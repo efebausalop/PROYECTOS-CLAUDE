@@ -1,4 +1,4 @@
-# TACTICAL PLANNING WG SIMULATOR — v0.3
+# TACTICAL PLANNING WG SIMULATOR — v0.3.2
 
 <img src="img/sello-256.webp" alt="Sello del Departamento de Guerra Anfibia" width="128">
 
@@ -8,6 +8,14 @@ Departamento de Guerra Anfibia · EIMGAF. Manual de instrucciones: [docs/Manual_
 
 
 Herramienta para el **Paso 4 del planeamiento OTAN (AJP-5(A) / APP-28(B) Anexo D)**: confrontación de las líneas de acción propias (**BLUE COA**) con las del adversario obtenidas en el IPOE (**RED COA / ECOA**).
+
+## Novedades de la v0.3.2
+
+- **Operaciones conjuntas y anfibias de las FAS.** El ORBAT recoge el **componente** (conjunto, marítimo, terrestre, aéreo, anfibio, operaciones especiales, ciberespacio, logístico) y la **relación de mando o de apoyo** con la superior (OPCOM, OPCON, TACOM, TACON, ADCON, agregada, DS, GS, R, GSR, en apoyo). Hay tipos de unidad navales, de subsuperficie, aéreos, de operaciones especiales, helicópteros, defensa de costa, CIMIC, operaciones de información, ciberdefensa y emergencias, con marcos APP-6 por dimensión, y un escalón «sin escalón» para buques y aeronaves.
+- **Terminología española aceptada.** La importación con IA y el pegado de tablas reconocen «ROJO», «Sección», «Grupo», «Tercio», «Cía», «Fragata», «Infantería de Marina», «Control táctico», «más probable», «más peligrosa», «sostenible con riesgo», «caja», «faja», «NPI», «Destruir»… Lo que no reconocen lo avisan, en lugar de cambiarlo en silencio.
+- **Documentos por partes:** la opción «Combinar con lo que ya tiene la operación» añade los anexos (IPOE, ORBAT…) sin borrar lo ya cargado.
+- **Plantilla «Operación anfibia conjunta (fuerza anfibia)»**, cuyo turno de conformación no encadena bajas.
+- Informe de la prueba: `docs/prueba-practica-2.md`.
 
 ## Novedades de la v0.3
 

@@ -45,7 +45,7 @@
       h += card(t('Estimaciones de EM actualizadas — sostenibilidad de la COA por función'),
         `<div class="pills"><span class="tag ok">${t('Sostenible')} ${cnt('Supportable')}</span><span class="tag warn">${t('Con riesgo')} ${cnt('Supportable with risk')}</span><span class="tag bad">${t('No sostenible')} ${o.inputs.est.filter(e => /^Not/.test(e.status)).length}</span></div>
          <div class="tw"><table class="t"><thead><tr><th style="width:180px">${t('Función / célula')}</th><th style="width:230px">${t('Valoración')}</th><th>${t('Deducción clave (cuantificada)')}</th><th></th></tr></thead><tbody>` +
-        o.inputs.est.map((e, i) => `<tr><td>${fIn(P + 'est.' + i + '.fn')}</td><td>${fSel(P + 'est.' + i + '.status', ['Supportable', 'Supportable with risk', 'Not supportable without resupply', 'Not supportable'])}</td><td>${fTa(P + 'est.' + i + '.text', 3)}</td><td><button class="btn ghost sm" data-a="del" data-l="inputs.est" data-i="${i}" aria-label="${t('Eliminar')}">✕</button></td></tr>`).join('') +
+        o.inputs.est.map((e, i) => `<tr><td>${fIn(P + 'est.' + i + '.fn')}</td><td>${fSel(P + 'est.' + i + '.status', [['Supportable', t('Sostenible')], ['Supportable with risk', t('Sostenible con riesgo')], ['Not supportable without resupply', t('No sostenible sin reabastecimiento')], ['Not supportable', t('No sostenible')]])}</td><td>${fTa(P + 'est.' + i + '.text', 3)}</td><td><button class="btn ghost sm" data-a="del" data-l="inputs.est" data-i="${i}" aria-label="${t('Eliminar')}">✕</button></td></tr>`).join('') +
         `</tbody></table></div><button class="btn pri sm" data-a="add" data-l="inputs.est">＋ ${t('Añadir estimación')}</button>`, 'blue');
     } else if (tab === 'cpg') {
       const tw = o.inputs.criteria.reduce((a, c) => a + (+c.w || 0), 0);
@@ -108,7 +108,7 @@
         const cp = +u.cp || 0, col = U.statusColor(cp / 100), fe = E.unitFE(u);
         rows.push(`<div class="row-u ${o.ui.selU === u.id ? 'sel' : ''}" style="padding-left:${8 + d * 16}px" data-a="selu" data-id="${esc(u.id)}" role="treeitem" aria-expanded="${has ? open : ''}">
           <span class="tg" data-a="tog" data-id="${esc(u.id)}">${has ? (open ? '▾' : '▸') : ''}</span>${C.sym(u, 32)}
-          <div class="mn"><div class="nm">${esc(u.name)}</div><div class="eq">${esc(C.ECHL[u.ech] || '')}${u.pers ? ' · ' + esc(u.pers) + ' pers' : ''}${u.equip ? ' · ' + esc(u.equip) : ''}</div></div>
+          <div class="mn"><div class="nm">${esc(u.name)}</div><div class="eq">${u.rel ? `<span class="tag info" title="${esc(t((C.REL.find(x => x[0] === u.rel) || [])[1] || ''))}">${esc(C.RELS[u.rel] || u.rel)}</span> ` : ''}${u.ech === 'none' ? '' : esc(t(C.ECHL[u.ech] || ''))}${u.comp ? ' · ' + esc(t((C.COMP.find(x => x[0] === u.comp) || [])[1] || '')) : ''}${u.pers ? ' · ' + esc(u.pers) + ' pers' : ''}${u.equip ? ' · ' + esc(u.equip) : ''}</div></div>
           ${fe ? `<span class="fe">${fe.toFixed(2)} FE</span>` : ''}<span class="cpb"><i style="width:${cp}%;background:${col}"></i></span><span class="pct" style="color:${col}">${cp}%</span></div>`);
         if (has && open) walk(u.id, d + 1);
       });
@@ -117,10 +117,11 @@
     let ed = `<p class="muted">${t('Seleccione una unidad del árbol para editarla.')}</p>`;
     if (u) {
       const i = o.orbat.indexOf(u), P = 'orbat.' + i + '.', fe = E.unitFE(u);
-      ed = `<div class="row nowrap">${C.sym(u, 60)}<div><div class="strong">${esc(u.name)}</div><div class="muted small">${u.side === 'B' ? t('PROPIA') : t('ADVERSARIA')} · ${esc(C.ECHL[u.ech] || '')}</div></div></div>
+      ed = `<div class="row nowrap">${C.sym(u, 60)}<div><div class="strong">${esc(u.name)}</div><div class="muted small">${u.side === 'B' ? t('PROPIA') : t('ADVERSARIA')} · ${esc(t(C.ECHL[u.ech] || ''))}</div></div></div>
         <label class="fl">${t('Designación')}</label>${fIn(P + 'name', '', '', '', 'self')}
-        <div class="g2 tight"><div><label class="fl">${t('Bando')}</label>${fSel(P + 'side', [['B', t('Propio (azul)')], ['R', t('Adversario (rojo)')]], 'self')}</div><div><label class="fl">${t('Escalón')}</label>${fSel(P + 'ech', C.ECHO.map(e => [e, C.ECHL[e]]), 'self')}</div></div>
-        <label class="fl">${t('Función (icono APP-6)')}</label>${fSel(P + 'type', C.TYPES, 'self')}
+        <div class="g2 tight"><div><label class="fl">${t('Bando')}</label>${fSel(P + 'side', [['B', t('Propio (azul)')], ['R', t('Adversario (rojo)')]], 'self')}</div><div><label class="fl">${t('Escalón')}</label>${fSel(P + 'ech', C.ECH_ALL.map(e => [e, t(C.ECHL[e])]), 'self')}</div></div>
+        <label class="fl">${t('Función (icono APP-6)')}</label>${fSel(P + 'type', C.TYPES.map(x => [x[0], t(x[1])]), 'self')}
+        <div class="g2 tight"><div><label class="fl">${t('Componente')}</label>${fSel(P + 'comp', C.COMP.map(x => [x[0], t(x[1])]), 'self')}</div><div><label class="fl">${t('Relación con la superior')}</label>${fSel(P + 'rel', C.REL.map(x => [x[0], t(x[1])]), 'self')}</div></div>
         <div class="g2 tight"><div><label class="fl">${t('Personal')}</label>${fIn(P + 'pers')}</div><div><label class="fl">${t('Ubicación')}</label>${fSel(P + 'loc', O.cm())}</div></div>
         <label class="fl">${t('Material / dotación')}</label>${fTa(P + 'equip', 2)}
         <label class="fl">${t('Papel / cometido')}</label>${fTa(P + 'role', 2)}
@@ -139,7 +140,7 @@
       <input class="in" style="max-width:280px" placeholder="🔎 ${t('Buscar unidad, material, cometido…')}" value="${esc(o.ui.q || '')}" data-b="ui.q" data-live="orbq" aria-label="${t('Buscar')}">
       <span class="muted small">${t('Azul')}: ${cnt('B')} · ${t('Rojo')}: ${cnt('R')}</span></div>`;
     h += `<div class="orb"><section class="card"><div class="tree" role="tree">${rows.join('') || `<p class="cb muted">${t('Ninguna unidad coincide.')}</p>`}</div></section>
-      <div>${card(t('Editor de unidad'), ed, 'gold')}${card(t('Leyenda APP-6'), `<div class="legend6">${C.TYPES.map(x => `<div>${C.sym({ side: 'B', type: x[0], ech: '' }, 24)}<span>${esc(x[1])}</span></div>`).join('')}</div>`)}</div></div>`;
+      <div>${card(t('Editor de unidad'), ed, 'gold')}${card(t('Leyenda APP-6'), `<div class="legend6">${C.TYPES.map(x => `<div>${C.sym({ side: 'B', type: x[0], ech: '' }, 24)}<span>${esc(t(x[1]))}</span></div>`).join('')}</div>`)}</div></div>`;
     return h;
   };
   function frSel(p) {
@@ -310,8 +311,8 @@
     selu: d => { U.op().ui.selU = d.id; U.save(); U.render(); },
     tog: (d, el, ev) => { ev.stopPropagation(); const o = U.op(); o.ui.open[d.id] = o.ui.open[d.id] ? 0 : 1; U.save(); U.render(); },
     orbx: d => { const o = U.op(); o.ui.open = {}; if (d.v === '1') o.orbat.forEach(u => { o.ui.open[u.id] = 1; }); else o.orbat.filter(u => !u.p).forEach(u => { o.ui.open[u.id] = 1; }); U.save(); U.render(); },
-    uadd: d => { const o = U.op(), m = E.unitMap(o), p = m[d.id], ei = p ? Math.max(0, C.ECHO.indexOf(p.ech) - 1) : 5;
-      const nu = { id: 'u' + Date.now().toString(36), p: p ? p.id : null, side: p ? p.side : 'B', name: t('Nueva unidad'), type: p ? p.type : 'infantry', ech: C.ECHO[ei], pers: '', equip: '', role: '', frT: '', frQ: 1, frFE: 0, cp: 100, loc: '' };
+    uadd: d => { const o = U.op(), m = E.unitMap(o), p = m[d.id], ei = p ? (C.ECHO.indexOf(p.ech) < 0 ? 4 : Math.max(0, C.ECHO.indexOf(p.ech) - 1)) : 5;
+      const nu = { id: 'u' + Date.now().toString(36), p: p ? p.id : null, side: p ? p.side : 'B', name: t('Nueva unidad'), type: p ? p.type : 'infantry', ech: C.ECHO[ei], comp: p ? p.comp || '' : '', rel: '', pers: '', equip: '', role: '', frT: '', frQ: 1, frFE: 0, cp: 100, loc: '' };
       o.orbat.splice(p ? o.orbat.indexOf(p) + 1 : o.orbat.length, 0, nu); if (p) o.ui.open[p.id] = 1; o.ui.selU = nu.id; U.save(true); U.render(); },
     udup: d => { const o = U.op(), u = o.orbat.find(x => x.id === d.id), c = W.clone(u); c.id = 'u' + Date.now().toString(36); c.name += ' (' + t('copia') + ')'; o.orbat.splice(o.orbat.indexOf(u) + 1, 0, c); o.ui.selU = c.id; U.save(true); U.render(); },
     udel: d => { const o = U.op(), del = new Set([d.id]); let ch = true; while (ch) { ch = false; o.orbat.forEach(u => { if (u.p && del.has(u.p) && !del.has(u.id)) { del.add(u.id); ch = true; } }); }
@@ -343,7 +344,7 @@
   function drawWiz() {
     const L = TPL().LIST;
     modal(`<div class="row between"><h3>${t('Nueva operación')}</h3><button class="btn ghost sm" data-a="mclose" aria-label="${t('Cerrar')}">✕</button></div>
-      <p class="small muted">${t('Elija el tipo de operación terrestre táctica. La plantilla prepara fases, sectores, métodos, turnos, eventos críticos, criterios, CCIR y supuestos tipo; después los adapta o los importa de su documento con la IA.')}</p>
+      <p class="small muted">${t('Elija el tipo de operación (terrestre, anfibia o conjunta, de nivel táctico). La plantilla prepara fases, sectores, métodos, turnos, eventos críticos, criterios, CCIR y supuestos tipo; después los adapta o los importa de su documento con la IA.')}</p>
       <div class="tplg">${Object.keys(L).map(k => `<button class="tpl ${wiz.k === k ? 'on' : ''}" data-a="wizK" data-k="${k}" aria-pressed="${wiz.k === k}"><b>${esc(t(L[k].l))}</b><span>${esc(t(L[k].d))}</span><span class="muted">${L[k].turns.length} ${t('turnos')} · ${L[k].sectors.length} ${t('sectores')}</span></button>`).join('')}</div>
       <label class="fl">${t('Nombre de la operación')}</label><input class="in" data-live="wizName" value="${esc(wiz.name)}" placeholder="${esc(t('p. ej. Operación HALCÓN'))}">
       <div class="row end"><button class="btn" data-a="mclose">${t('Cancelar')}</button><button class="btn pri" data-a="wizGo">＋ ${t('Crear')}</button></div>`);
@@ -353,11 +354,12 @@
   function drawOrb() {
     const r = orbP.res;
     modal(`<div class="row between"><h3>${t('Pegar ORBAT')}</h3><button class="btn ghost sm" data-a="mclose" aria-label="${t('Cerrar')}">✕</button></div>
-      <p class="small muted">${t('Pegue una tabla desde Excel, Word o CSV. Con cabecera, las columnas se reconocen por su nombre (id, bando, nombre, escalón, tipo, superior, FE o tipo F.E., cantidad, CP, personal, material, cometido). Sin cabecera, el orden es: id · bando (B/R) · nombre · escalón · tipo · superior · F.E. · CP · cometido.')}</p>
+      <p class="small muted">${t('Pegue una tabla desde Excel, Word o CSV. Con cabecera, las columnas se reconocen por su nombre (id, bando, nombre, escalón, tipo, superior, componente, relación, FE o tipo F.E., cantidad, CP, personal, material, cometido). Sin cabecera, el orden es: id · bando (B/R) · nombre · escalón · tipo · superior · F.E. · CP · cometido.')}</p>
       <textarea class="ta mono" rows="9" data-live="orbText" placeholder="id;bando;nombre;escalon;tipo;superior;fe;cp;cometido&#10;b1;B;1.er Batallón;battalion;mech;;Infantry Bn (M2);100;Esfuerzo principal">${esc(orbP.text)}</textarea>
       <div class="row"><label class="chk"><input type="radio" name="orbm" data-ch="orbMode" value="add"${orbP.mode === 'add' ? ' checked' : ''}><span>${t('Añadir al ORBAT actual')}</span></label><label class="chk"><input type="radio" name="orbm" data-ch="orbMode" value="rep"${orbP.mode === 'rep' ? ' checked' : ''}><span>${t('Sustituir el ORBAT (borra planes y confrontaciones)')}</span></label></div>
       ${r ? `<p class="small"><b>${r.units.length}</b> ${t('unidades')} · ${t('Azul')} ${r.units.filter(u => u.side === 'B').length} · ${t('Rojo')} ${r.units.filter(u => u.side === 'R').length} · ${t('con F.E.')} ${r.units.filter(u => u.frT).length}</p>${r.warn.length ? `<details class="warnbox"><summary>${t('{n} avisos de validación', { n: r.warn.length })}</summary><ul class="small rl">${r.warn.slice(0, 30).map(w => `<li>${esc(w)}</li>`).join('')}</ul></details>` : ''}` : ''}
-      <p class="small muted">${t('Escalones')}: ${C.ECHO.join(', ')}. ${t('Tipos')}: ${C.TYPES.map(x => x[0]).join(', ')}.</p>
+      <p class="small muted">${t('Se aceptan las claves internas o la terminología española y OTAN (p. ej. «sección», «grupo», «tercio», «buque»; «fragata», «infantería de marina»; «ROJO»; «OPCON», «control táctico»). Lo que no se reconoce se avisa.')}</p>
+      <p class="small muted">${t('Escalones')}: ${C.ECH_ALL.join(', ')}. ${t('Tipos')}: ${C.TYPES.map(x => x[0]).join(', ')}. ${t('Componentes')}: ${C.COMP.map(x => x[0]).filter(Boolean).join(', ')}. ${t('Relaciones')}: ${C.REL.map(x => x[0]).filter(Boolean).join(', ')}.</p>
       <div class="row end"><button class="btn" data-a="orbCheck">${t('Comprobar')}</button><button class="btn pri" data-a="orbApply"${r && r.units.length ? '' : ' disabled'}>✔ ${t('Aplicar')}</button></div>`);
   }
   Object.assign(U.A, {

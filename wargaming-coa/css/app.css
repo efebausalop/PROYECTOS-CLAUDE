@@ -393,7 +393,7 @@ tr.sel td { background: var(--blue-soft); }
 .pl-box { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--pl-paper); margin-bottom: 12px; }
 .pl-svg { display: block; width: 100%; height: auto; }
 .pl-paper { fill: var(--pl-paper); } .pl-sea { fill: var(--pl-water); }
-.pl-sec { fill: var(--pl-paper); stroke: var(--pl-ink2); stroke-width: 1; stroke-dasharray: 10 3 2 3; } .pl-sec.alt { fill: var(--pl-paper2); }
+.pl-sec { fill: var(--pl-paper); stroke: var(--pl-ink2); stroke-width: 1; stroke-dasharray: 10 3 2 3; } .pl-sec.alt { fill: var(--pl-paper2); } .pl-sec.sea { fill: transparent; }
 .pl-secl { font: 700 15px var(--f-head, sans-serif); letter-spacing: .05em; text-transform: uppercase; fill: var(--pl-ink2); opacity: .55; }
 .pl-line { stroke: var(--pl-ink); stroke-width: 1.8; }
 .pl-cm { font: 700 11px var(--f-head, sans-serif); letter-spacing: .04em; fill: var(--pl-ink); paint-order: stroke; stroke: var(--pl-halo); stroke-width: 3px; }

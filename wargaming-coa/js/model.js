@@ -57,6 +57,7 @@
     op.coas.forEach(c => { c.plan = c.plan || {}; });
     op.ecoas.forEach(e => { e.plan = e.plan || {}; e.bySector = e.bySector || {}; if (e.lik == null) e.lik = 0; if (e.tag == null) e.tag = ''; });
     op.orbat = op.orbat || []; op.ces = op.ces || [];
+    op.orbat.forEach(u => { if (u.comp == null) u.comp = ''; if (u.rel == null) u.rel = ''; }); /* componente y relación de mando (v0.3.2) */
     op.ces.forEach(c => { if (!c.r || typeof c.r !== 'object') c.r = {}; });
     op.prep = Object.assign({ coa: '', acoa: '', technique: '', initiative: 'red', methods: { critical: true, belt: true, box: true, avenue: true }, ceSel: [], dpSel: [], recording: '', adjMethod: '', timeline: '', positions: [], assumptions: [], notes: '' }, op.prep || {});
     op.turns = op.turns || []; op.turns.forEach(t => { if (t.sim == null) t.sim = true; });

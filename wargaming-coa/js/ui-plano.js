@@ -17,19 +17,22 @@
   const W = 1000, H = 640, X0 = 110, X1 = 940;
   const ATK = ['hastyAtk', 'delibAtk', 'amphAslt', 'gapX', 'airAslt', 'urbanAtk', 'meeting'];
   const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
-  const RX = { line: /^(PL|LD|LOA|FEBA|FLOT|BHL|LC|RFL)\b|^PL ?\d|^L[IÍ]NEA|^LINE\b|^RED LINE|^L[IÍ]NEA ROJA/i, beach: /playa|beach/i,
+  const RX = { sea: /^(mar|sea)\b|\bmar\b|\b[aá]rea de transporte|transport area|\baguas\b|fondeadero|offshore|\bAOA\b|zona mar[ií]tima/i, line: /^(PL|LD|LOA|FEBA|FLOT|BHL|LC|RFL)\b|^PL ?\d|^L[IÍ]NEA|^LINE\b|^RED LINE|^L[IÍ]NEA ROJA/i, beach: /playa|beach/i,
     obj: /^OBJ\b|objetivo|puerto|aer[oó]dromo|airfield/i, depth: /interior|objetivo|\bOBJ\b|retaguard|rear|reserv|profundidad|depth|cota|puerto/i, alias: s => new RegExp('^' + s + '\\b') };
   const winOf = s => { if (!TM || !s) return null; const r = TM.parse(String(s), { dayEnd: 'inclusive', hHour: 0 }); return r && r.ok ? r : null; };
 
   /* ---------- geometría ---------- */
   function geom(o) {
     const tasks = []; o.coas.forEach(c => Object.values(c.plan || {}).forEach(p => (p.eng || []).forEach(x => tasks.push(x.task))));
-    const amph = o.opType === 'amph' || tasks.includes('amphAslt') || o.cm.some(m => RX.beach.test(m));
+    /* sectores marítimos (área de transporte, aguas, fondeadero…): se dibujan en la franja de mar */
+    const isSea = s => RX.sea.test(s.name) && !RX.beach.test(s.name);
+    const sea = o.sectors.filter(isSea);
+    const amph = ['amph', 'jointAmph'].includes(o.opType) || tasks.includes('amphAslt') || o.cm.some(m => RX.beach.test(m)) || sea.length > 0;
     const attack = amph || ['delibAtk', 'gap', 'urban', 'airAslt', 'mtc'].includes(o.opType) || tasks.filter(k => ATK.includes(k)).length >= tasks.length / 2;
     const coast = amph ? 0.11 : 0;
     /* sectores: laterales en bandas horizontales; de profundidad a la derecha (lado enemigo) */
     const isDepth = s => RX.depth.test(s.name) && !RX.beach.test(s.name);
-    const lat = o.sectors.filter(s => !isDepth(s)), dep = o.sectors.filter(isDepth);
+    const lat = o.sectors.filter(s => !isSea(s) && !isDepth(s)), dep = o.sectors.filter(s => !isSea(s) && isDepth(s));
     const north = s => /norte|north|\(N\)|\bN\b/i.test(s.name) ? 0 : /sur|south|\(S\)|\bS\b/i.test(s.name) ? 2 : 1;
     lat.sort((a, b) => north(a) - north(b));
     const split = dep.length && lat.length ? 0.48 : 1;
@@ -37,6 +40,7 @@
     const n = Math.max(1, lat.length);
     lat.forEach((s, i) => { S[s.id] = { s, x0: coast, x1: split, y0: 0.04 + i * 0.92 / n, y1: 0.04 + (i + 1) * 0.92 / n }; });
     dep.forEach((s, i) => { const x0 = lat.length ? split + i * (1 - split) / dep.length : coast + i * (1 - coast) / dep.length, x1 = lat.length ? split + (i + 1) * (1 - split) / dep.length : coast + (i + 1) * (1 - coast) / dep.length; S[s.id] = { s, x0, x1, y0: 0.04, y1: 0.96 }; });
+    sea.forEach((s, i) => { S[s.id] = { s, sea: true, x0: 0.005, x1: coast - 0.012, y0: 0.04 + i * 0.92 / sea.length, y1: 0.04 + (i + 1) * 0.92 / sea.length }; });
     Object.values(S).forEach(b => { b.cx = (b.x0 + b.x1) / 2; b.cy = (b.y0 + b.y1) / 2; });
     /* líneas: en el orden de las medidas de control (ataque: de propia retaguardia hacia el enemigo; defensa: al revés) */
     const red = m => /^red line|^l[ií]nea roja|^RL ?\d/i.test(m);
@@ -53,6 +57,7 @@
       const sec = secByName(o, m);
       const hits = mentions(m); let x, sb = sec ? S[sec.id] : null;
       if (RX.beach.test(m)) x = coast + 0.015;
+      else if (coast && RX.sea.test(m)) x = coast / 2;
       else if (RX.obj.test(m)) x = sb ? Math.min(sb.x1 - 0.08, Math.max(sb.x0 + 0.08, attack ? 0.85 : 0.15)) : (attack ? 0.86 : 0.14);
       else if (hits.length) x = TD[hits[0].id];
       else return; /* sin evidencia: no se sitúa (sale en la lista «sin situar») */
@@ -102,7 +107,7 @@
   function draw(o, G, Sx, prev) {
     let s = `<rect width="${W}" height="${H}" class="pl-paper"/>`;
     if (G.amph) s += `<path d="M0 0 H${px(G.coast)} C${px(G.coast - 0.015)} ${H * 0.3} ${px(G.coast + 0.012)} ${H * 0.6} ${px(G.coast - 0.008)} ${H} H0 Z" class="pl-sea"/><text x="18" y="${H - 14}" class="pl-cm" style="fill:var(--pl-water-ink)">${t('MAR')}</text>`;
-    Object.values(G.S).forEach((b, i) => { s += `<rect x="${px(b.x0)}" y="${py(b.y0)}" width="${px(b.x1 - b.x0)}" height="${py(b.y1 - b.y0)}" class="pl-sec ${i % 2 ? 'alt' : ''}"/><text x="${px(b.x0 + 0.015)}" y="${py(b.y0) * 1 + 22}" class="pl-secl">${esc(b.s.name)}</text>`; });
+    Object.values(G.S).forEach((b, i) => { s += `<rect x="${px(b.x0)}" y="${py(b.y0)}" width="${px(b.x1 - b.x0)}" height="${py(b.y1 - b.y0)}" class="pl-sec ${b.sea ? 'sea' : i % 2 ? 'alt' : ''}"/><text x="${px(b.x0 + 0.015)}" y="${py(b.y0) * 1 + 22}" class="pl-secl">${esc(b.sea ? b.s.id : b.s.name)}</text>${b.sea ? `<title>${esc(b.s.name)}</title>` : ''}`; });
     Object.keys(G.L).forEach(m => { const x = px(G.L[m]); s += `<line x1="${x}" y1="${py(0.04)}" x2="${x}" y2="${py(0.96)}" class="pl-line"/><text x="${x}" y="${py(0.035)}" class="pl-cm" text-anchor="middle">${esc(m)}</text>`; });
     Object.keys(G.P).forEach(m => { const p = G.P[m];
       if (p.kind === 'beach') s += `<line x1="${px(p.x - 0.004)}" y1="${py(p.y - 0.09)}" x2="${px(p.x - 0.004)}" y2="${py(p.y + 0.09)}" class="pl-beach"/>`;

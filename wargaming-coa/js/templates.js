@@ -75,6 +75,15 @@
       ces: [CE('CE1', 'Asalto a las playas', 'Playas aseguradas'), CE('CE2', 'Rechazo del contraataque', 'Cabeza de playa mantenida'), CE('CE3', 'Conquista del objetivo de la fuerza', 'Objetivo asegurado')],
       ccir: CCIR('¿Defiende el enemigo en la línea de agua o en profundidad?', '¿Cuándo y por dónde contraataca su reserva móvil?', 'Playas y Hora H.'),
       as: AS('Se dispone de fuego naval de apoyo y de apoyo aéreo cercano hasta H+12.', 'El estado de la mar permite el movimiento buque-costa.'), tasks: ['amphAslt', 'hastyDef', 'hastyAtk', 'airAslt'] },
+    jointAmph: { l: 'Operación anfibia conjunta (fuerza anfibia)', d: 'Conformación del área objetivo (componentes naval, aéreo y de operaciones especiales), movimiento buque-costa, cabeza de playa y establecimiento en tierra.',
+      methods: M(1, 0, 1, 1), sectors: [['MAR', 'Mar — área de transporte y aproximación'], ['P1', 'Playa 1'], ['P2', 'Playa 2'], ['LZ', 'Zonas de aterrizaje de helicópteros'], ['INT', 'Interior / objetivo de la fuerza']],
+      phases: [['F1', 'FASE I · CONFORMACIÓN', 'D-3 → D-1', 'Superioridad local aérea y marítima, limpieza de minas, operaciones especiales y fuegos de preparación'], ['F2', 'FASE II · MOVIMIENTO', 'D-1 → H', 'Tránsito y llegada de la fuerza anfibia al área de transporte'],
+        ['F3', 'FASE III · ACCIÓN — ASALTO', 'H → H+12', 'Movimiento buque-costa (superficie y helitransportado) y cabeza de playa'], ['F4', 'FASE IV · ESTABLECIMIENTO EN TIERRA', 'H+12 → H+48', 'Objetivo de la fuerza y transferencia del mando a tierra']],
+      turns: [Object.assign(T('critical', 'KEY EVENT 1', 'Conformación del área objetivo (minas, defensa de costa, OE)', 'D-3 → D-1', 'CE1'), { sim: false }), T('box', 'BOX A', 'Movimiento buque-costa y asalto a las playas (Hora H)', 'H → H+4', 'CE2'),
+        T('critical', 'KEY EVENT 2', 'Contraataque contra la cabeza de playa', 'H+4 → H+12', 'CE3'), T('avenue', 'SEGMENT 1', 'Establecimiento en tierra y explotación', 'H+12 → H+48', 'CE4')],
+      ces: [CE('CE1', 'Conformación del área objetivo', 'Superioridad local; vías de aproximación libres de minas'), CE('CE2', 'Asalto a las playas', 'Playas y zonas de aterrizaje aseguradas'), CE('CE3', 'Rechazo del contraataque', 'Cabeza de playa mantenida'), CE('CE4', 'Establecimiento en tierra', 'Objetivo de la fuerza; mando transferido a tierra')],
+      ccir: CCIR('¿Dónde están y cuándo pueden actuar la defensa de costa, las minas y la amenaza aérea sobre el área de transporte?', '¿Cuándo y por dónde contraataca la reserva móvil enemiga?', 'Playas, zonas de aterrizaje, Hora H y área de transporte.'),
+      as: AS('Se mantiene la superioridad aérea y marítima local durante el movimiento buque-costa.', 'El estado de la mar permite el empleo simultáneo de embarcaciones de desembarco y helicópteros.'), tasks: ['amphAslt', 'airAslt', 'screen', 'hastyDef', 'hastyAtk'] },
     urban: { l: 'Operación en zona urbana', d: 'Aislamiento, entrada (pie en la localidad), limpieza por sectores y transición.',
       methods: M(1, 0, 1, 0), sectors: [['ISO', 'Cordón exterior'], ['U1', 'Sector urbano 1'], ['U2', 'Sector urbano 2']],
       phases: [['F1', 'FASE I · AISLAMIENTO', 'D → D+1', 'Aislamiento de la localidad'], ['F2', 'FASE II · ENTRADA', 'D+1 → D+2', 'Pie en la localidad'], ['F3', 'FASE III · LIMPIEZA', 'D+2 → D+5', 'Limpieza por sectores'], ['F4', 'FASE IV · TRANSICIÓN', 'D+5 →', 'Estabilización']],
@@ -124,38 +133,69 @@
 
   /* ORBAT por texto: CSV / TSV / «;». Con cabecera, por nombre de columna;
      sin cabecera: id · bando · nombre · escalón · tipo · superior · F.E. o tipo F.E. · CP % · cometido. */
-  const HDR = { id: 'id', side: 'side', bando: 'side', name: 'name', nombre: 'name', designacion: 'name', ech: 'ech', escalon: 'ech', echelon: 'ech',
-    type: 'type', tipo: 'type', funcion: 'type', p: 'p', parent: 'p', superior: 'p', fe: 'fe', 'f.e.': 'fe', frt: 'frT', tipofe: 'frT', 'tipo_fe': 'frT',
-    qty: 'frQ', cantidad: 'frQ', frq: 'frQ', cp: 'cp', potencia: 'cp', pers: 'pers', personal: 'pers', equip: 'equip', material: 'equip', role: 'role', cometido: 'role', loc: 'loc', ubicacion: 'loc' };
+  const HDR = { id: 'id', side: 'side', bando: 'side', name: 'name', nombre: 'name', designacion: 'name', unidad: 'name', ech: 'ech', escalon: 'ech', echelon: 'ech', nivel: 'ech',
+    type: 'type', tipo: 'type', funcion: 'type', p: 'p', parent: 'p', superior: 'p', dependencia: 'p', fe: 'fe', 'f.e.': 'fe', frt: 'frT', tipofe: 'frT', 'tipo_fe': 'frT',
+    qty: 'frQ', cantidad: 'frQ', frq: 'frQ', cp: 'cp', potencia: 'cp', pers: 'pers', personal: 'pers', equip: 'equip', material: 'equip', role: 'role', cometido: 'role', mision: 'role', loc: 'loc', ubicacion: 'loc',
+    comp: 'comp', componente: 'comp', component: 'comp', rel: 'rel', relacion: 'rel', relaciondemando: 'rel', mando: 'rel', command: 'rel', cmdrel: 'rel' };
   const ORDER = ['id', 'side', 'name', 'ech', 'type', 'p', 'fe', 'cp', 'role'];
-  const ECH_ALIAS = { equipo: 'team', escuadra: 'squad', pelotón: 'platoon', peloton: 'platoon', seccion: 'platoon', sección: 'platoon', compañía: 'company', compania: 'company', cia: 'company', 'cía': 'company', batería: 'company', bateria: 'company', escuadrón: 'company', escuadron: 'company',
-    batallón: 'battalion', batallon: 'battalion', bon: 'battalion', bn: 'battalion', grupo: 'regiment', regimiento: 'regiment', rgto: 'regiment', brigada: 'brigade', bde: 'brigade', bda: 'brigade', división: 'division', division: 'division', div: 'division', cuerpo: 'corps', ejército: 'army', coy: 'company', btn: 'battalion' };
+  const tr = (s, v) => (global.WGUI && global.WGUI.t ? global.WGUI.t(s, v) : String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? v[k] : m)));
+
+  /* Normaliza filas de ORBAT de cualquier origen (IA, CSV, tablas): acepta la
+     terminología española y OTAN, resuelve la superior por id o por nombre y
+     avisa de todo lo que sustituye, en lugar de cambiarlo en silencio. */
+  function normOrbat(rows, C, known) {
+    const warn = [], units = [], ids = new Set(), has = v => v != null && String(v).trim() !== '';
+    const kIds = new Set((known || []).map(u => u.id)), kName = {}; (known || []).forEach(u => { kName[C.nrm(u.name)] = kName[C.nrm(u.name)] || u.id; });
+    const frKey = {}; Object.keys(C.FRMAP).forEach(k => { frKey[C.nrm(k)] = k; });
+    (rows || []).forEach((r, i) => {
+      if (!r || (!has(r.name) && !has(r.id))) return;
+      let id = String(has(r.id) ? r.id : 'u' + i + '-' + Math.random().toString(36).slice(2, 6)).trim(); while (ids.has(id)) id += '_'; ids.add(id);
+      const name = String(has(r.name) ? r.name : id), W = (s, v) => warn.push(name + ': ' + tr(s, v));
+      let side = C.normSide(r.side); if (!side) { if (has(r.side)) W('bando «{s}» no reconocido → azul', { s: r.side }); side = 'B'; }
+      let type = C.normType(r.type); if (!type) { if (has(r.type)) W('tipo «{s}» no reconocido → infantería', { s: r.type }); type = 'infantry'; }
+      let ech = C.normEch(r.ech); if (!ech) { if (has(r.ech)) W('escalón «{s}» no reconocido → batallón', { s: r.ech }); ech = C.DIM[type] && C.DIM[type] !== 'land' ? 'none' : 'battalion'; }
+      const comp = C.normComp(r.comp) || ''; if (has(r.comp) && !comp) W('componente «{s}» no reconocido', { s: r.comp });
+      const rel = C.normRel(r.rel) || ''; if (has(r.rel) && !rel) W('relación de mando «{s}» no reconocida', { s: r.rel });
+      const num = v => parseFloat(String(v).replace(',', '.'));
+      const u = { id, p: has(r.p) ? String(r.p).trim() : null, side, name, type, ech, comp, rel, pers: String(r.pers || ''), equip: String(r.equip || ''), role: String(r.role || ''),
+        frT: '', frQ: has(r.frQ) ? (num(r.frQ) || 1) : 1, frFE: has(r.frFE) ? (num(r.frFE) || 0) : 0, cp: has(r.cp) ? Math.max(0, Math.min(100, isNaN(num(r.cp)) ? 100 : num(r.cp))) : 100, loc: String(r.loc || '') };
+      /* F.E.: número → personalizado; tipo del catálogo (exacto o sin distinguir mayúsculas); tipo desconocido con valor → personalizado */
+      const fe = has(r.fe) ? String(r.fe).trim() : '', fT = has(r.frT) ? String(r.frT).trim() : '';
+      if (fe && /^[\d.,\s]+$/.test(fe) && !isNaN(num(fe))) { u.frT = 'Custom F.E.'; u.frFE = num(fe); }
+      const want = fT || (u.frT ? '' : fe);
+      if (want) {
+        const k = C.FRMAP[want] != null ? want : frKey[C.nrm(want)] || frKey[C.nrm(want).replace(/^(marfor|us|usa|nato|otan|soviet|sovietico|russian|ruso|tryzub)\b\s*[:\-/]?\s*/, '')];
+        if (k) u.frT = k;
+        else if (u.frFE > 0) { u.frT = 'Custom F.E.'; W('tipo F.E. «{s}» fuera de catálogo: se usa el F.E. indicado ({v})', { s: want, v: u.frFE }); }
+        else W('tipo F.E. «{s}» fuera de catálogo: la unidad queda sin F.E. y no combate en el motor', { s: want });
+      } else if (!u.frT && u.frFE > 0) u.frT = 'Custom F.E.';
+      if (u.frT === 'Custom F.E.' && !(u.frFE > 0)) W('F.E. personalizado sin valor: la unidad no combate en el motor', {});
+      units.push(u);
+    });
+    const byName = Object.assign({}, kName); units.forEach(u => { byName[C.nrm(u.name)] = u.id; });
+    units.forEach(u => { if (!u.p) return; if ((ids.has(u.p) || kIds.has(u.p)) && u.p !== u.id) return; const k = byName[C.nrm(u.p)];
+      if (k && k !== u.id) u.p = k; else { warn.push(u.name + ': ' + tr('superior «{s}» no encontrada → nivel superior', { s: u.p })); u.p = null; } });
+    return { units, warn };
+  }
+
   function parseOrbat(text, C) {
     const lines = String(text || '').split(/\r?\n/).map(s => s.trim()).filter(s => s && !/^#/.test(s));
     if (!lines.length) return { units: [], warn: [] };
     const sep = lines[0].includes('\t') ? '\t' : lines[0].includes(';') ? ';' : ',';
-    const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '');
+    const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '');
     let cols = ORDER, start = 0;
     const first = lines[0].split(sep).map(norm);
     if (first.filter(h => HDR[h]).length >= 2) { cols = first.map(h => HDR[h] || ''); start = 1; }
-    const types = new Set(C.TYPES.map(x => x[0])), warn = [], units = [];
+    const rows = [];
     for (let i = start; i < lines.length; i++) {
       const v = lines[i].split(sep).map(s => s.trim()), r = {};
       cols.forEach((k, j) => { if (k && v[j] != null && v[j] !== '') r[k] = v[j]; });
       if (!r.name && !r.id) continue;
-      const side = /^(r|red|rojo|roja|e|enemy|enemigo|op|opfor|adversario)/i.test(r.side || '') ? 'R' : 'B';
-      let ech = String(r.ech || 'battalion').toLowerCase(); ech = ECH_ALIAS[ech] || ech; if (C.ECHO.indexOf(ech) < 0) { warn.push((r.name || r.id) + ': escalón «' + r.ech + '» → battalion'); ech = 'battalion'; }
-      let type = String(r.type || 'infantry').toLowerCase(); if (!types.has(type)) { warn.push((r.name || r.id) + ': tipo «' + r.type + '» → infantry'); type = 'infantry'; }
-      const u = { id: r.id || ('u' + i + '-' + Math.random().toString(36).slice(2, 6)), p: r.p || null, side, name: r.name || r.id, type, ech, pers: r.pers || '', equip: r.equip || '', role: r.role || '', frT: '', frQ: r.frQ ? parseFloat(String(r.frQ).replace(',', '.')) || 1 : 1, frFE: 0, cp: r.cp ? Math.max(0, Math.min(100, parseFloat(r.cp) || 100)) : 100, loc: r.loc || '' };
-      const fe = r.fe != null ? String(r.fe) : (r.frT || '');
-      if (fe) { const n = parseFloat(fe.replace(',', '.')); if (!isNaN(n) && /^[\d.,\s]+$/.test(fe)) { u.frT = 'Custom F.E.'; u.frFE = n; } else if (C.FRMAP[fe] != null) u.frT = fe; else warn.push(u.name + ': tipo F.E. «' + fe + '» no está en el catálogo'); }
-      if (r.frT && C.FRMAP[r.frT] != null) u.frT = r.frT;
-      units.push(u);
+      if (!r.id) r.id = 'u' + i + '-' + Math.random().toString(36).slice(2, 6);
+      rows.push(r);
     }
-    const ids = new Set(units.map(u => u.id)), byName = {}; units.forEach(u => { byName[u.name.toLowerCase()] = u.id; });
-    units.forEach(u => { if (u.p && !ids.has(u.p)) { const k = byName[String(u.p).toLowerCase()]; if (k) u.p = k; else { warn.push(u.name + ': superior «' + u.p + '» no encontrada'); u.p = null; } } });
-    return { units, warn };
+    return normOrbat(rows, C);
   }
 
-  global.WGTemplates = { LIST, apply, parseOrbat };
+  global.WGTemplates = { LIST, apply, parseOrbat, normOrbat };
 })(typeof window !== 'undefined' ? window : globalThis);

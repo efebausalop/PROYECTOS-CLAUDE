@@ -105,7 +105,7 @@
   }
   function forces(o, side) {
     const um = E.unitMap(o);
-    return o.orbat.filter(u => u.side === side && E.unitFE(u) > 0).map(u => ({ id: u.id, name: U.uname(u), ech: u.ech, type: u.type, parent: (um[u.p] || {}).name || '', fe: r2(E.unitFE(u)), cp: +u.cp || 0, role: short(u.role, 80) }));
+    return o.orbat.filter(u => u.side === side && E.unitFE(u) > 0).map(u => Object.assign({ id: u.id, name: U.uname(u), ech: u.ech, type: u.type, parent: (um[u.p] || {}).name || '', fe: r2(E.unitFE(u)), cp: +u.cp || 0, role: short(u.role, 80) }, u.comp ? { comp: u.comp } : {}, u.rel ? { rel: u.rel } : {}));
   }
   function opSummary(o) {
     const s = o.inputs.s13, h = o.inputs.hhq;
@@ -113,12 +113,13 @@
       hhqPurpose: h.purpose, endstate: h.endstate, cpg: short(o.inputs.cpg, 1500), phases: o.phases.map(p => ({ id: p.id, n: p.n, t: p.t, me: p.me, dc: p.dc, d: p.d })),
       coas: o.coas.map(c => ({ id: c.id, name: c.name, stmt: c.stmt })), ecoas: o.ecoas.map(e => ({ id: e.id, name: e.name, tag: e.tag, likelihood: e.lik, text: e.text, bySector: e.bySector })) };
   }
-  const SYS = () => `Eres un oficial de Estado Mayor experto en planeamiento táctico terrestre OTAN (AJP-5(A), APP-28(B) Anexo D War Gaming, FM 5-0, FM 3-90) que apoya el Paso 4 (análisis y confrontación de COA) en una academia militar.
+  const SYS = () => `Eres un oficial de Estado Mayor experto en planeamiento de operaciones terrestres, anfibias y conjuntas de nivel táctico (OTAN: AJP-5(A), APP-28(B) Anexo D War Gaming, ATP-8 anfibias; FM 5-0, FM 3-90; doctrina conjunta española PDC-01) que apoya el Paso 4 (análisis y confrontación de COA) en una academia militar de las Fuerzas Armadas españolas.
 Reglas de salida:
 - Responde SOLO con un objeto JSON válido, sin texto antes ni después y sin comentarios.
 - Redacta los textos en ${L()}, con terminología militar OTAN, frases breves y concretas.
 - No inventes unidades, sectores ni turnos: usa EXACTAMENTE los identificadores (id) que se te dan. Si el texto menciona algo que no existe, indícalo en "notes".
 - Si falta información, deja la cadena vacía y anota el supuesto en "notes" en lugar de inventarlo.
+- Las claves del JSON y los valores de las enumeraciones van tal como se piden (en inglés), aunque el documento use la terminología española: línea de acción (LA) = COA; línea de acción enemiga (LAE) = ECOA; más probable = MLCOA; más peligrosa = MDCOA; punto de decisión (PD) = DP; bando propio = "B", enemigo o adversario = "R".
 Reglas del motor de cálculo (aprendidas de las operaciones TRYZUB y MAR AZUL):
 - Un enfrentamiento (engagement) = unidades azules frente a unidades rojas en el MISMO sector y turno (punto de contacto). El motor suma equivalentes de fuerza (FE) × potencia × % empeñado y compara con el ratio mínimo de la tarea.
 - "task" es la tarea AZUL del enfrentamiento (atacar, defender, retardar…), elegida del catálogo por su clave.
@@ -183,8 +184,21 @@ Reglas del motor de cálculo (aprendidas de las operaciones TRYZUB y MAR AZUL):
   }
 
   /* ------------------------------ tareas ------------------------------ */
-  const ENUMS = () => ({ echelons: C.ECHO, unitTypes: C.TYPES.map(x => x[0]), forceRatioTypes: Object.keys(C.FRMAP), estimateStatus: ['Supportable', 'Supportable with risk', 'Not supportable without resupply', 'Not supportable'],
-    methods: C.MKEYS, ecoaTag: ['MLCOA', 'MDCOA', ''], operationTypes: Object.keys(TP.LIST) });
+  const ENUMS = () => ({ echelons: C.ECH_ALL, unitTypes: C.TYPES.map(x => x[0]), components: C.COMP.map(x => x[0]).filter(Boolean), commandRelations: C.REL.map(x => x[0]).filter(Boolean),
+    forceRatioTypes: Object.keys(C.FRMAP), estimateStatus: EST, methods: C.MKEYS, ecoaTag: ['MLCOA', 'MDCOA', ''], operationTypes: Object.keys(TP.LIST) });
+  /* Terminología española y OTAN → claves internas (la IA y los documentos no siempre usan las claves). */
+  const EST = ['Supportable', 'Supportable with risk', 'Not supportable without resupply', 'Not supportable'];
+  function normEst(v) { const s = C.nrm(v); if (EST.includes(v)) return v;
+    if (/^(no|not|in)/.test(s) && /(sin|without|reabast|resupply|recurso)/.test(s)) return EST[2]; if (/^(no |not |insosten|inviable)/.test(s)) return EST[3];
+    if (/riesgo|risk|condicion/.test(s)) return EST[1]; if (/^(sosten|apoyable|supportable|viable|asumible)/.test(s)) return EST[0]; return null; }
+  function normTag(v, name) { const s = C.nrm(String(v || '') + ' ' + String(name || ''));
+    return /mdcoa|mas peligros|peligrosa|most dangerous|lae ?mpel/.test(s) ? 'MDCOA' : /mlcoa|mas probable|probable|most likely|lae ?mp\b/.test(s) ? 'MLCOA' : ''; }
+  function normMethod(v) { const s = C.nrm(v); if (C.MKEYS.includes(v)) return v;
+    return /faja|belt|cinturon/.test(s) ? 'belt' : /caja|box/.test(s) ? 'box' : /avenida|avenue|eje|segment/.test(s) ? 'avenue' : /evento|critic|key/.test(s) ? 'critical' : null; }
+  const LSYN = { BLUE: /^(blue|azul|propi|friend|b$|f$)/, RED: /^(red|roj|enem|advers|hostil|r$|e$|h$)/, PIR: /^(pir|npi|necesidad(es)? prioritaria)/, FFIR: /ffir|fuerzas propias|nifp/, EEFI: /eefi|eeip|elementos? esencial/,
+    Destroy: /destru/, Neutralise: /neutrali/, Suppress: /supri|suppress|hostig/, Disrupt: /perturb|desorganiz|disrupt|desarticul/, Deny: /neg|deny|impedi/, Delay: /retard|delay/ };
+  function normList(v, opts) { if (v == null || v === '') return ''; if (opts.includes(v)) return v; const s = C.nrm(v);
+    const k = opts.find(o => o.toLowerCase() === s) || opts.find(o => LSYN[o] && LSYN[o].test(s)); return k || null; }
   const TASKS = {
     doc: {
       title: 'Importar un documento de planeamiento', input: true, file: true,
@@ -200,16 +214,18 @@ Reglas del motor de cálculo (aprendidas de las operaciones TRYZUB y MAR AZUL):
 "cpg":"guía del comandante para la confrontación","criteria":[{"id":"C1","name":"","w":1,"q":"pregunta"}],
 "coas":[{"id":"COA-1","name":"","stmt":"enunciado completo (quién, qué, cuándo, dónde, cómo, para qué; esfuerzo principal, reserva)"}],
 "ecoas":[{"id":"ECOA-1","name":"","tag":"MLCOA|MDCOA|","lik":60,"text":"","bySector":{"<sectorId>":"actuación en ese sector"}}],
-"orbat":[{"id":"id único corto","p":"id de la superior o null","side":"B|R","name":"","ech":"uno de echelons","type":"uno de unitTypes","pers":"","equip":"","role":"","frT":"uno de forceRatioTypes o 'Custom F.E.'","frQ":1,"frFE":0,"cp":100}],
+"orbat":[{"id":"id único corto","p":"id de la superior o null","side":"B|R","name":"","ech":"uno de echelons","type":"uno de unitTypes","comp":"uno de components (si consta)","rel":"uno de commandRelations: relación con la superior (si consta)","pers":"","equip":"","role":"","frT":"uno de forceRatioTypes o 'Custom F.E.'","frQ":1,"frFE":0,"cp":100}],
 "methods":{"critical":true,"belt":false,"box":false,"avenue":false},
-"turns":[{"id":"t1","m":"uno de methods","label":"KEY EVENT 1 | BELT 1 | BOX A | SEGMENT 1","title":"","time":"H → H+4","ce":"CE1"}],
+"turns":[{"id":"t1","m":"uno de methods","label":"KEY EVENT 1 | BELT 1 | BOX A | SEGMENT 1","title":"","time":"H → H+4","ce":"CE1","sim":true}],
 "ces":[{"id":"CE1","title":"","dc":"","r":{"<ecoaId>":"reacción roja esperada"},"cr":"contrarreacción azul"}],
 "reg":{"dp":[{"id":"DP-B1","side":"BLUE|RED","dec":"","trg":"","nai":"","ccir":"","dc":"","win":""}],"ccir":[{"id":"PIR-1","type":"PIR|FFIR|EEFI","q":"","feeds":"","nai":""}],"nai":[{"id":"NAI-1","loc":"","ind":"","ccir":"","col":"","time":""}],"tai":[{"id":"TAI-1","loc":"","tgt":"HPT-1","means":"","dp":"","eff":""}],"hpt":[{"id":"HPT-1","tgt":"","when":"","how":"","eff":"Destroy|Neutralise|Suppress|Disrupt|Deny|Delay","tai":""}],"hvt":[{"id":"HVT-1","tgt":"","val":"","xs":"","means":""}]},
 "assumptions":[{"id":"A1","text":"","fail":"consecuencia si falla"}],
 "notes":["dudas, supuestos e información que falta"]}
-Criterios: ORBAT hasta batallón o compañía, ambos bandos; asigna a cada unidad de maniobra o de fuegos el tipo de Force Ratio Calculator Matrix más parecido (frT) o 'Custom F.E.' con frFE estimado y explícalo en "notes". Los turnos deben seguir la lógica de la operación (eventos críticos, fajas, cajas o avenidas). No resumas en exceso las COA: conserva unidades, tareas y secuencia.
+Criterios: ORBAT hasta batallón o compañía, ambos bandos; asigna a cada unidad de maniobra o de fuegos el tipo de Force Ratio Calculator Matrix más parecido (frT) o 'Custom F.E.' con frFE estimado y explícalo en "notes".
+En operaciones conjuntas o anfibias incluye también las unidades navales, aéreas, de operaciones especiales y de apoyo con su componente (comp) y su relación de mando o apoyo con la superior (rel: OPCOM, OPCON, TACOM, TACON, ADCON, agregada, DS, GS, R, GSR o en apoyo). Buques y aeronaves: ech "none" y, salvo que combatan en el punto de contacto terrestre, sin frT (su efecto se recoge con el modificador de fuegos o en la matriz de sincronización).
+Escalones españoles: escuadra = team; pelotón = squad; sección = platoon; compañía, batería o escuadrón = company; batallón o grupo = battalion; regimiento, tercio o agrupación = regiment; brigada = brigade. Las fases, líneas y medidas de control se copian con su denominación original (p. ej. «Línea de cabeza de playa», «Área de transporte», «FSCL»). Los turnos deben seguir la lógica de la operación (eventos críticos, fajas, cajas o avenidas). "sim": false en los turnos que no son un combate terrestre medible por correlación de fuerzas (conformación, acciones navales, aéreas o de operaciones especiales): se confrontan igual, pero no encadenan bajas ni cuentan en la estadística. No resumas en exceso las COA: conserva unidades, tareas y secuencia.
 Enumeraciones: ${JSON.stringify(ENUMS())}
-Operación actual (para no duplicar): ${JSON.stringify({ title: o.meta.title, sectors: o.sectors, turns: o.turns.map(x => x.id + ' ' + x.label) })}
+Operación actual (para no duplicar): ${JSON.stringify(Object.assign({ title: o.meta.title, sectors: o.sectors, turns: o.turns.map(x => x.id + ' ' + x.label) }, AI.cur && AI.cur.merge && AI.cur.target !== 'new' ? { orbat: o.orbat.slice(0, 200).map(u => u.id + ' ' + u.name), coas: o.coas.map(c => c.id + ' ' + c.name), ecoas: o.ecoas.map(e => e.id + ' ' + e.name), dp: o.reg.dp.map(d => d.id), ccir: o.reg.ccir.map(c => c.id), nai: o.reg.nai.map(c => c.id) } : {}))}${AI.cur && AI.cur.merge && AI.cur.target !== 'new' ? '\nEste DOCUMENTO es una PARTE de la operación ya cargada: devuelve sólo lo que aporta, reutiliza los id existentes para referirte a unidades superiores, sectores, turnos, DP, CCIR y NAI, y usa id nuevos sólo para elementos nuevos.' : ''}
 DOCUMENTO:
 """
 ${inp}
@@ -297,7 +313,7 @@ Fuerzas ROJAS con F.E.: ${JSON.stringify(forces(o, 'R'))}` };
         const warn = [], e = j.ecoa || {}, plan = cleanEcoaPlan(o, e.plan, warn), id = nid('ECOA-', o.ecoas), R = resolver(o), bs = {};
         Object.keys(e.bySector || {}).forEach(k => { const s = R.sector(k); if (s) bs[s] = String(e.bySector[k]); });
         return { warn, notes: j.notes, items: [{ k: 'ecoa', l: t('Nueva COA enemiga') + ': ' + (e.name || id), n: Object.keys(plan).length, on: true, html: `<p class="small"><span class="tag bad">${esc(e.tag || '')}</span> ${esc(e.text || '')}</p>` + planSummary(o, plan, true),
-          apply: () => { o.ecoas.push({ id, name: e.name || id, tag: ['MLCOA', 'MDCOA'].includes(e.tag) ? e.tag : '', lik: Math.max(0, Math.min(100, +e.lik || 0)), text: e.text || '', bySector: bs, plan }); } }] };
+          apply: () => { o.ecoas.push({ id, name: e.name || id, tag: normTag(e.tag, e.name), lik: Math.max(0, Math.min(100, +e.lik || 0)), text: e.text || '', bySector: bs, plan }); } }] };
       }
     },
     turn: {
@@ -381,43 +397,49 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
   /* Documento → secciones aplicables (sustituyen a las actuales). */
   function docItems(o, j) {
     const warn = [], items = [], arr = x => (Array.isArray(x) ? x : []);
+    /* Combinar (documento por partes): las listas se amplían y lo que tiene el mismo id se actualiza; sin combinar, se sustituyen. */
+    const MG = !!(AI.cur && AI.cur.merge && AI.cur.target !== 'new');
+    const put = (cur, nu, key, keep) => { if (!MG) return nu; key = key || 'id'; const out = (cur || []).slice();
+      nu.forEach(x => { const i = out.findIndex(y => String(y[key]) === String(x[key])); if (i < 0) out.push(x); else out[i] = keep ? keep(out[i], x) : x; }); return out; };
+    const keepPlan = (a, b) => Object.assign(b, { plan: a.plan || {} });
+    if (MG) warn.push(t('Modo combinar: lo importado se añade a la operación; los elementos con el mismo id se actualizan y lo demás se conserva.'));
     const it = (k, l, n, html, apply, on) => items.push({ k, l, n, html, apply, on: on !== false });
     const li = (xs, f) => `<ul class="small rl">${xs.slice(0, 12).map(x => `<li>${esc(f(x))}</li>`).join('')}${xs.length > 12 ? `<li class="muted">… +${xs.length - 12}</li>` : ''}</ul>`;
     if (j.meta) it('meta', t('Identificación'), '', li(Object.keys(j.meta).filter(k => j.meta[k]), k => k + ': ' + j.meta[k]), () => { Object.keys(j.meta).forEach(k => { if (j.meta[k]) o.meta[k] = String(j.meta[k]); }); });
     if (j.opType && TP.LIST[j.opType]) it('opType', t('Tipo de operación'), '', `<p class="small">${esc(t(TP.LIST[j.opType].l))}</p>`, () => { o.opType = j.opType; });
-    if (arr(j.sectors).length) it('sectors', t('Sectores / corredores / fajas'), j.sectors.length, li(j.sectors, s => s.id + ' — ' + s.name), () => { o.sectors = j.sectors.map((s, i) => ({ id: String(s.id || 'S' + (i + 1)), name: String(s.name || s.id) })); });
-    if (arr(j.phases).length) it('phases', t('Fases de la operación'), j.phases.length, li(j.phases, p => (p.n || p.id) + ' · ' + (p.t || '')), () => { o.phases = j.phases.map((p, i) => ({ id: String(p.id || 'F' + (i + 1)), n: p.n || '', t: p.t || '', me: p.me || '', dc: p.dc || '', otg: '', d: p.d || '' })); });
-    if (arr(j.cm).length) it('cm', t('Medidas de control'), j.cm.length, li(j.cm, x => x), () => { o.cm = j.cm.map(String); });
+    if (arr(j.sectors).length) it('sectors', t('Sectores / corredores / fajas'), j.sectors.length, li(j.sectors, s => s.id + ' — ' + s.name), () => { o.sectors = put(o.sectors, j.sectors.map((s, i) => ({ id: String(s.id || 'S' + (i + 1)), name: String(s.name || s.id) }))); });
+    if (arr(j.phases).length) it('phases', t('Fases de la operación'), j.phases.length, li(j.phases, p => (p.n || p.id) + ' · ' + (p.t || '')), () => { o.phases = put(o.phases, j.phases.map((p, i) => ({ id: String(p.id || 'F' + (i + 1)), n: p.n || '', t: p.t || '', me: p.me || '', dc: p.dc || '', otg: '', d: p.d || '' }))); });
+    if (arr(j.cm).length) it('cm', t('Medidas de control'), j.cm.length, li(j.cm, x => x), () => { const nu = j.cm.map(String); o.cm = MG ? o.cm.concat(nu.filter(x => !o.cm.includes(x))) : nu; });
     if (j.hhq) it('hhq', t('Orden superior'), '', li(Object.keys(j.hhq).filter(k => j.hhq[k]), k => k + ': ' + short(j.hhq[k], 120)), () => { Object.keys(j.hhq).forEach(k => { if (j.hhq[k]) o.inputs.hhq[k] = String(j.hhq[k]); }); });
     if (j.s13) it('s13', t('Pasos 1–3 (misión, intención, cometidos, limitaciones)'), '', li(Object.keys(j.s13).filter(k => j.s13[k]), k => k + ': ' + short(j.s13[k], 120)), () => { Object.keys(j.s13).forEach(k => { if (j.s13[k]) o.inputs.s13[k] = String(j.s13[k]); }); });
-    if (arr(j.est).length) it('est', t('Estimaciones'), j.est.length, li(j.est, x => x.fn + ' — ' + x.status), () => { o.inputs.est = j.est.map(x => ({ fn: x.fn || '', status: ENUMS().estimateStatus.includes(x.status) ? x.status : 'Supportable with risk', text: x.text || '' })); });
-    if (j.cpg || arr(j.criteria).length) it('cpg', t('CPG y criterios'), arr(j.criteria).length, `<p class="small">${esc(short(j.cpg, 300))}</p>` + li(arr(j.criteria), x => x.name + ' (' + x.w + ')'), () => { if (j.cpg) o.inputs.cpg = String(j.cpg); if (arr(j.criteria).length) o.inputs.criteria = j.criteria.map((x, i) => ({ id: x.id || 'C' + (i + 1), name: x.name || '', w: +x.w || 1, q: x.q || '' })); });
+    arr(j.est).forEach(x => { if (x.status && !normEst(x.status)) warn.push(t('Estimación «{n}»: estado «{s}» no reconocido → con riesgo', { n: x.fn || '', s: x.status })); });
+    if (arr(j.est).length) it('est', t('Estimaciones'), j.est.length, li(j.est, x => x.fn + ' — ' + x.status), () => { o.inputs.est = put(o.inputs.est, j.est.map(x => ({ fn: x.fn || '', status: normEst(x.status) || 'Supportable with risk', text: x.text || '' })), 'fn'); });
+    if (j.cpg || arr(j.criteria).length) it('cpg', t('CPG y criterios'), arr(j.criteria).length, `<p class="small">${esc(short(j.cpg, 300))}</p>` + li(arr(j.criteria), x => x.name + ' (' + x.w + ')'), () => { if (j.cpg) o.inputs.cpg = String(j.cpg); if (arr(j.criteria).length) o.inputs.criteria = put(o.inputs.criteria, j.criteria.map((x, i) => ({ id: x.id || 'C' + (i + 1), name: x.name || '', w: +x.w || 1, q: x.q || '' }))); });
     if (arr(j.orbat).length) {
-      const ids = new Set(), types = new Set(C.TYPES.map(x => x[0]));
-      const units = j.orbat.map((u, i) => { let id = String(u.id || 'u' + i); while (ids.has(id)) id += '_'; ids.add(id);
-        const frT = C.FRMAP[u.frT] != null ? u.frT : (u.frT ? (warn.push(t('{n}: tipo F.E. «{s}» fuera de catálogo', { n: u.name, s: u.frT })), '') : '');
-        return { id, p: u.p || null, side: u.side === 'R' ? 'R' : 'B', name: String(u.name || id), type: types.has(u.type) ? u.type : 'infantry', ech: C.ECHO.includes(u.ech) ? u.ech : 'battalion', pers: String(u.pers || ''), equip: String(u.equip || ''), role: String(u.role || ''), frT, frQ: +u.frQ || 1, frFE: +u.frFE || 0, cp: u.cp == null ? 100 : Math.max(0, Math.min(100, +u.cp || 0)), loc: '' }; });
-      units.forEach(u => { if (u.p && !ids.has(u.p)) u.p = null; });
+      const N = TP.normOrbat(j.orbat, C, MG ? o.orbat : null), units = N.units; N.warn.forEach(w => warn.push(w));
       const fe = units.filter(u => u.frT).length;
-      it('orbat', t('ORBAT'), units.length, `<p class="small">${t('Azul')}: ${units.filter(u => u.side === 'B').length} · ${t('Rojo')}: ${units.filter(u => u.side === 'R').length} · ${t('con F.E.')}: ${fe}</p>` + li(units, u => (u.side === 'R' ? '◆ ' : '▪ ') + u.name + (u.frT ? ' [' + u.frT + ']' : '')),
-        () => { o.orbat = units; o.ui.open = {}; o.orbat.filter(u => !u.p).forEach(u => { o.ui.open[u.id] = 1; }); o.coas.forEach(c => { c.plan = {}; }); o.ecoas.forEach(e => { e.plan = {}; }); o.games = {}; o.prep.positions = []; });
-      if (o.coas.some(c => Object.keys(c.plan || {}).length)) warn.push(t('Sustituir el ORBAT borra los planes por turno y las confrontaciones actuales (sus unidades dejan de existir).'));
+      it('orbat', t('ORBAT'), units.length, `<p class="small">${t('Azul')}: ${units.filter(u => u.side === 'B').length} · ${t('Rojo')}: ${units.filter(u => u.side === 'R').length} · ${t('con F.E.')}: ${fe}</p>` + li(units, u => (u.side === 'R' ? '◆ ' : '▪ ') + u.name + (u.rel ? ' · ' + C.RELS[u.rel] : '') + (u.frT ? ' [' + u.frT + ']' : '')),
+        () => { if (MG) { o.orbat = put(o.orbat, units); units.filter(u => !u.p).forEach(u => { o.ui.open[u.id] = 1; }); return; }
+          o.orbat = units; o.ui.open = {}; o.orbat.filter(u => !u.p).forEach(u => { o.ui.open[u.id] = 1; }); o.coas.forEach(c => { c.plan = {}; }); o.ecoas.forEach(e => { e.plan = {}; }); o.games = {}; o.prep.positions = []; });
+      if (!MG && o.coas.some(c => Object.keys(c.plan || {}).length)) warn.push(t('Sustituir el ORBAT borra los planes por turno y las confrontaciones actuales (sus unidades dejan de existir).'));
     }
-    if (arr(j.coas).length) it('coas', t('COA propias'), j.coas.length, li(j.coas, c => c.name + ': ' + short(c.stmt, 120)), () => { o.coas = j.coas.map((c, i) => ({ id: String(c.id || 'COA-' + (i + 1)), name: c.name || 'COA ' + (i + 1), stmt: c.stmt || '', plan: {} })); o.games = {}; });
-    if (arr(j.ecoas).length) it('ecoas', t('COA enemigas (IPOE)'), j.ecoas.length, li(j.ecoas, e => (e.tag ? e.tag + ' · ' : '') + e.name + ' (' + (e.lik || 0) + ' %)'), () => { o.ecoas = j.ecoas.map((e, i) => ({ id: String(e.id || 'ECOA-' + (i + 1)), name: e.name || 'ECOA ' + (i + 1), tag: ['MLCOA', 'MDCOA'].includes(e.tag) ? e.tag : '', lik: +e.lik || 0, text: e.text || '', bySector: e.bySector || {}, plan: {} })); o.games = {}; });
+    if (arr(j.coas).length) it('coas', t('COA propias'), j.coas.length, li(j.coas, c => c.name + ': ' + short(c.stmt, 120)), () => { o.coas = put(o.coas, j.coas.map((c, i) => ({ id: String(c.id || 'COA-' + (i + 1)), name: c.name || 'COA ' + (i + 1), stmt: c.stmt || '', plan: {} })), 'id', keepPlan); if (!MG) o.games = {}; });
+    if (arr(j.ecoas).length) it('ecoas', t('COA enemigas (IPOE)'), j.ecoas.length, li(j.ecoas, e => (e.tag ? e.tag + ' · ' : '') + e.name + ' (' + (e.lik || 0) + ' %)'), () => { o.ecoas = put(o.ecoas, j.ecoas.map((e, i) => ({ id: String(e.id || 'ECOA-' + (i + 1)), name: e.name || 'ECOA ' + (i + 1), tag: normTag(e.tag, e.name), lik: +String(e.lik || 0).replace(/[^\d.,]/g, '').replace(',', '.') || 0, text: e.text || '', bySector: e.bySector || {}, plan: {} })), 'id', keepPlan); if (!MG) o.games = {}; });
+    arr(j.turns).forEach(x => { if (x.m && !normMethod(x.m)) warn.push(t('Turno «{n}»: método «{s}» no reconocido → eventos críticos', { n: x.label || x.id || '', s: x.m })); });
     if (arr(j.turns).length) it('turns', t('Turnos y métodos'), j.turns.length, li(j.turns, x => x.label + ' — ' + x.title + ' (' + (x.time || '') + ')'), () => {
-      o.turns = j.turns.map((x, i) => ({ id: String(x.id || 't' + (i + 1)), m: C.MKEYS.includes(x.m) ? x.m : 'critical', label: x.label || 'KEY EVENT ' + (i + 1), title: x.title || '', time: x.time || '', ce: x.ce || '', sim: true }));
+      o.turns = put(o.turns, j.turns.map((x, i) => ({ id: String(x.id || 't' + (i + 1)), m: normMethod(x.m) || 'critical', label: x.label || 'KEY EVENT ' + (i + 1), title: x.title || '', time: x.time || '', ce: x.ce || '', sim: x.sim !== false && x.sim !== 'false' })));
       if (j.methods) C.MKEYS.forEach(k => { o.prep.methods[k] = !!j.methods[k]; }); o.turns.forEach(x => { o.prep.methods[x.m] = true; }); o.ui.planTurn = o.turns[0].id; o.ui.wgTurn = 0; });
-    if (arr(j.ces).length) it('ces', t('Eventos críticos'), j.ces.length, li(j.ces, c => c.id + ' · ' + c.title), () => { o.ces = j.ces.map((c, i) => ({ id: String(c.id || 'CE' + (i + 1)), title: c.title || '', step: '', dc: c.dc || '', dp: '', ccir: '', r: c.r || {}, cr: c.cr || '' })); o.prep.ceSel = o.ces.map(c => c.id); });
+    if (arr(j.ces).length) it('ces', t('Eventos críticos'), j.ces.length, li(j.ces, c => c.id + ' · ' + c.title), () => { o.ces = put(o.ces, j.ces.map((c, i) => ({ id: String(c.id || 'CE' + (i + 1)), title: c.title || '', step: '', dc: c.dc || '', dp: '', ccir: '', r: c.r || {}, cr: c.cr || '' }))); o.prep.ceSel = o.ces.map(c => c.id); });
     if (j.reg) Object.keys(U.REG).forEach(k => { const xs = arr(j.reg[k]); if (!xs.length) return;
-      it('reg-' + k, t(U.REG[k].t), xs.length, li(xs, x => x.id + ' · ' + short(x.dec || x.q || x.loc || x.tgt || '', 90)), () => { o.reg[k] = xs.map(x => { const r = {}; U.REG[k].cols.forEach(c => { r[c[0]] = x[c[0]] != null ? String(x[c[0]]) : ''; }); if (!r.st) { const l = U.REG[k].cols.find(c => c[0] === 'st'); if (l) r.st = l[2].slice(2).split(',')[0]; } return r; }); }); });
-    if (arr(j.assumptions).length) it('as', t('Supuestos'), j.assumptions.length, li(j.assumptions, a => a.id + ' · ' + a.text), () => { o.prep.assumptions = j.assumptions.map((a, i) => ({ id: a.id || 'A' + (i + 1), text: a.text || '', fail: a.fail || '', status: 'UNTESTED' })); });
+      xs.forEach(x => U.REG[k].cols.forEach(c => { if (/^l:/.test(c[2]) && c[0] !== 'st' && x[c[0]] && normList(String(x[c[0]]), c[2].slice(2).split(',')) == null) warn.push(t('{r} {id}: «{s}» no reconocido → {d}', { r: k.toUpperCase(), id: x.id || '', s: x[c[0]], d: c[2].slice(2).split(',')[0] })); }));
+      it('reg-' + k, t(U.REG[k].t), xs.length, li(xs, x => x.id + ' · ' + short(x.dec || x.q || x.loc || x.tgt || '', 90)), () => { o.reg[k] = put(o.reg[k], xs.map(x => { const r = {}; U.REG[k].cols.forEach(c => { r[c[0]] = x[c[0]] != null ? String(x[c[0]]) : ''; if (/^l:/.test(c[2]) && r[c[0]]) { const opts = c[2].slice(2).split(','), v = normList(r[c[0]], opts); r[c[0]] = v == null ? (c[0] === 'st' ? '' : opts[0]) : v; } }); if (!r.st) { const l = U.REG[k].cols.find(c => c[0] === 'st'); if (l) r.st = l[2].slice(2).split(',')[0]; } return r; })); }); });
+    if (arr(j.assumptions).length) it('as', t('Supuestos'), j.assumptions.length, li(j.assumptions, a => a.id + ' · ' + a.text), () => { o.prep.assumptions = put(o.prep.assumptions, j.assumptions.map((a, i) => ({ id: a.id || 'A' + (i + 1), text: a.text || '', fail: a.fail || '', status: 'UNTESTED' }))); });
     return { warn, notes: j.notes, items };
   }
 
   /* ------------------------------ modal ------------------------------ */
   function open(task, prm) {
-    AI.cur = { task, prm: prm || {}, stage: 'input', input: (AI.cur && AI.cur.task === task && AI.cur.input) || '', text: '', res: null, err: '', paste: '', target: 'cur' };
+    AI.cur = { task, prm: prm || {}, stage: 'input', input: (AI.cur && AI.cur.task === task && AI.cur.input) || '', text: '', res: null, err: '', paste: '', target: 'cur', merge: !!(AI.cur && AI.cur.task === task && AI.cur.merge) };
     draw();
   }
   AI.open = open;
@@ -430,7 +452,8 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
       h += `<p class="small muted">${esc(t(T.desc))}</p>`;
       if (T.input) h += `<textarea class="ta" rows="${A.task === 'doc' ? 12 : 4}" data-live="aiIn" placeholder="${esc(T.optional ? t('Indicaciones opcionales…') : t('Texto…'))}">${esc(A.input)}</textarea>`;
       if (T.file) h += `<div class="row"><label class="btn sm">⬆ ${t('Cargar archivo')}<input type="file" hidden data-ch="aiFile" accept=".txt,.md,.csv,.json,.html,.htm,.docx,.pdf"></label><span class="small muted">${A.input ? A.input.length.toLocaleString() + ' ' + t('caracteres') : ''}</span></div>
-        <div class="row"><label class="chk"><input type="radio" name="aitg" data-ch="aiTarget" value="cur"${A.target === 'cur' ? ' checked' : ''}><span>${t('Aplicar a la operación activa')}</span></label><label class="chk"><input type="radio" name="aitg" data-ch="aiTarget" value="new"${A.target === 'new' ? ' checked' : ''}><span>${t('Crear una operación nueva')}</span></label></div>`;
+        <div class="row"><label class="chk"><input type="radio" name="aitg" data-ch="aiTarget" value="cur"${A.target === 'cur' ? ' checked' : ''}><span>${t('Aplicar a la operación activa')}</span></label><label class="chk"><input type="radio" name="aitg" data-ch="aiTarget" value="new"${A.target === 'new' ? ' checked' : ''}><span>${t('Crear una operación nueva')}</span></label></div>
+        ${A.target === 'cur' ? `<label class="chk"><input type="checkbox" data-ch="aiMerge"${A.merge ? ' checked' : ''}><span>${t('Combinar con lo que ya tiene la operación (documento por partes: anexos, IPOE, ORBAT…). Sin marcar, cada apartado importado sustituye al actual.')}</span></label>` : ''}`;
       h += `<p class="small">${t('Proveedor')}: <b>${esc(AI.modeLabel(mode))}</b> · <a href="#" data-a="aiCfg">${t('cambiar')}</a></p>
         <div class="row end"><button class="btn" data-a="aiManual">${t('Modo manual')}</button>${mode !== 'manual' ? `<button class="btn pri" data-a="aiGo">✦ ${t('Generar')}</button>` : ''}</div>`;
     } else if (A.stage === 'run') {
@@ -509,7 +532,8 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
       if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(() => U.toast(t('Prompt copiado')), () => { if (!ok) U.toast(t('Seleccione el texto y cópielo con Ctrl+C')); }); else U.toast(ok ? t('Prompt copiado') : t('Seleccione el texto y cópielo con Ctrl+C')); },
     aiParse: () => { const A = AI.cur; try { finish(parseJSON(A.paste)); } catch (e) { A.stage = 'error'; A.err = errMsg(e); A.text = A.paste; draw(); } },
     aiItem: (d, el) => { AI.cur.res.items[+d.i].on = el.checked; },
-    aiTarget: (d, el) => { AI.cur.target = el.value; },
+    aiTarget: (d, el) => { AI.cur.target = el.value; draw(); },
+    aiMerge: (d, el) => { AI.cur.merge = el.checked; },
     aiFile: async (d, el) => { const f = el.files && el.files[0]; if (!f) return; U.toast(t('Leyendo {n}…', { n: f.name }));
       try { const txt = await readFile(f); AI.cur.input = txt; draw(); U.toast(t('{n} caracteres cargados', { n: txt.length.toLocaleString() })); } catch (e) { U.toast(t('No se pudo leer el archivo. Copie y pegue el texto.')); } },
     aiApply: () => {

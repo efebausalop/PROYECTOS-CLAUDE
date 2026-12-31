@@ -235,7 +235,7 @@
       });
     }
     o.prep.assumptions.filter(a => a.status === 'INVALID').forEach(a => it.push(['bad', 'prep', a.id + ' ' + t('INVÁLIDO') + ' → ' + a.fail]));
-    o.inputs.est.filter(x => /^Not/.test(x.status)).forEach(x => it.push(['warn', 'inputs', x.fn + ': ' + x.status + '.']));
+    o.inputs.est.filter(x => /^Not/.test(x.status)).forEach(x => it.push(['warn', 'inputs', x.fn + ': ' + t(x.status === 'Not supportable' ? 'No sostenible' : 'No sostenible sin reabastecimiento') + '.']));
     o.reg.ccir.filter(x => x.type === 'PIR' && !x.nai).forEach(x => it.push(['warn', 'reg', t('{i} sin NAI que lo responda.', { i: x.id })]));
     o.reg.dp.filter(d => !d.ccir).forEach(d => it.push(['warn', 'reg', t('{i} sin CCIR vinculado.', { i: d.id })]));
     o.reg.hpt.filter(x => !x.tai).forEach(x => it.push(['info', 'reg', t('{i} sin TAI.', { i: x.id })]));
