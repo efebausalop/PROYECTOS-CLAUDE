@@ -193,6 +193,8 @@ const REL_SYN = [[/\bopcom\b|mando operativo|operational command/, 'opcom'], [/\
   [/agregad|attach|^att\b/, 'att'], [/organic|organica|^org\b/, 'org'], [/en apoyo|apoyo a|support/, 'spt']];
 /* «Segregada de 2.º BIM» → «2.º BIM» (unidad de origen) */
 function relFrom(v) { const m = String(v == null ? '' : v).match(/segregad[ao]s?\s+(?:de(?:l)?|from)\s+(.+)$/i); return m ? m[1].trim() : ''; }
+/* S-7: «Segregada al Grupo Z» / «segregada a la Cía. X» → destino */
+function relTo(v) { const m = String(v == null ? '' : v).match(/segregad[ao]s?\s+(?:a\s+l[ao]s?|al|a|to)\s+(.+)$/i); return m ? m[1].trim() : ''; }
 function normRel(v) { const s = nrm(v); if (!s) return null; if (REL.some(x => x[0] === s)) return s; for (const [rx, key] of REL_SYN) if (rx.test(s)) return key; return null; }
 
 const MKEYS = ['critical','belt','box','avenue'];
@@ -263,5 +265,5 @@ function sym(u, w){
 const FRMAP = {}; FR_CAT.forEach(g => g.items.forEach(i => { FRMAP[i[0]] = i[1]; }));
 
 global.WGCat = { FR_CAT, FR_BASIS, FRMAP, MISSIONS, DMG_BP, DMG, HIST_RATIOS, PLAN_M, TYPES, DIM, ECHO, ECH_ALL, ECHL, ECHM, COMP, REL, RELS, MKEYS, RESULTS, RSCORE, ADJ, CONTEST, sym,
-  nrm, normEch, normType, normSide, normComp, normRel , relFrom};
+  nrm, normEch, normType, normSide, normComp, normRel , relFrom, relTo};
 })(typeof window !== 'undefined' ? window : globalThis);

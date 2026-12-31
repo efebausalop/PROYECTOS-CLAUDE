@@ -161,7 +161,9 @@
       const rel = C.normRel(r.rel) || ''; if (has(r.rel) && !rel) W('relación de mando «{s}» no reconocida', { s: r.rel });
       const num = v => parseFloat(String(v).replace(',', '.'));
       const relFrom = rel === 'seg' ? (C.relFrom(r.rel) || String(r.relFrom || r.from || '').trim()) : '';
-      const u = { id, p: has(r.p) ? String(r.p).trim() : null, side, name, type, ech, comp, rel, relFrom, pers: String(r.pers || ''), equip: String(r.equip || ''), role: String(r.role || ''),
+      const relTo = rel === 'seg' ? (C.relTo(r.rel) || String(r.relTo || r.to || '').trim()) : ''; /* S-7 */
+      if (rel === 'seg' && !relFrom && !relTo && /segregad[ao]s?\s+\S/i.test(String(r.rel))) W('relación «{s}»: no se ha podido leer el origen ni el destino', { s: r.rel });
+      const u = { id, p: has(r.p) ? String(r.p).trim() : null, side, name, type, ech, comp, rel, relFrom, relTo, pers: String(r.pers || ''), equip: String(r.equip || ''), role: String(r.role || ''),
         frT: '', frQ: has(r.frQ) ? (num(r.frQ) || 1) : 1, frFE: has(r.frFE) ? (num(r.frFE) || 0) : 0, cp: has(r.cp) ? Math.max(0, Math.min(100, isNaN(num(r.cp)) ? 100 : num(r.cp))) : 100, loc: String(r.loc || '') };
       /* F.E.: número → personalizado; tipo del catálogo (exacto o sin distinguir mayúsculas); tipo desconocido con valor → personalizado */
       const fe = has(r.fe) ? String(r.fe).trim() : '', fT = has(r.frT) ? String(r.frT).trim() : '';
@@ -254,6 +256,7 @@
     const keep = xs.filter(x => !pick(x)); xs.length = 0; keep.forEach(x => xs.push(x));
     if (kind === 'turns') { o.coas.forEach(c => ids.forEach(id => { delete c.plan[id]; })); o.ecoas.forEach(e => [e.plan || {}].concat((e.pairs || []).map(p => p.plan || {})).forEach(pl => ids.forEach(id => { delete pl[id]; })));
       Object.values(o.games || {}).forEach(g => ids.forEach(id => { delete g.turns[id]; })); if (ids.has(o.ui.planTurn)) o.ui.planTurn = o.turns[0] ? o.turns[0].id : ''; o.ui.wgTurn = 0; }
+    if (kind === 'phases') { o.turns.forEach(x => { if (ids.has(x.phase)) x.phase = ''; }); o.ces.forEach(x => { if (ids.has(x.step)) x.step = ''; }); }
     if (kind === 'ces') { o.turns.forEach(x => { if (ids.has(x.ce)) x.ce = ''; }); o.prep.ceSel = o.prep.ceSel.filter(id => !ids.has(id)); }
     if (kind === 'coas' || kind === 'ecoas') { const j = kind === 'coas' ? 0 : 1; Object.keys(o.games || {}).forEach(k => { if (ids.has(k.split('|')[j])) delete o.games[k]; });
       if (kind === 'coas' && ids.has(o.prep.coa)) o.prep.coa = o.coas[0] ? o.coas[0].id : ''; if (kind === 'ecoas' && ids.has(o.prep.acoa)) o.prep.acoa = o.ecoas[0] ? o.ecoas[0].id : ''; }

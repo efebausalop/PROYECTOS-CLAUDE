@@ -1249,3 +1249,9 @@ Object.assign(window.WGI18N.en, {
 "Elija qué retirar de la plantilla. Lo que está en uso viene desmarcado. Se limpian también las referencias de lo retirado en planes y confrontaciones.": "Choose what to remove from the template. Items in use come unticked. References to removed items in plans and wargames are cleared too.",
 "entidad enemiga «{s}» no está en el ORBAT rojo": "enemy unit “{s}” is not in the red ORBAT"
 });
+Object.assign(window.WGI18N.en, {
+"relación «{s}»: no se ha podido leer el origen ni el destino": "relationship “{s}”: neither origin nor destination could be read",
+"Segregada a (unidad de destino)": "Detached to (receiving unit)", "p. ej. Grupo Z": "e.g. Group Z",
+"Fase del turno": "Phase of the turn", "fase": "phase", "por el evento crítico": "from the critical event", "por el tiempo": "from the time", "fase sin vincular": "phase not linked", "fase (auto)": "phase (auto)",
+"{n} agrupaciones": "{n} groupings", "unidad azul «{s}» no está en el ORBAT": "blue unit “{s}” is not in the ORBAT", "«{s}» no tiene F.E.: no suma en el cálculo": "“{s}” has no F.E.: it adds nothing to the calculation"
+});

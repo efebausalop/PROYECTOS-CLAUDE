@@ -59,10 +59,10 @@
       /* F-4: despliegues propios por pareja; sólo se conservan los de COA que existen */
       e.pairs = (Array.isArray(e.pairs) ? e.pairs : []).filter(p => p && op.coas.some(c => c.id === p.coa)); e.pairs.forEach(p => { p.plan = p.plan || {}; }); });
     op.orbat = op.orbat || []; op.ces = op.ces || [];
-    op.orbat.forEach(u => { if (u.comp == null) u.comp = ''; if (u.rel == null) u.rel = ''; if (u.relFrom == null) u.relFrom = ''; }); /* componente y relación de mando (v0.3.2) */
+    op.orbat.forEach(u => { if (u.comp == null) u.comp = ''; if (u.rel == null) u.rel = ''; if (u.relFrom == null) u.relFrom = ''; if (u.relTo == null) u.relTo = ''; }); /* componente y relación de mando (v0.3.2) */
     op.ces.forEach(c => { if (!c.r || typeof c.r !== 'object') c.r = {}; });
     op.prep = Object.assign({ coa: '', acoa: '', technique: '', initiative: 'red', methods: { critical: true, belt: true, box: true, avenue: true }, ceSel: [], dpSel: [], recording: '', adjMethod: '', timeline: '', positions: [], assumptions: [], notes: '' }, op.prep || {});
-    op.turns = op.turns || []; op.turns.forEach(t => { if (t.sim == null) t.sim = true; });
+    op.turns = op.turns || []; op.turns.forEach(t => { if (t.sim == null) t.sim = true; if (t.phase == null) t.phase = ''; }); /* S-4: fase elegida en el turno */
     op.games = op.games || {};
     Object.keys(op.games).forEach(k => { op.games[k] = Object.assign(newGame(), op.games[k]); });
     op.reg = Object.assign({ nai: [], tai: [], hpt: [], hvt: [], dp: [], ccir: [] }, op.reg || {});
@@ -137,12 +137,22 @@
   /* Lista de identificadores escrita en un campo de texto («NAI-1, NAI-2», «NAI-1; NAI-3», «NAI-1 y NAI-2»). */
   function idList(v) { return String(v == null ? '' : v).split(/\s*[,;]\s*|\s+(?:y|e|and)\s+/).map(x => x.trim()).filter(Boolean); }
 
-  /* F-7: fase de un turno — la del paso de su evento crítico o, si no, la de mayor solape de tiempo («H → H+12»). */
-  function phaseOfTurn(op, turn) {
-    if (!turn) return null; const ce = (op.ces || []).find(c => c.id === turn.ce), byCe = ce && (op.phases || []).find(p => p.id === ce.step); if (byCe) return byCe;
-    const TM = global.WGTime; if (!TM) return null; const w = TM.parse(String(turn.time || ''), { dayEnd: 'inclusive', hHour: 0 }); if (!w || !w.ok) return null;
-    let best = null, bo = 0; (op.phases || []).forEach(p => { const pw = TM.parse(String(p.t || ''), { dayEnd: 'inclusive', hHour: 0 }); if (!pw || !pw.ok) return; const ov = TM.overlap(w.t0, w.t1, pw.t0, pw.t1); if (ov > bo) { bo = ov; best = p; } });
-    return best;
+  /* F-7 / S-4: fase de un turno. Por orden: la elegida en el turno; la del paso de su evento crítico; la de mayor solape
+     de tiempo, sólo si los dos extremos de la fase se leen como hora («H → H+12», «D-3 → D-1») y no hay empate. */
+  function clearSpan(TM, txt) {
+    const sides = String(txt || '').split(/\s*(?:→|->|–>|=>)\s*/); if (sides.length !== 2) return null;
+    const a = TM.parse(sides[0], { hHour: 0 }), b = TM.parse(sides[1], { hHour: 0 }); if (!a.ok || !b.ok) return null;
+    const w = TM.parse(String(txt), { dayEnd: 'inclusive', hHour: 0 }); return w && w.ok && w.t1 > w.t0 ? w : null;
   }
-  global.WGModel = { phaseOfTurn, clone, newGame, blankOp, ensure, gameKey, game, migrateV2, isV2, idList };
+  function phaseInfo(op, turn) {
+    if (!turn) return null; const P = op.phases || [];
+    const own = turn.phase && P.find(p => p.id === turn.phase); if (own) return { ph: own, by: 'turno' };
+    const ce = (op.ces || []).find(c => c.id === turn.ce), byCe = ce && P.find(p => p.id === ce.step); if (byCe) return { ph: byCe, by: 'evento' };
+    const TM = global.WGTime; if (!TM) return null; const w = TM.parse(String(turn.time || ''), { dayEnd: 'inclusive', hHour: 0 }); if (!w || !w.ok) return null;
+    const ov = P.map(p => { const pw = clearSpan(TM, p.t); return { p, v: pw ? TM.overlap(w.t0, w.t1, pw.t0, pw.t1) : 0 }; }).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+    if (!ov.length || (ov[1] && Math.abs(ov[1].v - ov[0].v) < 1e-9)) return null;
+    return { ph: ov[0].p, by: 'tiempo' };
+  }
+  function phaseOfTurn(op, turn) { const x = phaseInfo(op, turn); return x ? x.ph : null; }
+  global.WGModel = { phaseOfTurn, phaseInfo, clone, newGame, blankOp, ensure, gameKey, game, migrateV2, isV2, idList };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -57,4 +57,26 @@ module.exports = async (ctx, assert) => {
     assert.ok(!P.turns[0].byCond); assert.ok(P.turns[1].byCond); assert.equal(P.turns[1].suggested, 'SUCCESS');
     assert.equal(P.turns[2].suggested, '', 'pendiente: sin sugerencia'); assert.ok(!P.turns[2].byCond);
   });
+
+  ctx.test('S-7: «Segregada al Grupo Z» guarda el destino; sin origen ni destino legibles, avisa', () => {
+    assert.equal(C.relTo('Segregada al Grupo Z'), 'Grupo Z'); assert.equal(C.relTo('segregada a la Cía. X'), 'Cía. X'); assert.equal(C.relTo('Segregada de 2.º BIM'), '');
+    const N = TP.normOrbat([{ id: 'X', side: 'B', name: 'Cía. X', rel: 'Segregada al Grupo Z' }, { id: 'Y', side: 'B', name: 'Cía. Y', rel: 'Segregada de 2.º BIM ficticio' },
+      { id: 'Z', side: 'B', name: 'Cía. Z', rel: 'Segregada por orden del mando' }], C);
+    assert.deepStrictEqual(N.units.map(u => [u.rel, u.relFrom, u.relTo]), [['seg', '', 'Grupo Z'], ['seg', '2.º BIM ficticio', ''], ['seg', '', '']]);
+    assert.equal(N.warn.length, 1); assert.ok(/Cía\. Z/.test(N.warn[0]));
+  });
+
+  ctx.test('S-4: la fase del turno: la elegida en el turno, la del evento crítico o, sólo con tiempos claros y sin empate, la del tiempo', () => {
+    ctx.need('WGTime'); const op = W.blankOp('Prueba S-4');
+    op.phases = [{ id: 'F1', n: 'Conformación', t: 'Recepción de la orden → D' }, { id: 'F2', n: 'Acción', t: 'D, hora H → objetivos alcanzados' }];
+    op.ces = [{ id: 'CE1', title: 'Desembarco', step: '', dc: '', dp: '', ccir: '', r: {}, cr: '' }]; W.ensure(op);
+    const tr = { id: 't1', time: 'H → H+2', ce: 'CE1', phase: '' };
+    assert.equal(W.phaseInfo(op, tr), null, 'fases definidas por acontecimientos: no se deduce');
+    tr.phase = 'F2'; assert.deepStrictEqual([W.phaseInfo(op, tr).ph.id, W.phaseInfo(op, tr).by], ['F2', 'turno']);
+    tr.phase = ''; op.ces[0].step = 'F2'; assert.equal(W.phaseInfo(op, tr).by, 'evento');
+    /* tiempos claros: se deduce; empate exacto: no */
+    op.ces[0].step = ''; op.phases = [{ id: 'A', t: 'H-6 → H' }, { id: 'B', t: 'H → H+12' }]; W.ensure(op);
+    assert.equal(W.phaseInfo(op, { time: 'H+1 → H+4' }).ph.id, 'B');
+    op.phases = [{ id: 'A', t: 'H → H+12' }, { id: 'B', t: 'H → H+12' }]; W.ensure(op); assert.equal(W.phaseInfo(op, { time: 'H+1 → H+4' }), null);
+  });
 };

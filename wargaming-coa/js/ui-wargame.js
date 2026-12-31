@@ -107,9 +107,13 @@
   }
 
   /* F-7: relación de apoyo de la fase del turno */
-  function supLine(o, tt, um) { const ph = W.phaseOfTurn(o, tt); if (!ph || (!ph.supported && !(ph.supporting || []).length)) return '';
+  function supLine(o, tt, um) { const I = W.phaseInfo(o, tt), ph = I && I.ph, i = o.turns.indexOf(tt);
+    /* S-4: la fase se elige en el propio turno; si no, se deduce del evento crítico o, con tiempos claros, del tiempo */
+    const auto = ph && I.by !== 'turno' ? '— ' + t('fase') + ': ' + (ph.n || ph.id) + ' (' + t(I.by === 'evento' ? 'por el evento crítico' : 'por el tiempo') + ') —' : '— ' + t('fase sin vincular') + ' —';
+    const sel = i < 0 ? '' : ' <span class="phsel">' + fSel('turns.' + i + '.phase', [['', auto]].concat(o.phases.map(p => [p.id, p.id + ' · ' + (p.n || '')])), 'self', 'aria-label="' + t('Fase del turno') + '"') + '</span>';
+    if (!ph || (!ph.supported && !(ph.supporting || []).length)) return ' ·' + sel;
     const nm = id => esc(um[id] ? U.uname(um[id]) : id);
-    return ` · <span class="tag info">${esc(ph.n || ph.id)}</span> ${t('Apoyado')}: <b>${ph.supported ? nm(ph.supported) : '—'}</b>${(ph.supporting || []).length ? ' · ' + t('Apoyan') + ': ' + ph.supporting.map(nm).join(', ') : ''}`; }
+    return ` ·${sel} ${t('Apoyado')}: <b>${ph.supported ? nm(ph.supported) : '—'}</b>${(ph.supporting || []).length ? ' · ' + t('Apoyan') + ': ' + ph.supporting.map(nm).join(', ') : ''}`; }
   function engCard(o, g, tt, r, m, umap) {
     const c = r.calc, x = r.x, en = x.eng, gt = gturn(g, tt.id), ov = (gt.ovr && gt.ovr[en.id]) || {};
     const sec = (o.sectors.find(s => s.id === en.sector) || {}).name || en.sector;
@@ -120,7 +124,7 @@
       <div class="legend">${C.RESULTS.filter(z => m.p[z] > 0.005).map(z => `<span><i class="res-${U.resCls(z)}"></i>${esc(U.resL(z))} <b class="num">${pct(m.p[z])}</b></span>`).join('')}</div>` : '';
     return `<div class="adj ${en.me ? 'me' : ''}">
       <div class="row between"><div class="row"><b>${esc(en.label || t('Enfrentamiento'))}</b><span class="tag">${esc(sec)}</span>${en.me ? '<span class="tag info">ME</span>' : ''}</div>${U.resTag(r.adj.outcome, r.adj.manual ? t('árbitro') : '')}</div>
-      <div class="small muted">${x.blue.map(b => esc(U.uname(umap[b.u])) + (+b.pct !== 100 && b.pct !== '' && b.pct != null ? ' (' + b.pct + ' %)' : '')).join(', ') || '—'} <b>vs</b> ${x.red.map(b => esc(U.uname(umap[b.u])) + (+b.pct !== 100 && b.pct != null ? ' (' + b.pct + ' %)' : '')).join(', ') || t('sin fuerzas rojas en contacto')}</div>
+      <div class="small muted">${U.blueList(o.coas.find(c => c.id === o.prep.coa), x.blue, umap) || '—'} <b>vs</b> ${x.red.map(b => esc(U.uname(umap[b.u])) + (+b.pct !== 100 && b.pct != null ? ' (' + b.pct + ' %)' : '')).join(', ') || t('sin fuerzas rojas en contacto')}</div>
       ${r.adj.cond ? `<div class="hint gold"><b>${esc(t(c.taskLabel))}</b>${en.cond && en.cond.what ? ': ' + esc(en.cond.what) : ''}${en.cond && en.cond.ent && umap[en.cond.ent] ? ' · ' + esc(U.uname(umap[en.cond.ent])) : ''}${en.cond && en.cond.where ? ' · ' + esc(en.cond.where) : ''}${en.cond && en.cond.win ? ' · ' + esc(en.cond.win) : ''}
         <div class="row"><label class="fl nm">${t('Cometido cumplido (decide el árbitro)')}</label>${fSel(pfx + '.cv.' + en.id, [['', '— ' + t('pendiente') + ' —'], ['SI', t('Cumplido')], ['PARCIAL', t('En parte')], ['NO', t('No cumplido')]], 'self', '', 'g')}</div>
         <p class="small muted">${t('El ratio y las bajas de abajo son información: no deciden el resultado ni entran en P(éxito).')}</p></div>` : ''}
@@ -148,7 +152,7 @@
     const m = E.unitMap(o), dp = o.reg.dp.find(d => d.id === gt.dp), cc = o.reg.ccir.find(x => x.id === gt.ccir), gp = 'turns.' + tt.id;
     return `<article class="turn" id="turn-${esc(tt.id)}">
       <div class="th"><input class="lb" data-b="turns.${i}.label" value="${esc(tt.label)}" aria-label="${t('Etiqueta')}"><input class="tt" data-b="turns.${i}.title" value="${esc(tt.title)}" aria-label="${t('Título')}"><input class="tm" data-b="turns.${i}.time" value="${esc(tt.time)}" aria-label="${t('Tiempo')}">
-        ${fSel('turns.' + i + '.ce', O.ce(), 'self', 'aria-label="' + t('Evento crítico') + '"')}${fSel('turns.' + i + '.m', C.MKEYS.map(k => [k, t(U.METHODS[k].l)]), 'self')}
+        ${fSel('turns.' + i + '.ce', O.ce(), 'self', 'aria-label="' + t('Evento crítico') + '"')}${fSel('turns.' + i + '.phase', [['', '— ' + t('fase (auto)') + ' —']].concat(o.phases.map(p => [p.id, p.id + ' · ' + (p.n || '')])), 'self', 'aria-label="' + t('Fase del turno') + '"')}${fSel('turns.' + i + '.m', C.MKEYS.map(k => [k, t(U.METHODS[k].l)]), 'self')}
         <label class="chk inv"><input type="checkbox" data-b="turns.${i}.sim" data-re="self"${tt.sim !== false ? ' checked' : ''}><span>${t('Encadena')}</span></label>
         <button class="tbtn" data-a="mvturn" data-i="${i}" data-d="-1" aria-label="${t('Subir')}">↑</button><button class="tbtn" data-a="mvturn" data-i="${i}" data-d="1" aria-label="${t('Bajar')}">↓</button><button class="tbtn" data-a="delturn" data-i="${i}" aria-label="${t('Eliminar turno')}">✕</button></div>
       ${ce ? `<div class="ceband"><b>${esc(ce.id)}</b> ${esc(ce.title)} · <span class="tag info">${esc(ce.dc)}</span></div>` : ''}

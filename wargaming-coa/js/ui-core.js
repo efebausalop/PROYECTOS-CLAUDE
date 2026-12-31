@@ -44,6 +44,14 @@
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const short = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
   const pct = (x, d) => E.fmtPct(x, d); /* R-6 */
+  /* S-6: unidades azules de un enfrentamiento, con las agrupaciones por su nombre: «Agrupación Norte (Cía. X, Cía. Y 45 %)» */
+  U.blueList = (coa, blue, umap) => {
+    const org = (coa && coa.org) || [], out = [], grp = {};
+    const p = v => (v === '' || v == null || +v === 100 ? '' : Math.round(+v * 10) / 10 + ' %');
+    (blue || []).forEach(b => { if (!b.g) { out.push(b); return; } if (!grp[b.g]) { grp[b.g] = []; out.push(grp[b.g]); } grp[b.g].push(b); });
+    return out.map(x => { if (!Array.isArray(x)) return esc(uname(umap[x.u]) || x.u) + (p(x.pct) ? ' (' + p(x.pct) + ')' : '');
+      const g = org.find(z => z.id === x[0].g); return `<b>${esc(g ? g.name : x[0].g)}</b> (${x.map(b => esc(uname(umap[b.u]) || b.u) + (p(b.pct) ? ' ' + p(b.pct) : '')).join(', ')})`; }).join(', ');
+  };
   /* S-2: lo que P(éxito) deja fuera (cometidos con condición) y si se puede dar */
   U.condInfo = (o, key, a) => {
     const T = E.condTally(a, W.game(o, key)); if (!T.n) return { n: 0, meOut: false, txt: '' };
