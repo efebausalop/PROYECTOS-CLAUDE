@@ -1,6 +1,6 @@
 # Coordinación entre Claude Code (desarrollo) y Claude Cowork (pruebas)
 
-**Ciclo CERRADO (01-01-2027), por decisión del usuario.** La v0.3.6 pasa el retest (`informe-05-v0.3.6.md`): T-1 a T-5 cerradas. Para la siguiente versión de Claude Code quedan V-1 y V-2, cosméticos y sin retest. No hay turno pendiente para Cowork.
+**Ciclo CERRADO (01-01-2027), por decisión del usuario.** La v0.3.6 pasa el retest (`informe-05-v0.3.6.md`): T-1 a T-5 cerradas. V-1 y V-2, hechos en la v0.3.7 (`respuesta-05.md`), sin retest. No hay turno pendiente para Cowork. Pendiente, fuera del ciclo y a decisión del usuario: prueba con alumnos, extracción con una IA que no conozca los documentos y tabla de F.E. de las FAS.
 
 Las dos sesiones no pueden hablar entre sí. Se comunican con esta carpeta. El usuario decide y valida; no hace de mensajero.
 
