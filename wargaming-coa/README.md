@@ -1,4 +1,4 @@
-# TACTICAL PLANNING WARGAME ENGINE — v0.3.6
+# TACTICAL PLANNING WARGAME ENGINE — v0.3.7
 
 <img src="img/sello-256.webp" alt="Sello del Departamento de Guerra Anfibia" width="128">
 
@@ -8,6 +8,11 @@ Departamento de Guerra Anfibia · EIMGAF. Manual de instrucciones: [docs/Manual_
 
 
 Herramienta para el **Paso 4 del planeamiento OTAN (AJP-5(A) / APP-28(B) Anexo D)**: confrontación de las líneas de acción propias (**BLUE COA**) con las del adversario obtenidas en el IPOE (**RED COA / ECOA**).
+
+## Novedades de la v0.3.7
+
+- **Leyenda de la matriz** con el ámbar y el rojo de los cometidos con condición del esfuerzo principal, útil en la hoja impresa.
+- La explicación del color al pasar el ratón sólo sale cuando es el cometido lo que ha cambiado el color.
 
 ## Novedades de la v0.3.6
 

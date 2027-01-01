@@ -38,8 +38,6 @@
     catch (e) { storageOK = false; setSS('⚠ ' + t('Almacenamiento bloqueado — use Exportar'), true); }
     U.renderNav(); U.renderAssist();
   }
-  /* T-1: color de una celda de P(éxito), limitado por los cometidos con condición del esfuerzo principal (el peor de los dos) */
-  U.heatCap = (p, cap) => { const h = p >= 0.7 ? 'h-ok' : p >= 0.4 ? 'h-warn' : 'h-bad'; return cap === 'bad' ? 'h-bad' : cap === 'warn' && h === 'h-ok' ? 'h-warn' : h; };
   function setSS(txt, err) { const e = $('saveState'); if (e) { e.textContent = txt; e.className = err ? 'err' : ''; } }
 
   const $ = id => document.getElementById(id);

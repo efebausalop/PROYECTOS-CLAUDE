@@ -1280,7 +1280,8 @@ Object.assign(window.WGI18N.en, {
 "sin contar {n} cometido con condición": "excluding {n} task with a condition",
 "¿Eliminar {n} unidad, incluidas las subordinadas?": "Delete {n} unit, including subordinates?", "¿Eliminar {n} unidades, incluidas las subordinadas?": "Delete {n} units, including subordinates?",
 "Fuerzas rojas sin oposición en {n} sector": "Unopposed red forces in {n} sector", "Fuerzas rojas sin oposición en {n} sectores": "Unopposed red forces in {n} sectors",
-"cumplidos": "achieved", "no cumplidos": "not achieved", "pendientes": "pending"
+"cumplidos": "achieved", "no cumplidos": "not achieved", "pendientes": "pending",
+"Ámbar o rojo también si el esfuerzo principal tiene un cometido con condición pendiente o en parte (ámbar) o no cumplido (rojo).": "Amber or red also if the main effort has a task with a condition that is pending or partly achieved (amber) or not achieved (red)."
 });
 /* T-3: concordancia de número. Clave = texto con {n} tal como se llama a t(); valor = [singular, plural]
    (null: el plural es la propia clave). t() elige por {n} y traduce la forma elegida. */

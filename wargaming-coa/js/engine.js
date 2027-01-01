@@ -361,6 +361,12 @@
     out.cap = out.meNO ? 'bad' : out.meOpen ? 'warn' : '';
     return out;
   }
+  /* T-1 y V-1: color de una celda de P(éxito) ('ok', 'warn' o 'bad'): el peor entre el del porcentaje y el de los cometidos
+     con condición del esfuerzo principal (cap). byCond = el cometido ha cambiado el color; sólo entonces se explica. */
+  function heatLevel(p, cap) {
+    const R = { ok: 0, warn: 1, bad: 2 }, base = p >= 0.7 ? 'ok' : p >= 0.4 ? 'warn' : 'bad', c = R[cap] ? cap : 'ok';
+    const lvl = R[c] > R[base] ? c : base; return { lvl, byCond: lvl !== base };
+  }
   function analyseAll(op, cfg) {
     const out = {};
     op.coas.forEach(c => op.ecoas.forEach(e => { out[c.id + '|' + e.id] = monteCarlo(op, c, e, cfg); }));
@@ -376,5 +382,5 @@
   }
 
   global.WGEngine = { OUT, NC, RANK, DEFAULT_CONFIG, fmtR, dmgAt, unitFE, unitMap, initialStr, outcomeOf, modFactor,
-    activeTurns, simTurns, redPair, redPlan, fxOutcome, FX, buildEngagements, evalEngagement, applyLosses, runPath, monteCarlo, analyseAll, rollEngagement, mulberry32 , CV, expandBlue, orgCheck, feAssumed, feAnalog, fmtPct, condTally};
+    activeTurns, simTurns, redPair, redPlan, fxOutcome, FX, buildEngagements, evalEngagement, applyLosses, runPath, monteCarlo, analyseAll, rollEngagement, mulberry32 , CV, expandBlue, orgCheck, feAssumed, feAnalog, fmtPct, condTally, heatLevel};
 })(typeof window !== 'undefined' ? window : globalThis);
