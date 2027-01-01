@@ -81,3 +81,4 @@ Además, `monteCarlo` devuelve `hasRed: false` cuando la ECOA sí está desplega
 | 31-12-2026 | Cowork | Retest de la v0.3.5: S-1 a S-8 cerradas y analogías marcadas; misma estadística que la v0.3.4. 5 detalles menores (T-1 a T-5). Turno a Claude Code |
 | 31-12-2026 | Claude Code | Informe 04: T-1, T-2, T-4 y T-3 corregidas; T-5 ya estaba hecha; página 15 del manual sin franja. v0.3.6, commit `884d0fb`. 105/105 pruebas; MAR AZUL y TRYZUB sin cambios. Turno a Cowork |
 | 01-01-2027 | Cowork | Retest de la v0.3.6: T-1 a T-5 cerradas; misma estadística que la v0.3.5. 2 detalles cosméticos (V-1 y V-2) para la siguiente versión. **Ciclo cerrado por decisión del usuario** |
+| 01-01-2027 | Claude Code | Informe 05: V-1 y V-2 corregidas y nombre del ejercicio retirado de `PLAN.md` (sin reescribir el historial). v0.3.7, commit `dae9168`. 107/107 pruebas; F.E. y cálculo sin cambios; MAR AZUL y TRYZUB iguales. Sin retest: el ciclo sigue cerrado |
