@@ -186,6 +186,19 @@
     { id: 'brief', ic: '▣', l: 'Exposición al comandante' },
     { id: 'data', ic: 'ƒ', l: 'Datos y método' }
   ];
+  /* Modo sencillo (por defecto): los pasos del recorrido, como en la página 2 del manual, y el resto en «Más herramientas».
+     El modo completo es la barra de siempre. No cambia ningún dato ni el cálculo. */
+  const STEPS = ['inputs', 'orbat', 'prep', 'plans', 'wargame', 'results', 'brief'];
+  const SIMPLE_TOP = ['ai'];
+  U.STEPS = STEPS;
+  U.simple = () => !store || store.simple !== false;
+  function navBtn(n, rk, bd, ic) {
+    return `<button class="nav ${store.sec === n.id ? 'on' : ''}${rk.has(n.id) ? ' rk' : ''}" data-a="go" data-t="${n.id}" title="${esc(t(n.l))}"><span class="ic">${ic || n.ic}</span><span class="l">${t(n.l)}</span>${bd[n.id] || ''}</button>`;
+  }
+  function modeSeg() {
+    const s = U.simple();
+    return `<div class="modeseg" role="group" aria-label="${esc(t('Modo de la barra'))}"><button class="tbtn" data-a="uiMode" data-m="simple" aria-pressed="${s}" title="${esc(t('Sólo los pasos del recorrido'))}">${t('Sencillo')}</button><button class="tbtn" data-a="uiMode" data-m="full" aria-pressed="${!s}" title="${esc(t('Todas las secciones'))}">${t('Completo')}</button></div>`;
+  }
   U.renderNav = function () {
     const o = op(), act = E.activeTurns(o), g = W.game(o, null, false) || { turns: {} };
     const adj = act.filter(x => g.turns[x.id] && g.turns[x.id].res).length, pr = U.prepReadiness ? U.prepReadiness().pct : 0;
@@ -197,8 +210,16 @@
       reg: `<span class="bd">${regN}</span>`
     };
     const rl = U.role && U.role(), rk = new Set(rl ? rl.go : []);
-    $('side').innerHTML = NAV.map(n => n.g ? `<div class="grp">${t(n.g)}</div>` :
-      `<button class="nav ${store.sec === n.id ? 'on' : ''}${rk.has(n.id) ? ' rk' : ''}" data-a="go" data-t="${n.id}" title="${esc(t(n.l))}"><span class="ic">${n.ic}</span><span class="l">${t(n.l)}</span>${bd[n.id] || ''}</button>`).join('') +
+    let body;
+    if (U.simple()) {
+      const items = NAV.filter(n => n.id), byId = id => items.find(n => n.id === id);
+      const adv = items.filter(n => !STEPS.includes(n.id) && !SIMPLE_TOP.includes(n.id)), open = !!store.navAdv || adv.some(n => n.id === store.sec);
+      body = SIMPLE_TOP.map(id => navBtn(byId(id), rk, bd)).join('') + `<div class="grp">${t('Pasos')}</div>` +
+        STEPS.map((id, i) => navBtn(byId(id), rk, bd, String(i + 1))).join('') +
+        `<button class="grp-btn${adv.some(n => rk.has(n.id)) ? ' rk' : ''}" data-a="navAdv" aria-expanded="${open}"><span>${t('Más herramientas')} (${adv.length})</span><span aria-hidden="true">${open ? '▾' : '▸'}</span></button>` +
+        (open ? adv.map(n => navBtn(n, rk, bd)).join('') : '');
+    } else body = NAV.map(n => n.g ? `<div class="grp">${t(n.g)}</div>` : navBtn(n, rk, bd)).join('');
+    $('side').innerHTML = modeSeg() + body +
       `<div class="foot">${t('APP-28(B) Anexo D · AJP-5(A). Se guarda en este navegador; use Exportar para conservar o compartir.')}</div>`;
   };
   U.go = function (id) { store.sec = id; U.render(); window.scrollTo(0, 0); save(); };
@@ -223,11 +244,19 @@
     renderHeader();
     const y = window.scrollY;
     const f = U.R[store.sec] || U.R.inputs;
-    $('main').innerHTML = f();
+    $('main').innerHTML = f() + stepNav();
     window.scrollTo(0, y);
     U.renderNav(); U.renderAssist();
     if (U.after[store.sec]) U.after[store.sec]();
   };
+  /* Modo sencillo: «Siguiente paso» al pie de cada paso del recorrido */
+  function stepNav() {
+    const i = STEPS.indexOf(store.sec); if (!U.simple() || i < 0) return '';
+    const lab = k => (i + k + 1) + ' · ' + t((NAV.find(n => n.id === STEPS[i + k]) || {}).l || '');
+    return `<nav class="stepnav" aria-label="${esc(t('Pasos del recorrido'))}"><span class="small muted">${t('Paso {i} de {n}', { i: i + 1, n: STEPS.length })}</span>
+      <div class="row">${i > 0 ? `<button class="btn" data-a="go" data-t="${STEPS[i - 1]}">← ${esc(lab(-1))}</button>` : ''}
+      ${i < STEPS.length - 1 ? `<button class="btn pri" data-a="go" data-t="${STEPS[i + 1]}">${t('Siguiente paso')}: ${esc(lab(1))} →</button>` : `<span class="small">${t('Último paso. Use «Exportar» para guardar o compartir la operación.')}</span>`}</div></nav>`;
+  }
   U.after = {};
   U.rerender = U.render;
 
@@ -289,6 +318,9 @@
     go: d => U.go(d.t),
     lang: d => { store.lang = d.lang; save(true); U.render(); },
     assist: () => { store.assist = !store.assist; save(); U.render(); },
+    uiMode: d => { store.simple = d.m !== 'full'; save(true); U.render(); },
+    navAdv: () => { store.navAdv = !store.navAdv; save(); U.renderNav(); },
+    assistAll: () => { store.assistAll = !store.assistAll; save(); U.renderAssist(); },
     mclose: () => closeModal(),
     myes: () => { const f = pendingConfirm; closeModal(); if (f) f(); },
     uitab: d => { op().ui[d.k] = d.t; save(); U.render(); },

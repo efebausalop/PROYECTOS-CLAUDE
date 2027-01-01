@@ -32,8 +32,8 @@ p { margin: 0 0 6px; }
 table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 6px 0; }
 th, td { border: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
 th { background: var(--navy); color: #fff; font-family: var(--h); letter-spacing: .04em; text-transform: uppercase; font-weight: 600; }
-.flow { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 8px 0 12px; }
-.flow div { background: var(--navy); color: #fff; border-radius: 4px; padding: 6px 4px; text-align: center; font: 600 10pt var(--h); text-transform: uppercase; letter-spacing: .03em; }
+.flow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0 12px; }
+.flow div { background: var(--navy); color: #fff; border-radius: 4px; padding: 6px 4px; text-align: center; font: 600 8.5pt var(--h); text-transform: uppercase; letter-spacing: .02em; }
 .flow div b { display: block; color: var(--gold); font-size: 14pt; }
 .k { font-family: var(--h); font-weight: 700; color: var(--navy); }
 .small { font-size: 9pt; color: var(--ink2); }
@@ -50,17 +50,17 @@ th { background: var(--navy); color: #fff; font-family: var(--h); letter-spacing
   <h1>TACTICAL PLANNING WARGAME ENGINE</h1>
   <p class="sub">Manual de instrucciones · Confrontación de líneas de acción (Paso 4 OTAN)</p>
   <p class="sub">Departamento de Guerra Anfibia · EIMGAF</p>
-  <p class="meta">Versión 0.3.7 · AJP-5(A) · APP-28(B) Anexo D · CGSC ST 100-3 · FM 5-0 / 6-0<br>Uso didáctico</p>
+  <p class="meta">Versión 0.3.8 · AJP-5(A) · APP-28(B) Anexo D · CGSC ST 100-3 · FM 5-0 / 6-0<br>Uso didáctico</p>
 </section>
 
 <section class="page">
   <h2><span class="n">0</span>Qué es y cómo se recorre</h2>
   <p>La herramienta guía al Estado Mayor por el <b>Paso 4 del planeamiento (análisis y confrontación de COA)</b>: enfrenta cada línea de acción propia (BLUE COA) con las del adversario obtenidas en el IPOE (RED COA / ECOA), adjudica cada turno con datos empíricos (equivalentes de fuerza, tablas de bajas BCTP, ratios mínimos de planeamiento, Monte Carlo) y genera los productos del paso.</p>
-  <div class="flow"><div><b>1</b>Datos</div><div><b>2</b>ORBAT</div><div><b>3</b>Preparación</div><div><b>4</b>Planes</div><div><b>⚔</b>Confrontación</div><div><b>∑</b>Productos</div></div>
+  <div class="flow"><div><b>1</b>Datos</div><div><b>2</b>ORBAT</div><div><b>3</b>Preparación</div><div><b>4</b>Planes</div><div><b>5</b>Confrontación</div><div><b>6</b>Resumen</div><div><b>7</b>Exposición</div></div>
   <ol class="steps">
     <li><span>Abra <span class="k">index.html</span> en Chrome, Edge o Firefox (no requiere instalación) o el enlace publicado. Se carga el ejemplo <b>Operación TRYZUB</b>.</span></li>
-    <li><span>Siga la <b>barra lateral de arriba abajo</b>: cada sección muestra una insignia con su estado (por ejemplo, % de preparación o turnos adjudicados).</span></li>
-    <li><span>El panel <b>✦ Asistente</b> (derecha) señala lo que falta o es incoherente; pulse un aviso para ir a corregirlo.</span></li>
+    <li><span>La barra lateral arranca en <b>modo Sencillo</b>: los <b>7 pasos numerados</b>, de arriba abajo, con una insignia de estado (por ejemplo, % de preparación o turnos adjudicados). Al pie de cada paso, <b>«Siguiente paso»</b> lleva al siguiente. El resto (roles, plano, correlación, adjudicación, registros, análisis estadístico y datos y método) está plegado en <b>Más herramientas</b>. El botón <b>Completo</b>, arriba de la barra, muestra todas las secciones agrupadas.</span></li>
+    <li><span>El panel <b>✦ Asistente</b> (derecha) muestra arriba la <b>siguiente acción recomendada</b>; pulse para ir a ella. <b>«Ver todas las comprobaciones»</b> despliega la lista completa de lo que falta o es incoherente.</span></li>
     <li><span>Todo se guarda solo en el navegador. Use <b>⬇ Exportar</b> para conservar o compartir la operación (.json) y <b>⬆ Importar</b> para recuperarla.</span></li>
   </ol>
   <h3>Cabecera</h3>
@@ -192,7 +192,7 @@ th { background: var(--navy); color: #fff; font-family: var(--h); letter-spacing
     <tr><td>F.E. supuesto</td><td>F.E. personalizado, sin validar por el Departamento</td><td>SEG / A DISP</td><td>Segregada de… / a disposición</td></tr>
   </table>
   <div class="box"><b>Atajos útiles:</b> «Duplicar COA con su plan» para crear variantes; «Copiar del turno anterior» en Planes; «Sugerir» en las células usa las reacciones previstas en los eventos críticos.</div>
-  <p class="small">TACTICAL PLANNING WARGAME ENGINE v0.3.7 · Departamento de Guerra Anfibia · EIMGAF · Uso didáctico.</p>
+  <p class="small">TACTICAL PLANNING WARGAME ENGINE v0.3.8 · Departamento de Guerra Anfibia · EIMGAF · Uso didáctico.</p>
 </section>
 
 <section class="page">

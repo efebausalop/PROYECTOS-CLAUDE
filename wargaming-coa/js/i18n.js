@@ -1301,3 +1301,11 @@ window.WGI18N.num = {
 "Fuerzas rojas sin oposición en {n} sector(es)": ["Fuerzas rojas sin oposición en {n} sector", "Fuerzas rojas sin oposición en {n} sectores"],
 "{n} cumplido": ["cumplido", "cumplidos"], "{n} no cumplido": ["no cumplido", "no cumplidos"], "{n} pendiente": ["pendiente", "pendientes"], "{n} en parte": ["en parte", "en parte"]
 };
+/* Modo sencillo (v0.3.8) */
+Object.assign(window.WGI18N.en, {
+"Modo de la barra": "Sidebar mode", "Sólo los pasos del recorrido": "Only the steps of the workflow", "Sencillo": "Simple", "Todas las secciones": "All sections", "Completo": "Full",
+"Pasos": "Steps", "Más herramientas": "More tools", "Pasos del recorrido": "Workflow steps", "Paso {i} de {n}": "Step {i} of {n}", "Siguiente paso": "Next step",
+"Último paso. Use «Exportar» para guardar o compartir la operación.": "Last step. Use “Export” to keep or share the operation.",
+"Ocultar las comprobaciones": "Hide the checks", "Ver todas las comprobaciones ({n})": "Show all checks ({n})",
+"Siguiente acción recomendada": "Recommended next action", "Nada que corregir aquí. Siguiente paso": "Nothing to fix here. Next step", "Nada que corregir.": "Nothing to fix."
+});

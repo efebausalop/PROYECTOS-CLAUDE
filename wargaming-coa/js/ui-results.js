@@ -271,11 +271,24 @@
     a.innerHTML = `<div class="ah"><b>✦ ${t('Asistente de confrontación')}</b><div>${t('Comprobaciones doctrinales y sugerencias (reglas, sin conexión)')}</div></div>
       <div class="gauge"><div class="row between small"><b>${t('Preparación')}</b><span>${pr}%</span></div><div class="bar"><i style="width:${pr}%"></i></div>
       <div class="row between small"><b>${t('Turnos adjudicados')}</b><span>${adj}/${act.length}</span></div><div class="bar"><i style="width:${act.length ? adj / act.length * 100 : 0}%;background:var(--blue)"></i></div></div>
-      <div class="tip-i info"><b>${t('En esta página')}:</b> ${t(CTX[cur] || '')}</div>
+      ${U.simple() ? nextAction(here, other, cur) : ''}
+      ${U.simple() && items.length ? `<button class="btn sm assist-all" data-a="assistAll" aria-expanded="${!!U.store.assistAll}">${U.store.assistAll ? t('Ocultar las comprobaciones') : t('Ver todas las comprobaciones ({n})', { n: items.length })}</button>` : ''}
+      ${U.simple() && !U.store.assistAll ? '' : `<div class="tip-i info"><b>${t('En esta página')}:</b> ${t(CTX[cur] || '')}</div>
       ${srt(here).slice(0, 12).map(i => `<button class="tip-i ${i[0]}" data-a="go" data-t="${i[1]}">${esc(i[2])}</button>`).join('')}
       ${other.length ? `<div class="grp">${t('En otras páginas')} (${other.length})</div>` + srt(other).slice(0, 14).map(i => `<button class="tip-i ${i[0]}" data-a="go" data-t="${i[1]}">${esc(i[2])}<small>→ ${esc(t((U.NAV.find(n => n.id === i[1]) || {}).l || ''))}</small></button>`).join('') : ''}
-      ${!items.length ? `<div class="tip-i ok">${t('Todas las comprobaciones superadas.')}</div>` : ''}`;
+      ${!items.length ? `<div class="tip-i ok">${t('Todas las comprobaciones superadas.')}</div>` : ''}`}`;
   };
+  /* Modo sencillo: una sola acción recomendada. Primero lo grave de esta página, luego lo grave del paso más temprano;
+     si no hay nada que corregir, el siguiente paso del recorrido. */
+  function nextAction(here, other, cur) {
+    const ord = { bad: 0, warn: 1 }, st = id => { const i = U.STEPS.indexOf(id); return i < 0 ? 99 : i; };
+    const pick = L => L.filter(i => i[0] in ord).sort((p, q) => ord[p[0]] - ord[q[0]] || st(p[1]) - st(q[1]))[0];
+    const x = pick(here) || pick(other), lbl = id => t((U.NAV.find(n => n.id === id) || {}).l || '');
+    if (x) return `<div class="nextact ${x[0]}"><b>${t('Siguiente acción recomendada')}</b><button class="tip-i ${x[0]}" data-a="go" data-t="${x[1]}">${esc(x[2])}${x[1] !== cur ? `<small>→ ${esc(lbl(x[1]))}</small>` : ''}</button></div>`;
+    const i = U.STEPS.indexOf(cur), nx = U.STEPS[i + 1];
+    if (i >= 0 && nx) return `<div class="nextact ok"><b>${t('Siguiente acción recomendada')}</b><button class="tip-i ok" data-a="go" data-t="${nx}">${t('Nada que corregir aquí. Siguiente paso')}: ${i + 2} · ${esc(lbl(nx))}</button></div>`;
+    return `<div class="nextact ok"><b>${t('Siguiente acción recomendada')}</b><div class="tip-i ok">${t('Nada que corregir.')}</div></div>`;
+  }
 
   Object.assign(U.A, {
     statPair: d => { U.op().ui.statPair = d.k; U.save(); U.render(); },

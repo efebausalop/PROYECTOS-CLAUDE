@@ -1,4 +1,4 @@
-# TACTICAL PLANNING WARGAME ENGINE — v0.3.7
+# TACTICAL PLANNING WARGAME ENGINE — v0.3.8
 
 <img src="img/sello-256.webp" alt="Sello del Departamento de Guerra Anfibia" width="128">
 
@@ -8,6 +8,12 @@ Departamento de Guerra Anfibia · EIMGAF. Manual de instrucciones: [docs/Manual_
 
 
 Herramienta para el **Paso 4 del planeamiento OTAN (AJP-5(A) / APP-28(B) Anexo D)**: confrontación de las líneas de acción propias (**BLUE COA**) con las del adversario obtenidas en el IPOE (**RED COA / ECOA**).
+
+## Novedades de la v0.3.8
+
+- **Modo Sencillo, por defecto.** La barra lateral muestra los 7 pasos numerados del recorrido y pliega el resto en «Más herramientas». Al pie de cada paso, «Siguiente paso». El botón «Completo» devuelve la barra de siempre; la elección se guarda en el navegador.
+- **Asistente con una sola acción recomendada** arriba: lo más grave de la página y, si no hay nada, el paso siguiente. «Ver todas las comprobaciones» despliega la lista.
+- Ningún cálculo ni F.E. cambia.
 
 ## Novedades de la v0.3.7
 

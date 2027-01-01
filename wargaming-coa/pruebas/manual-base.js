@@ -12,7 +12,8 @@ const ROOT = path.resolve(__dirname, '..'), IMG = path.join(ROOT, 'docs/img');
   await p.goto('file://' + path.join(ROOT, 'index.html'), { waitUntil: 'networkidle' }).catch(() => {});
   await p.evaluate(() => document.fonts.ready);
   await p.addStyleTag({ content: '.toast{display:none!important}' });
-  const go = async t => { await p.locator(`button.nav[data-t="${t}"]`).click(); await p.waitForTimeout(250); await p.evaluate(() => scrollTo(0, 0)); };
+  /* la app arranca en modo Sencillo: las herramientas plegadas se abren con WGUI.go */
+  const go = async t => { const l = p.locator(`button.nav[data-t="${t}"]`); if (await l.count()) await l.click(); else await p.evaluate(x => WGUI.go(x), t); await p.waitForTimeout(250); await p.evaluate(() => scrollTo(0, 0)); };
   const click = async s => { await p.locator(s).first().click(); await p.waitForTimeout(200); };
   const shot = f => p.screenshot({ path: path.join(IMG, f), type: 'jpeg', quality: 72 });
   const load = async k => { await go('inputs'); await click('[data-a="uitab"][data-t="op"]'); await click(`[data-a="loadEx"][data-k="${k}"]`); };
