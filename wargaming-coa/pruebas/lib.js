@@ -12,7 +12,7 @@ exports.open = async (file, opts, mode) => {
   p.on('pageerror', e => errors.push(String(e)));
   await p.route(/^https?:/, r => r.abort()); /* sin red: la app debe funcionar en local */
   await p.goto('file://' + path.join(ROOT, file || 'index.html'));
-  if (mode !== 'simple') await p.evaluate(() => { if (window.WGUI && WGUI.store) { WGUI.store.simple = false; WGUI.render(); } }).catch(() => {});
+  if (mode !== 'simple') await p.evaluate(() => { if (window.WGUI && WGUI.store) { WGUI.store.simple = false; if (WGUI.store.sec === 'start') WGUI.store.sec = 'inputs'; WGUI.render(); } }).catch(() => {});
   const n = { clic: 0, texto: 0, lista: 0, pantallas: 0 };
   const act = {
     click: async s => { n.clic++; await p.locator(s).first().click(); },

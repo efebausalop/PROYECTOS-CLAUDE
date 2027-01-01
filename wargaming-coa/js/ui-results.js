@@ -283,6 +283,7 @@
   function nextAction(here, other, cur) {
     const ord = { bad: 0, warn: 1 }, st = id => { const i = U.STEPS.indexOf(id); return i < 0 ? 99 : i; };
     const pick = L => L.filter(i => i[0] in ord).sort((p, q) => ord[p[0]] - ord[q[0]] || st(p[1]) - st(q[1]))[0];
+    if (cur === 'start') return `<div class="nextact ok"><b>${t('Siguiente acción recomendada')}</b><div class="tip-i info">${t('Elija cómo empezar: documentos, plantilla, ejemplo o importar. Para seguir con la operación abierta, pulse «Continuar».')}</div></div>`;
     const x = pick(here) || pick(other), lbl = id => t((U.NAV.find(n => n.id === id) || {}).l || '');
     if (x) return `<div class="nextact ${x[0]}"><b>${t('Siguiente acción recomendada')}</b><button class="tip-i ${x[0]}" data-a="go" data-t="${x[1]}">${esc(x[2])}${x[1] !== cur ? `<small>→ ${esc(lbl(x[1]))}</small>` : ''}</button></div>`;
     const i = U.STEPS.indexOf(cur), nx = U.STEPS[i + 1];

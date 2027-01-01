@@ -480,7 +480,7 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
 
   /* ------------------------------ modal ------------------------------ */
   function open(task, prm) {
-    AI.cur = { task, prm: prm || {}, stage: 'input', input: (AI.cur && AI.cur.task === task && AI.cur.input) || '', text: '', res: null, err: '', paste: '', target: 'cur', merge: !!(AI.cur && AI.cur.task === task && AI.cur.merge) };
+    AI.cur = { task, prm: prm || {}, stage: 'input', input: (AI.cur && AI.cur.task === task && AI.cur.input) || '', text: '', res: null, err: '', paste: '', target: (prm && prm.target) || 'cur', merge: !!(AI.cur && AI.cur.task === task && AI.cur.merge) };
     draw();
   }
   AI.open = open;
@@ -591,7 +591,7 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
   U.live.aiIn = el => { if (AI.cur) AI.cur.input = el.value; };
   U.live.aiPaste = el => { if (AI.cur) AI.cur.paste = el.value; };
   Object.assign(U.A, {
-    aiOpen: d => open(d.k, { coa: d.coa, ecoa: d.ecoa, tid: d.id }),
+    aiOpen: d => open(d.k, { coa: d.coa, ecoa: d.ecoa, tid: d.id, target: d.tg }),
     aiTurn: d => open('turn', { tid: d.id }),
     aiClose: () => close(),
     aiGo: () => { if (TASKS[AI.cur.task].input && !TASKS[AI.cur.task].optional && !AI.cur.input.trim() && AI.cur.task === 'doc') { U.toast(t('Pegue o cargue antes el documento')); return; } go(); },
@@ -608,7 +608,7 @@ Operación: ${JSON.stringify({ mission: o.inputs.s13.mission, intent: o.inputs.s
     aiCopyTr: () => copyTa('aiTrPrompt', t('Petición copiada')),
     aiApply: () => {
       const A = AI.cur, sel = A.res.items.filter(x => x.on);
-      if (A.newOp) { U.store.ops.push(A.newOp); U.store.cur = A.newOp.id; }
+      if (A.newOp) { U.store.ops.push(A.newOp); U.store.cur = A.newOp.id; if (U.store.sec === 'start') U.store.sec = 'inputs'; }
       const o = U.op();
       sel.forEach(x => { try { x.apply(); } catch (e) { console.error(e); } });
       W.ensure(o); U.save(true); close(); U.render();

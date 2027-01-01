@@ -1309,3 +1309,20 @@ Object.assign(window.WGI18N.en, {
 "Ocultar las comprobaciones": "Hide the checks", "Ver todas las comprobaciones ({n})": "Show all checks ({n})",
 "Siguiente acción recomendada": "Recommended next action", "Nada que corregir aquí. Siguiente paso": "Nothing to fix here. Next step", "Nada que corregir.": "Nothing to fix."
 });
+/* Pantalla de inicio (v0.3.9) */
+Object.assign(window.WGI18N.en, {
+"¿Qué quiere hacer?": "What do you want to do?",
+"Elija cómo empezar. Después, siga los 7 pasos de la barra lateral: «Siguiente paso», al pie de cada uno, lleva al siguiente.": "Choose how to start. Then follow the 7 steps in the sidebar: “Next step”, at the foot of each one, takes you to the next.",
+"Operación abierta": "Open operation", "Continuar": "Continue",
+"Partir de sus documentos": "Start from your documents",
+"Tiene la orden, el CONOPS o el IPOE escritos: la IA rellena fases, sectores, COA, ECOA y ORBAT en una operación nueva, y usted revisa antes de aplicar.": "You have the order, CONOPS or IPOE in writing: the AI fills in phases, sectors, COAs, ECOAs and ORBAT in a new operation, and you review before applying.",
+"Cargar un documento": "Load a document",
+"Partir de una plantilla": "Start from a template",
+"Diez plantillas tácticas y la operación anfibia conjunta preparan fases, sectores, turnos y criterios de partida.": "Ten tactical templates and the joint amphibious operation set up starting phases, sectors, turns and criteria.",
+"Abrir un ejemplo": "Open an example",
+"Operaciones completas para ver cómo funciona: TRYZUB (terrestre) y MAR AZUL (anfibia, ficticia).": "Complete operations to see how it works: TRYZUB (land) and MAR AZUL (amphibious, fictitious).",
+"Importar una operación": "Import an operation",
+"Un archivo .json exportado con esta herramienta (o una copia de wargaming_nato v2). Se queda sólo en este navegador.": "A .json file exported with this tool (or a wargaming_nato v2 backup). It stays in this browser only.",
+"Todo se guarda sólo en este navegador. No introduzca información clasificada: con la IA, el contenido se envía a Claude.": "Everything is saved in this browser only. Do not enter classified information: with the AI, the content is sent to Claude.",
+"Elija cómo empezar: documentos, plantilla, ejemplo o importar. Para seguir con la operación abierta, pulse «Continuar».": "Choose how to start: documents, template, example or import. To carry on with the open operation, press “Continue”."
+});

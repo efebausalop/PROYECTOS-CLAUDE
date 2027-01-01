@@ -1,5 +1,5 @@
 /* Capturas de pantalla completa del manual (secciones 1 a 8), con los escenarios de ejemplo TRYZUB y MAR AZUL.
-   Rehace docs/img/wizard, inputs, orbat, ai, ia, prep, plans, wargame, adj, roles, results, stats y brief (.jpg),
+   Rehace docs/img/inicio, wizard, inputs, orbat, ai, ia, prep, plans, wargame, adj, roles, results, stats y brief (.jpg),
    1280 × 800, con las fuentes de la app (necesita red para Google Fonts; sin red salen con las del sistema).
    node pruebas/manual-base.js (necesita Playwright). */
 'use strict';
@@ -18,6 +18,8 @@ const ROOT = path.resolve(__dirname, '..'), IMG = path.join(ROOT, 'docs/img');
   const shot = f => p.screenshot({ path: path.join(IMG, f), type: 'jpeg', quality: 72 });
   const load = async k => { await go('inputs'); await click('[data-a="uitab"][data-t="op"]'); await click(`[data-a="loadEx"][data-k="${k}"]`); };
 
+  /* Inicio: lo primero que ve un usuario nuevo */
+  await shot('inicio.jpg');
   await load('tryzub');
   /* 1 Datos de planeamiento y asistente de nueva operación */
   await go('inputs'); await shot('inputs.jpg');

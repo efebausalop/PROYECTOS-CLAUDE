@@ -13,7 +13,7 @@
   let store = null;
   function freshStore() {
     const ops = [SC.tryzub.build(), SC.marazul.build()];
-    return { v: 3, ops, cur: ops[0].id, cfg: W.clone(E.DEFAULT_CONFIG), lang: 'es', assist: true, sec: 'inputs' };
+    return { v: 3, ops, cur: ops[0].id, cfg: W.clone(E.DEFAULT_CONFIG), lang: 'es', assist: true, sec: 'start' };
   }
   function load() {
     try {
@@ -166,6 +166,7 @@
 
   /* ------------------------------ navegación ------------------------------ */
   const NAV = [
+    { id: 'start', ic: '⌂', l: 'Inicio' },
     { g: 'Entradas' },
     { id: 'ai', ic: '✦', l: 'IA · Alimentar planeamiento' },
     { id: 'inputs', ic: '1', l: 'Datos de planeamiento' },
@@ -189,7 +190,7 @@
   /* Modo sencillo (por defecto): los pasos del recorrido, como en la página 2 del manual, y el resto en «Más herramientas».
      El modo completo es la barra de siempre. No cambia ningún dato ni el cálculo. */
   const STEPS = ['inputs', 'orbat', 'prep', 'plans', 'wargame', 'results', 'brief'];
-  const SIMPLE_TOP = ['ai'];
+  const SIMPLE_TOP = ['start', 'ai'];
   U.STEPS = STEPS;
   U.simple = () => !store || store.simple !== false;
   function navBtn(n, rk, bd, ic) {
@@ -243,6 +244,7 @@
     const o = op(); W.ensure(o);
     renderHeader();
     const y = window.scrollY;
+    if (store.sec !== 'start' && U.R[store.sec]) store.lastSec = store.sec; /* para «Continuar» en Inicio */
     const f = U.R[store.sec] || U.R.inputs;
     $('main').innerHTML = f() + stepNav();
     window.scrollTo(0, y);
@@ -344,6 +346,7 @@
     else if (o && o.orbat && o.turns) list.push(o);
     if (!list.length) { toast(t('No se reconoce el formato. Use un JSON exportado por esta herramienta o por wargaming_nato v2.')); return; }
     list.forEach(x => { W.ensure(x); if (store.ops.find(y => y.id === x.id)) x.id = x.id + '-' + Math.random().toString(36).slice(2, 6); store.ops.push(x); store.cur = x.id; });
+    if (store.sec === 'start') store.sec = 'inputs';
     save(true); U.render(); toast(list.length === 1 ? t('Operación importada') : t('{n} operaciones importadas', { n: list.length }));
   }
   document.addEventListener('change', e => {

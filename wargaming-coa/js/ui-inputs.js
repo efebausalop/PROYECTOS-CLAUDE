@@ -7,6 +7,26 @@
   const U = global.WGUI, C = global.WGCat, E = global.WGEngine, W = global.WGModel, SC = global.WGScenarios;
   const { esc, short, t, fIn, fNum, fTa, fSel, fChk, O, secH, card, pills } = U;
 
+  /* =============================== INICIO · ¿QUÉ QUIERE HACER? =============================== */
+  U.R.start = function () {
+    const o = U.op(), act = E.activeTurns(o), g = W.game(o, null, false) || { turns: {} };
+    const adj = act.filter(x => (g.turns[x.id] || {}).res).length, pr = U.prepReadiness ? U.prepReadiness().pct : 0;
+    const last = U.store.lastSec && U.store.lastSec !== 'start' && U.R[U.store.lastSec] ? U.store.lastSec : 'inputs';
+    const lbl = id => t((U.NAV.find(n => n.id === id) || {}).l || '');
+    const opt = (k, ic, title, desc, btn) => `<section class="st-opt" data-st="${k}"><div class="st-ic" aria-hidden="true">${ic}</div><div><h3>${title}</h3><p>${desc}</p><div class="row">${btn}</div></div></section>`;
+    const ex = Object.keys(SC).map(k => `<button class="btn sm" data-a="startEx" data-k="${k}">⤓ ${esc(SC[k].name)}</button>`).join('');
+    return secH(t('¿Qué quiere hacer?'), t('Elija cómo empezar. Después, siga los 7 pasos de la barra lateral: «Siguiente paso», al pie de cada uno, lleva al siguiente.')) +
+      `<section class="card st-cont"><div class="cb row between"><div><div class="small muted">${t('Operación abierta')}</div><b>${esc(o.meta.title)}</b>
+        <div class="small">${t('Preparación')} ${pr} % · ${t('Turnos adjudicados')} ${adj}/${act.length}</div></div>
+        <button class="btn pri" data-a="go" data-t="${last}">${t('Continuar')}: ${esc(lbl(last))} →</button></div></section>
+      <div class="st-grid">` +
+      (global.WGAI ? opt('doc', '✦', t('Partir de sus documentos'), t('Tiene la orden, el CONOPS o el IPOE escritos: la IA rellena fases, sectores, COA, ECOA y ORBAT en una operación nueva, y usted revisa antes de aplicar.'), `<button class="btn pri" data-a="aiOpen" data-k="doc" data-tg="new">✦ ${t('Cargar un documento')}</button>`) : '') +
+      opt('tpl', '＋', t('Partir de una plantilla'), t('Diez plantillas tácticas y la operación anfibia conjunta preparan fases, sectores, turnos y criterios de partida.'), `<button class="btn pri" data-a="newOpWiz">＋ ${t('Nueva operación')}</button>`) +
+      opt('ex', '⤓', t('Abrir un ejemplo'), t('Operaciones completas para ver cómo funciona: TRYZUB (terrestre) y MAR AZUL (anfibia, ficticia).'), ex) +
+      opt('imp', '⬆', t('Importar una operación'), t('Un archivo .json exportado con esta herramienta (o una copia de wargaming_nato v2). Se queda sólo en este navegador.'), `<button class="btn pri" data-a="importOpen">⬆ ${t('Importar')}</button>`) +
+      `</div><p class="small muted">${t('Todo se guarda sólo en este navegador. No introduzca información clasificada: con la IA, el contenido se envía a Claude.')} <a href="docs/Manual_TACTICAL_PLANNING_WARGAME_ENGINE.pdf" target="_blank" rel="noopener">📘 ${t('Manual')}</a></p>`;
+  };
+
   /* =============================== 1 · DATOS DE PLANEAMIENTO =============================== */
   U.R.inputs = function () {
     const o = U.op(), tab = o.ui.inTab || 'op', st = Math.min(o.ui.step || 0, Math.max(0, o.phases.length - 1));
@@ -403,6 +423,9 @@
   }
   Object.assign(U.A, {
     newOpWiz: () => drawWiz(),
+    /* Inicio: abre el ejemplo ya guardado (no lo duplica); si no está, lo carga */
+    startEx: d => { const base = SC[d.k].build().id, x = U.store.ops.find(y => y.id === base || y.id.indexOf(base + '-') === 0);
+      if (x) U.store.cur = x.id; else U.A.loadEx(d); U.go('inputs'); },
     wizK: d => { wiz.k = d.k; drawWiz(); },
     wizGo: () => { const o = W.blankOp(''); TPL().apply(o, wiz.k, wiz.name.trim() || t(TPL().LIST[wiz.k].l)); W.ensure(o); U.store.ops.push(o); U.store.cur = o.id; U.store.sec = 'inputs'; o.ui.inTab = 'op'; wiz.name = ''; U.closeModal(); U.save(true); U.render(); U.toast(t('Operación creada')); },
     orbPaste: () => { orbP.res = null; drawOrb(); },

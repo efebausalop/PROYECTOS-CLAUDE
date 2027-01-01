@@ -10,8 +10,8 @@ const L = require('./lib');
   const navs = () => p.evaluate(() => [...document.querySelectorAll('#side button.nav')].map(x => x.dataset.t));
   const txt = s => p.evaluate(q => (document.querySelector(q) || {}).innerText || '', s);
   try {
-    await t('arranca en Sencillo con IA y los 7 pasos; el resto, plegado', async () => {
-      assert.deepStrictEqual(await navs(), ['ai', 'inputs', 'orbat', 'prep', 'plans', 'wargame', 'results', 'brief']);
+    await t('arranca en Sencillo con Inicio, IA y los 7 pasos; el resto, plegado', async () => {
+      assert.deepStrictEqual(await navs(), ['start', 'ai', 'inputs', 'orbat', 'prep', 'plans', 'wargame', 'results', 'brief']);
       assert.strictEqual(await p.getAttribute('[data-a="navAdv"]', 'aria-expanded'), 'false');
       assert.match(await txt('[data-a="navAdv"]'), /Más herramientas \(7\)/i);
     });
@@ -26,7 +26,7 @@ const L = require('./lib');
       await p.click('.stepnav .btn'); assert.strictEqual(await p.evaluate(() => WGUI.store.sec), 'results');
     });
     await t('una herramienta plegada se abre y no lleva pie de pasos', async () => {
-      await p.click('[data-a="navAdv"]'); assert.strictEqual((await navs()).length, 15);
+      await p.click('[data-a="navAdv"]'); assert.strictEqual((await navs()).length, 16);
       await p.click('button.nav[data-t="adj"]'); assert.strictEqual(await p.locator('.stepnav').count(), 0);
       await p.click('[data-a="navAdv"]'); assert.ok((await navs()).includes('adj'), 'la sección abierta sigue visible');
     });
@@ -45,9 +45,9 @@ const L = require('./lib');
     });
     await t('Completo devuelve la barra de siempre y la elección se guarda', async () => {
       await p.click('[data-a="uiMode"][data-m="full"]');
-      assert.strictEqual((await navs()).length, 15);
+      assert.strictEqual((await navs()).length, 16);
       assert.strictEqual(await p.locator('.stepnav').count() + await p.locator('.nextact').count() + await p.locator('[data-a="navAdv"]').count(), 0);
-      await p.reload(); await p.waitForTimeout(300); assert.strictEqual((await navs()).length, 15);
+      await p.reload(); await p.waitForTimeout(300); assert.strictEqual((await navs()).length, 16);
       await p.click('[data-a="uiMode"][data-m="simple"]'); await p.reload(); await p.waitForTimeout(300);
       assert.strictEqual(await p.evaluate(() => WGUI.simple()), true);
       assert.strictEqual(await p.locator('[data-a="navAdv"]').count(), 1);
