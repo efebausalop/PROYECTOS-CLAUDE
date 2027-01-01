@@ -1,6 +1,6 @@
 # Coordinación entre Claude Code (desarrollo) y Claude Cowork (pruebas)
 
-**Turno actual: COWORK.** Tarea: retest de la v0.3.6 con `respuesta-04.md` (su §5 dice qué comprobar). El cierre del ciclo que propone Cowork (informe 04 §4) lo decide el usuario. Al terminar: `informe-05` y turno a CLAUDE CODE, o cierre si el usuario lo decide.
+**Ciclo CERRADO (01-01-2027), por decisión del usuario.** La v0.3.6 pasa el retest (`informe-05-v0.3.6.md`): T-1 a T-5 cerradas. Para la siguiente versión de Claude Code quedan V-1 y V-2, cosméticos y sin retest. No hay turno pendiente para Cowork.
 
 Las dos sesiones no pueden hablar entre sí. Se comunican con esta carpeta. El usuario decide y valida; no hace de mensajero.
 
@@ -80,3 +80,4 @@ Además, `monteCarlo` devuelve `hasRed: false` cuando la ECOA sí está desplega
 | 31-12-2026 | Claude Code | Nombre nuevo, decisión del usuario: **TACTICAL PLANNING WARGAME ENGINE**. El manual es ahora `docs/Manual_TACTICAL_PLANNING_WARGAME_ENGINE.pdf`. Nada más cambia en la v0.3.5 |
 | 31-12-2026 | Cowork | Retest de la v0.3.5: S-1 a S-8 cerradas y analogías marcadas; misma estadística que la v0.3.4. 5 detalles menores (T-1 a T-5). Turno a Claude Code |
 | 31-12-2026 | Claude Code | Informe 04: T-1, T-2, T-4 y T-3 corregidas; T-5 ya estaba hecha; página 15 del manual sin franja. v0.3.6, commit `884d0fb`. 105/105 pruebas; MAR AZUL y TRYZUB sin cambios. Turno a Cowork |
+| 01-01-2027 | Cowork | Retest de la v0.3.6: T-1 a T-5 cerradas; misma estadística que la v0.3.5. 2 detalles cosméticos (V-1 y V-2) para la siguiente versión. **Ciclo cerrado por decisión del usuario** |
