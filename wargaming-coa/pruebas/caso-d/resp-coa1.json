@@ -1,0 +1,4 @@
+{"plan":{"t1":{"a":"OE y fuego naval contra la batería antibuque","eng":[{"sector":"MAR","label":"Incursión OE","task":"hastyAtk","me":true,"hpt":"R3","units":[{"u":"OE","pct":100}],"mods":{"fires":3,"surprise":2}}]},
+ "t2":{"a":"BD-1 asalta Playa NORTE con carros y AAV; GA en apoyo directo","eng":[{"sector":"P1","label":"Asalto a Playa NORTE","task":"amphAslt","me":true,"hpt":"R4","units":[{"u":"BD1","pct":100},{"u":"CC","pct":100},{"u":"AAV","pct":100},{"u":"GA","pct":100}],"mods":{"fires":2}}]},
+ "t3":{"a":"BD-1 y BD-2 rechazan el contraataque","eng":[{"sector":"P1","label":"Defensa de la cabeza de playa","task":"hastyDef","me":true,"hpt":"R2","units":[{"u":"BD1","pct":70},{"u":"BD2","pct":100},{"u":"CC","pct":100}],"mods":{"fires":2,"terrain":2}}]}},
+ "notes":["FICTICIO"]}

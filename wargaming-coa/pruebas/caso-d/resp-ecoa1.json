@@ -1,0 +1,4 @@
+{"plan":{"t1":{"pre":"Dispersa la batería antibuque","r":"La batería se reubica y bate el área de transporte","place":[{"u":"R3","sector":"MAR","pct":100}]},
+ "t2":{"pre":"Fuegos de barrera sobre la playa","r":"Defiende en la línea de agua","place":[{"u":"R1","sector":"Playa NORTE","pct":100},{"u":"R4","sector":"P1","pct":100}]},
+ "t3":{"pre":"","r":"Contraataque de la reserva mecanizada sobre la cabeza de playa","place":[{"u":"R2","sector":"P1","pct":100},{"u":"R1","sector":"P1","pct":50}]}},
+ "bySector":{"P1":"Esfuerzo principal enemigo","MAR":"Amenaza antibuque"},"notes":["FICTICIO"]}

@@ -1,0 +1,121 @@
+{
+ "ecoas": [
+  {
+   "id": "ECOA-1",
+   "name": "LAE 1 — defensa en la línea de agua",
+   "tag": "más probable",
+   "lik": "60 %",
+   "text": "Defiende las playas con un batallón y contraataca con la reserva en H+6."
+  },
+  {
+   "id": "ECOA-2",
+   "name": "LAE 2 — contraataque en profundidad",
+   "tag": "Más peligrosa",
+   "lik": 40,
+   "text": "Cede las playas y contraataca con el batallón mecanizado contra la cabeza de playa."
+  }
+ ],
+ "orbat": [
+  {
+   "id": "R1",
+   "p": null,
+   "side": "ROJO",
+   "name": "Batallón de defensa de costa",
+   "ech": "Bon",
+   "type": "Infantería",
+   "frT": "Infantry Bn (BTR-70 / 80)",
+   "cp": 90
+  },
+  {
+   "id": "R2",
+   "p": null,
+   "side": "Enemigo",
+   "name": "Batallón mecanizado (reserva)",
+   "ech": "Batallón",
+   "type": "Mecanizada",
+   "frT": "Infantry Bn (BMP-1 / 2)",
+   "cp": 100
+  },
+  {
+   "id": "R3",
+   "p": null,
+   "side": "R",
+   "name": "Batería de misiles antibuque",
+   "ech": "Batería",
+   "type": "Misiles antibuque",
+   "frT": "Batería costera genérica",
+   "frFE": 0.15
+  },
+  {
+   "id": "R4",
+   "p": "R1",
+   "side": "R",
+   "name": "Compañía de carros enemiga",
+   "ech": "Cía",
+   "type": "Carros",
+   "frT": "Tank Bn (TR 31xT64 / T72)",
+   "frQ": 0.33
+  }
+ ],
+ "reg": {
+  "dp": [
+   {
+    "id": "PD-1",
+    "side": "AZUL",
+    "dec": "Desembarcar la reserva a flote en Playa SUR",
+    "trg": "Reserva enemiga cruza la línea X",
+    "nai": "NAI-1",
+    "ccir": "PIR-1",
+    "dc": "Cabeza de playa",
+    "win": "H+4 → H+8"
+   },
+   {
+    "id": "PD-E1",
+    "side": "Enemigo",
+    "dec": "Empeñar la reserva mecanizada",
+    "trg": "",
+    "nai": "",
+    "ccir": "",
+    "dc": "",
+    "win": ""
+   }
+  ],
+  "ccir": [
+   {
+    "id": "PIR-1",
+    "type": "NPI",
+    "q": "¿Cuándo se mueve la reserva mecanizada?",
+    "feeds": "PD-1",
+    "nai": "NAI-1"
+   },
+   {
+    "id": "FFIR-1",
+    "type": "Necesidades de información sobre fuerzas propias",
+    "q": "Potencia de BD-1 < 70 %"
+   }
+  ],
+  "nai": [
+   {
+    "id": "NAI-1",
+    "loc": "Cruce de carreteras al este del OBJ 1",
+    "ind": "Columna mecanizada",
+    "ccir": "PIR-1",
+    "col": "UAS",
+    "time": "H+2 → H+8"
+   }
+  ],
+  "hpt": [
+   {
+    "id": "HPT-1",
+    "tgt": "Batería de misiles antibuque",
+    "when": "",
+    "how": "OE y fuego naval",
+    "eff": "Destruir",
+    "tai": ""
+   }
+  ]
+ },
+ "notes": [
+  "Parte 2 (anexo de inteligencia) FICTICIA."
+ ]
+}

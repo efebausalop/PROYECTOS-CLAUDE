@@ -1,0 +1,3 @@
+{"plan":{"t1":{"pre":"Morteros y 1.ª Cía en posiciones de la línea de agua.","r":"Fuego desde la línea de agua; los morteros baten la playa.","place":[{"u":"r-c1","sector":"N","pct":100},{"u":"r-mor","sector":"N","pct":100}]},
+"t2":{"pre":"La reserva sale de Cota 120 hacia la playa.","r":"La 3.ª Cía y los carros contraatacan la cabeza de playa en H+5.","place":[{"u":"r-c3","sector":"N","pct":100},{"u":"r-tk","sector":"N","pct":100},{"u":"r-c1","sector":"N","pct":40}]},
+"t3":{"pre":"","r":"La 2.ª Cía defiende el puerto con los restos de la reserva.","place":[{"u":"r-c2","sector":"P","pct":100},{"u":"r-c3","sector":"P","pct":40}]}},"notes":[]}

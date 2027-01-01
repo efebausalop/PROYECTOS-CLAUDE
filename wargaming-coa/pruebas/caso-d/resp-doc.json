@@ -1,0 +1,304 @@
+{
+ "opType": "jointAmph",
+ "meta": {
+  "title": "Operación ÍNDIGO (ficticia)",
+  "unit": "Fuerza anfibia ficticia",
+  "classification": "SIN CLASIFICAR — USO DIDÁCTICO",
+  "date": "D-5"
+ },
+ "phases": [
+  {
+   "id": "F1",
+   "n": "FASE I · CONFORMACIÓN",
+   "t": "D-3 → D-1",
+   "me": "Grupo de guerra de minas",
+   "dc": "Vías de aproximación limpias",
+   "d": "Limpieza de minas, OE sobre la defensa de costa"
+  },
+  {
+   "id": "F2",
+   "n": "FASE II · ASALTO",
+   "t": "H → H+12",
+   "me": "BD-1",
+   "dc": "Cabeza de playa",
+   "d": "Doble desembarco de superficie y helitransportado"
+  },
+  {
+   "id": "F3",
+   "n": "FASE III · ESTABLECIMIENTO EN TIERRA",
+   "t": "H+12 → H+48",
+   "me": "BD-2",
+   "dc": "Objetivo de la fuerza",
+   "d": "Transferencia del mando a tierra"
+  }
+ ],
+ "sectors": [
+  {
+   "id": "MAR",
+   "name": "Mar — área de transporte"
+  },
+  {
+   "id": "P1",
+   "name": "Playa NORTE"
+  },
+  {
+   "id": "P2",
+   "name": "Playa SUR"
+  },
+  {
+   "id": "INT",
+   "name": "Interior / objetivo de la fuerza"
+  }
+ ],
+ "cm": [
+  "Área de transporte",
+  "Línea de partida",
+  "Línea de cabeza de playa",
+  "FSCL",
+  "OBJ 1 (aeródromo)"
+ ],
+ "s13": {
+  "mission": "La fuerza de desembarco desembarca en D a la Hora H en Playa NORTE y Playa SUR para conquistar el OBJ 1.",
+  "intent": "Desembarcar antes de que la reserva enemiga pueda reaccionar.",
+  "constraints": "Hora H con luz diurna"
+ },
+ "est": [
+  {
+   "fn": "Logística",
+   "status": "Sostenible con riesgo",
+   "text": "Agua y combustible para 3 días."
+  },
+  {
+   "fn": "Sanidad",
+   "status": "No sostenible sin reabastecimiento",
+   "text": "Capacidad Role 2 a bordo limitada."
+  },
+  {
+   "fn": "Transmisiones",
+   "status": "Sostenible",
+   "text": ""
+  }
+ ],
+ "cpg": "Confrontar la LA 1 contra la LAE más peligrosa.",
+ "criteria": [
+  {
+   "id": "C1",
+   "name": "Masa en la playa",
+   "w": 3,
+   "q": "¿Ratio en la playa principal?"
+  }
+ ],
+ "coas": [
+  {
+   "id": "COA-1",
+   "name": "LA 1 — doble desembarco",
+   "stmt": "BD-1 desembarca en Playa NORTE (esfuerzo principal); BD-2 helitransportado a la zona de aterrizaje en el interior; la compañía de carros y los AAV en apoyo; reserva a flote."
+  }
+ ],
+ "orbat": [
+  {
+   "id": "FA",
+   "p": null,
+   "side": "Azul",
+   "name": "Fuerza anfibia (FICT)",
+   "ech": "Sin escalón",
+   "type": "Cuartel general",
+   "comp": "Conjunto"
+  },
+  {
+   "id": "GNA",
+   "p": "FA",
+   "side": "B",
+   "name": "Grupo naval anfibio (FICT)",
+   "ech": "none",
+   "type": "Buque anfibio",
+   "comp": "Naval",
+   "rel": "OPCON"
+  },
+  {
+   "id": "F1",
+   "p": "GNA",
+   "side": "B",
+   "name": "Fragata escolta (FICT)",
+   "ech": "buque",
+   "type": "Fragata",
+   "comp": "Marítimo",
+   "rel": "TACON"
+  },
+  {
+   "id": "MCM",
+   "p": "GNA",
+   "side": "B",
+   "name": "Grupo de guerra de minas (FICT)",
+   "ech": "none",
+   "type": "Cazaminas",
+   "comp": "Marítimo",
+   "rel": "TACON"
+  },
+  {
+   "id": "AV",
+   "p": "FA",
+   "side": "B",
+   "name": "Unidad aérea embarcada (FICT)",
+   "ech": "Escuadrilla",
+   "type": "Aviones de combate",
+   "comp": "Aéreo",
+   "rel": "En apoyo"
+  },
+  {
+   "id": "FD",
+   "p": "FA",
+   "side": "B",
+   "name": "Fuerza de desembarco (FICT)",
+   "ech": "Brigada",
+   "type": "Infantería de Marina",
+   "comp": "Fuerza de desembarco",
+   "rel": "OPCON"
+  },
+  {
+   "id": "BD1",
+   "p": "Fuerza de desembarco (FICT)",
+   "side": "B",
+   "name": "BD-1",
+   "ech": "Batallón",
+   "type": "Infantería de Marina",
+   "rel": "Orgánica",
+   "frT": "MARFOR Infantry Bn",
+   "cp": 100
+  },
+  {
+   "id": "BD2",
+   "p": "FD",
+   "side": "B",
+   "name": "BD-2",
+   "ech": "Batallón",
+   "type": "Infantería de Marina",
+   "rel": "Orgánica",
+   "frT": "Infantry Bn",
+   "cp": 100
+  },
+  {
+   "id": "CC",
+   "p": "FD",
+   "side": "B",
+   "name": "Compañía de carros",
+   "ech": "Cía",
+   "type": "Carros de combate",
+   "rel": "Agregada",
+   "frT": "Tank Co"
+  },
+  {
+   "id": "AAV",
+   "p": "FD",
+   "side": "B",
+   "name": "Compañía de vehículos anfibios",
+   "ech": "Compañía",
+   "type": "Infantería mecanizada",
+   "rel": "Agregada",
+   "frT": "AAV Co"
+  },
+  {
+   "id": "GA",
+   "p": "FD",
+   "side": "B",
+   "name": "Grupo de artillería",
+   "ech": "Grupo",
+   "type": "Artillería de campaña",
+   "rel": "Apoyo directo",
+   "frT": "105(T) Bn (M119)"
+  },
+  {
+   "id": "SR",
+   "p": "BD1",
+   "side": "B",
+   "name": "Sección de reconocimiento",
+   "ech": "Sección",
+   "type": "Reconocimiento",
+   "cp": 100
+  },
+  {
+   "id": "OE",
+   "p": "FA",
+   "side": "B",
+   "name": "Unidad de operaciones especiales (FICT)",
+   "ech": "Compañía",
+   "type": "Operaciones especiales",
+   "comp": "OE",
+   "rel": "TACON",
+   "frT": "Custom F.E.",
+   "frFE": 0.1
+  }
+ ],
+ "methods": {
+  "critical": true,
+  "belt": false,
+  "box": true,
+  "avenue": false
+ },
+ "turns": [
+  {
+   "id": "t1",
+   "m": "evento crítico",
+   "label": "EVENTO CRÍTICO 1",
+   "title": "Conformación: OE contra la batería antibuque",
+   "time": "D-2 → D-1",
+   "ce": "CE1",
+   "sim": false
+  },
+  {
+   "id": "t2",
+   "m": "caja",
+   "label": "CAJA A",
+   "title": "Asalto a Playa NORTE (Hora H)",
+   "time": "H → H+4",
+   "ce": "CE2"
+  },
+  {
+   "id": "t3",
+   "m": "evento crítico",
+   "label": "EVENTO CRÍTICO 2",
+   "title": "Contraataque de la reserva mecanizada",
+   "time": "H+4 → H+12",
+   "ce": "CE3"
+  }
+ ],
+ "ces": [
+  {
+   "id": "CE1",
+   "title": "Neutralizar la defensa de costa",
+   "dc": "Área de transporte segura",
+   "r": {
+    "ECOA-1": "Dispersa la batería"
+   },
+   "cr": "Fuegos navales sobre el emplazamiento alternativo"
+  },
+  {
+   "id": "CE2",
+   "title": "Asalto a las playas",
+   "dc": "Playa NORTE asegurada",
+   "r": {
+    "ECOA-1": "Defiende en la línea de agua"
+   },
+   "cr": "Empeño de la reserva a flote"
+  },
+  {
+   "id": "CE3",
+   "title": "Rechazo del contraataque",
+   "dc": "Cabeza de playa mantenida",
+   "r": {
+    "ECOA-2": "Contraataque mecanizado"
+   },
+   "cr": "Fuego naval y CAS sobre el eje"
+  }
+ ],
+ "assumptions": [
+  {
+   "id": "A1",
+   "text": "Superioridad aérea local hasta H+12",
+   "fail": "Retrasar la Hora H"
+  }
+ ],
+ "notes": [
+  "Respuesta FICTICIA de prueba: no procede de ningún documento real."
+ ]
+}

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual · TACTICAL PLANNING WARGAME ENGINE</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root { --navy:#0f2140; --gold:#c9a227; --blue:#1f5fa8; --red:#bf1e2e; --ink:#18212d; --ink2:#4b5666; --line:#dfe4ea; --soft:#eef1f5; --h:'Barlow Condensed', 'Arial Narrow', sans-serif; --b:'IBM Plex Sans', system-ui, sans-serif; }
+@page { size: A4; margin: 14mm 13mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 10.5pt/1.45 var(--b); color: var(--ink); background: #fff; }
+.page { page-break-after: always; break-after: page; padding: 0 2mm; }
+.page:last-child { page-break-after: auto; }
+h1, h2, h3 { font-family: var(--h); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 6px; color: var(--navy); text-wrap: balance; }
+h2 { font-size: 20pt; border-bottom: 3px solid var(--gold); padding-bottom: 4px; margin-bottom: 10px; display: flex; gap: 10px; align-items: center; }
+h2 .n { background: var(--navy); color: #fff; border-radius: 50%; width: 30px; height: 30px; display: inline-grid; place-items: center; font-size: 14pt; flex: none; }
+h3 { font-size: 13pt; margin-top: 10px; }
+p { margin: 0 0 6px; }
+.cover { text-align: center; padding-top: 30mm; }
+.cover img { width: 70mm; height: 70mm; }
+.cover h1 { font-size: 30pt; margin-top: 10mm; }
+.cover .sub { font-size: 13pt; color: var(--ink2); }
+.cover .meta { margin-top: 18mm; font-size: 10pt; color: var(--ink2); }
+.shot { width: 100%; max-height: 92mm; object-fit: contain; object-position: left top; border: 1px solid var(--line); border-radius: 4px; display: block; margin: 6px 0 8px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; }
+.steps li::before { content: counter(s); background: var(--gold); color: var(--navy); font: 700 11pt var(--h); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; }
+.box { background: var(--soft); border-left: 4px solid var(--blue); padding: 7px 10px; border-radius: 4px; margin: 6px 0; }
+.box.gold { border-left-color: var(--gold); } .box.red { border-left-color: var(--red); }
+table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 6px 0; }
+th, td { border: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
+th { background: var(--navy); color: #fff; font-family: var(--h); letter-spacing: .04em; text-transform: uppercase; font-weight: 600; }
+.flow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0 12px; }
+.flow div { background: var(--navy); color: #fff; border-radius: 4px; padding: 6px 4px; text-align: center; font: 600 8.5pt var(--h); text-transform: uppercase; letter-spacing: .02em; }
+.flow div b { display: block; color: var(--gold); font-size: 14pt; }
+.k { font-family: var(--h); font-weight: 700; color: var(--navy); }
+.small { font-size: 9pt; color: var(--ink2); }
+.shot.s80 { max-height: 80mm; } .shot.s60 { max-height: 60mm; }
+.shot.fit { width: auto; max-width: 100%; height: auto; } /* el marco se ajusta a la captura: sin franja en blanco */
+.grid2.mid { align-items: center; }
+@media screen { body { max-width: 210mm; margin: 0 auto; padding: 10mm; background: #f2f4f7; } .page { background: #fff; padding: 12mm; margin-bottom: 8mm; box-shadow: 0 2px 10px rgba(0,0,0,.08); } }
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <img src="../img/sello-512.webp" alt="Sello del Departamento de Guerra Anfibia">
+  <h1>TACTICAL PLANNING WARGAME ENGINE</h1>
+  <p class="sub">Manual de instrucciones · Confrontación de líneas de acción (Paso 4 OTAN)</p>
+  <p class="sub">Departamento de Guerra Anfibia · EIMGAF</p>
+  <p class="meta">Versión 0.3.9 · AJP-5(A) · APP-28(B) Anexo D · CGSC ST 100-3 · FM 5-0 / 6-0<br>Uso didáctico</p>
+</section>
+
+<section class="page">
+  <h2><span class="n">0</span>Qué es y cómo se recorre</h2>
+  <p>La herramienta guía al Estado Mayor por el <b>Paso 4 del planeamiento (análisis y confrontación de COA)</b>: enfrenta cada línea de acción propia (BLUE COA) con las del adversario obtenidas en el IPOE (RED COA / ECOA), adjudica cada turno con datos empíricos (equivalentes de fuerza, tablas de bajas BCTP, ratios mínimos de planeamiento, Monte Carlo) y genera los productos del paso.</p>
+  <div class="flow"><div><b>1</b>Datos</div><div><b>2</b>ORBAT</div><div><b>3</b>Preparación</div><div><b>4</b>Planes</div><div><b>5</b>Confrontación</div><div><b>6</b>Resumen</div><div><b>7</b>Exposición</div></div>
+  <ol class="steps">
+    <li><span>Abra <span class="k">index.html</span> en Chrome, Edge o Firefox (no requiere instalación) o el enlace publicado. La primera vez aparece <b>Inicio · ¿Qué quiere hacer?</b>: partir de sus documentos (IA), de una plantilla, abrir un ejemplo (TRYZUB o MAR AZUL) o importar una operación. <b>«Continuar»</b> vuelve a la operación abierta; a Inicio se vuelve con <b>⌂</b>, arriba de la barra.</span></li>
+    <li><span>La barra lateral arranca en <b>modo Sencillo</b>: los <b>7 pasos numerados</b>, de arriba abajo, con una insignia de estado (por ejemplo, % de preparación o turnos adjudicados). Al pie de cada paso, <b>«Siguiente paso»</b> lleva al siguiente. El resto (roles, plano, correlación, adjudicación, registros, análisis estadístico y datos y método) está plegado en <b>Más herramientas</b>. El botón <b>Completo</b>, arriba de la barra, muestra todas las secciones agrupadas.</span></li>
+    <li><span>El panel <b>✦ Asistente</b> (derecha) muestra arriba la <b>siguiente acción recomendada</b>; pulse para ir a ella. <b>«Ver todas las comprobaciones»</b> despliega la lista completa de lo que falta o es incoherente.</span></li>
+    <li><span>Todo se guarda solo en el navegador. Use <b>⬇ Exportar</b> para conservar o compartir la operación (.json) y <b>⬆ Importar</b> para recuperarla.</span></li>
+  </ol>
+  <h3>Cabecera</h3>
+  <table><tr><th>Control</th><th>Para qué sirve</th></tr>
+    <tr><td>Selector de operación</td><td>Cambia entre operaciones guardadas (TRYZUB, MAR AZUL y las suyas).</td></tr>
+    <tr><td>Rol</td><td>Adapta la vista a quien la usa: célula roja, célula azul, árbitro o función de EM (ver página 7).</td></tr>
+    <tr><td>ES / EN</td><td>Idioma de la interfaz.</td></tr>
+    <tr><td>Exportar · Importar</td><td>Copia de la operación en JSON (también admite copias de wargaming_nato v2).</td></tr>
+    <tr><td>Manual · Asistente</td><td>Este manual en PDF · panel de comprobaciones doctrinales.</td></tr>
+  </table>
+  <div class="grid2 mid"><div><img class="shot" src="img/inicio.jpg" alt="Inicio: ¿Qué quiere hacer?"></div>
+  <div class="box gold"><b>Consejo:</b> para empezar un planeamiento propio, pulse <b>Inicio › Partir de una plantilla</b> (o <b>1 Datos de planeamiento › Operación y escenario › ＋ Nueva operación</b>) y elija la plantilla del tipo de operación (página 3). Si ya lo tiene escrito, <b>Partir de sus documentos</b> lo carga con la IA en una operación nueva.</div></div>
+</section>
+
+<section class="page">
+  <h2><span class="n">1</span>Crear la operación y cargar los datos</h2>
+  <div class="grid2">
+    <div><img class="shot" src="img/wizard.jpg" alt="Asistente de nueva operación"><p class="small">＋ Nueva operación: diez plantillas tácticas y la anfibia conjunta.</p></div>
+    <div><img class="shot" src="img/inputs.jpg" alt="Datos de planeamiento"><p class="small">1 Datos de planeamiento, por pestañas.</p></div>
+  </div>
+  <ol class="steps">
+    <li><span><b>Elija la plantilla</b> (ataque deliberado, defensa de zona, defensa móvil, retardo, paso de curso de agua, asalto anfibio, <b>operación anfibia conjunta</b>, zona urbana, asalto aéreo, movimiento para el contacto o en blanco). Prepara fases, sectores, turnos, eventos críticos, criterios, CCIR y supuestos tipo. Lo que pone la plantilla queda marcado como «de plantilla» hasta que lo edite.</span></li>
+    <li><span>Complete las pestañas: <b>Operación y escenario</b> (sectores, fases, medidas de control), <b>Orden superior</b>, <b>Pasos 1–3 y COA propias</b>, <b>Estimaciones</b>, <b>CPG y criterios</b> y <b>COA enemigas (IPOE)</b> con su clasificación MLCOA / MDCOA y su probabilidad.</span></li>
+    <li><span>Si ya tiene el planeamiento escrito, use la IA (página 4) para rellenarlo todo desde el documento.</span></li>
+  </ol>
+  <h3>2 · ORBAT</h3>
+  <img class="shot" src="img/orbat.jpg" alt="ORBAT" style="max-height:72mm">
+  <p>Árbol hasta compañía con simbología APP-6. Para cada unidad indique <b>potencia (%)</b> y <b>tipo de F.E.</b> (Force Ratio Calculator Matrix): es lo que usa el motor. <b>⇪ Pegar ORBAT</b> importa una tabla de Excel/Word/CSV.</p>
+  <p>Cada unidad lleva su <b>componente</b> y su <b>relación de mando</b> con la superior (OPCON, TACON, en refuerzo…); se admiten buques, aeronaves y mandos navales. Si no se sabe el tipo o el escalón, queda <b>«Sin determinar»</b> o <b>«sin escalón»</b> con aviso: la app no supone infantería ni batallón.</p>
+</section>
+
+<section class="page">
+  <h2><span class="n">2</span>Alimentar el planeamiento con IA</h2>
+  <img class="shot" src="img/ai.jpg" alt="Sección IA">
+  <table><tr><th>Función</th><th>Qué hace</th></tr>
+    <tr><td>Importar un documento</td><td>Lee una orden, CONOPS, IPOE o guion (.docx con sus tablas, .pptx, .pdf, .txt o texto pegado) y rellena todos los campos: fases, sectores, COA, ECOA, ORBAT, turnos, registros y supuestos. Una <b>imagen</b> (pizarra, superponible) o un PDF escaneado no se pueden leer: la app avisa y da una <b>petición de transcripción</b> para adjuntar la foto en Claude y pegar aquí el texto.</td></tr>
+    <tr><td>Documento por partes</td><td>Marque <b>«Combinar con lo que ya tiene la operación»</b> para añadir cada parte sin borrar lo anterior. Si quedan elementos de la plantilla junto a los del documento, se ofrece <b>«Retirar lo que queda de la plantilla»</b>: marque qué elementos retirar; los que están en uso salen desmarcados y dicen dónde se usan.</td></tr>
+    <tr><td>Interpretar COA / ECOA</td><td>Convierte el enunciado en el plan por turnos (enfrentamientos, unidades, tareas, sectores, HPT y modificadores). «Interpretar todas en cadena» hace primero las ECOA y luego las COA.</td></tr>
+    <tr><td>Redactar</td><td>Propone una COA o ECOA nueva y el borrador de conclusiones (FACDS, fortalezas, debilidades).</td></tr>
+    <tr><td>Proponer con IA (en cada turno)</td><td>Reacción roja, contrarreacción azul, justificación del árbitro, ramas y aportación de cada función de EM.</td></tr>
+  </table>
+  <div class="grid2"><div><img class="shot" src="img/ia.jpg" alt="Ventana de IA"></div>
+  <div><div class="box"><b>Siempre revisa usted.</b> La propuesta se valida contra el ORBAT, sectores y turnos, muestra los avisos y sólo se aplica lo que marque. El resultado de los combates lo sigue calculando el motor.</div>
+  <div class="box red"><b>Proveedor:</b> en el enlace publicado usa Claude sin clave (pide permiso la primera vez); en local, con su clave de API; el <b>modo manual</b> (copiar el prompt en Claude y pegar la respuesta) funciona siempre. No introduzca información clasificada.</div></div></div>
+</section>
+
+<section class="page">
+  <h2><span class="n">3</span>Preparación y planes por turno</h2>
+  <img class="shot" src="img/prep.jpg" alt="Preparación">
+  <ol class="steps">
+    <li><span><b>3 Preparación</b>: elija COA propia y adversaria, técnica, iniciativa (quién abre el turno), <b>método</b> (eventos críticos, fajas, caja, avenida en profundidad), eventos críticos y DP, forma de registro, posición inicial de las fuerzas, supuestos y CCIR. La barra muestra la disposición en %.</span></li>
+    <li><span><b>4 Planes COA / ECOA</b>: para cada turno, la COA define sus <b>enfrentamientos</b> (unidades y % empeñado, tarea, sector, esfuerzo principal, HPT y modificadores) y la ECOA su <b>despliegue por sector</b>. El motor los empareja en el punto de contacto. Si la COA enemiga reacciona de otra forma frente a cada COA propia, marque <b>«Despliegue propio frente a…»</b> (página 12).</span></li>
+  </ol>
+  <img class="shot" src="img/plans.jpg" alt="Planes COA / ECOA">
+  <div class="box gold">La <b>vista previa del cálculo</b> al pie de Planes muestra FE azul y rojo, ratio, mínimo de la tarea, resultado previsto y bajas antes de confrontar. Las <b>agrupaciones</b> de la organización operativa (página 14) y las tareas <b>fijar, bloquear y contener</b> (página 15) se eligen aquí.</div>
+</section>
+
+<section class="page">
+  <h2><span class="n">4</span>Confrontación turno a turno</h2>
+  <img class="shot" src="img/wargame.jpg" alt="Confrontación">
+  <ol class="steps">
+    <li><span>Elija el <b>turno</b> (las fichas muestran tiempo y resultado) y siga la secuencia <b>pre-acción roja → acción azul → reacción roja → contrarreacción azul → árbitro</b> con «Siguiente paso».</span></li>
+    <li><span><b>Célula azul</b>: acción y contrarreacción. <b>Célula roja</b>: pre-acción y reacción. <b>Célula blanca</b>: el motor muestra cada enfrentamiento (FE, ratio frente al mínimo, bajas y probabilidades Monte Carlo).</span></li>
+    <li><span>El árbitro fija el <b>resultado del turno</b> (o aplica el sugerido), el DP, el CCIR, observaciones y ramas. Puede imponer resultado, bajas o modificadores; el turno siguiente parte del estado adjudicado. Los turnos sin combate que simular se adjudican <b>por efectos</b> (página 13).</span></li>
+    <li><span>Debajo, cada <b>función de EM</b> anota su aportación del turno: pasa a la matriz de sincronización.</span></li>
+  </ol>
+  <div class="grid2">
+    <div><img class="shot" src="img/adj.jpg" alt="Adjudicación"><p class="small">Adjudicación: tirada del motor, tirada enfrentada, d10 y dados.</p></div>
+    <div><p><b>Vistas</b>: «Turno a turno», «Tarjetas» (todos los turnos) y «Hoja» (tabla, exportable a CSV). <b>Correlación de fuerzas</b>: calculadora ST 100-3 que puede cargar un enfrentamiento. <b>Registros</b>: NAI, TAI, HPT, HVT, DP y CCIR con referencias cruzadas.</p></div>
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="n">5</span>Roles y participantes</h2>
+  <img class="shot" src="img/roles.jpg" alt="Roles">
+  <table><tr><th>Rol</th><th>Qué ve</th><th>Qué hace</th></tr>
+    <tr><td>Comandante · Director · Árbitro · Registrador</td><td>Las tres células</td><td>Guía, dirige la sesión, adjudica y registra.</td></tr>
+    <tr><td>Célula azul (S3)</td><td>Azul y árbitro</td><td>Acción y contrarreacción, empleo de la reserva.</td></tr>
+    <tr><td>Célula roja (S2)</td><td>Roja y árbitro</td><td>Juega al adversario: pre-acción y reacción; PIR, NAI, HVT.</td></tr>
+    <tr><td>Funciones de EM (fuegos, ingenieros, S1, S4, S6, S9, información, protección, LEGAD)</td><td>Azul + su panel</td><td>Aportación por turno a la matriz de sincronización.</td></tr>
+  </table>
+  <p>Elija el rol en la cabecera. En <b>Roles y participantes</b> asigne nombres, marque presentes y revise la lista de comprobación de cada rol.</p>
+</section>
+
+<section class="page">
+  <h2><span class="n">6</span>Resultados y productos del Paso 4</h2>
+  <img class="shot" src="img/results.jpg" alt="Resumen y evaluación">
+  <p><b>Resumen y evaluación</b>: indicadores, potencia por turno, observaciones automáticas, registro de la confrontación, <b>matriz de sincronización</b>, puntuación frente a los criterios del comandante, <b>FACDS</b>, conclusiones y lista de productos (COA refinada, DSO, supuestos y CCIR actualizados).</p>
+  <img class="shot" src="img/stats.jpg" alt="Análisis estadístico">
+  <p><b>Análisis estadístico</b>: matriz COA × ECOA con P(éxito), P(todas las DC), potencia final y riesgo FFIR, ponderada por la probabilidad de cada ECOA y con el peor caso (MDCOA). Si una pareja no tiene contacto, la celda dice por qué (la ECOA no tiene despliegue o despliega en otros sectores) y avisa de las fuerzas rojas sin oposición. <b>Datos y método</b> permite calibrar todos los parámetros del motor.</p>
+</section>
+
+<section class="page">
+  <h2><span class="n">7</span>Productos del Paso 4: DSM, matriz y exposición</h2>
+  <h3>Matriz de apoyo a la decisión (DSM)</h3>
+  <img class="shot" src="img/dsm.jpg" alt="Matriz de apoyo a la decisión">
+  <p>En <b>Resumen y evaluación</b>. Une cada DP con la NAI (o las NAI, separadas por comas) que lo dispara, el CCIR que responde, la DC y su ventana, y comprueba sola los fallos típicos: <b>DP sin NAI</b>, <b>NAI que se abre tarde</b> o <b>se cierra antes</b> de la ventana del DP, NAI que no se abre con margen y CCIR vigilado en otra NAI. Botón <b>⬇ CSV</b> para llevarla a una hoja de cálculo.</p>
+  <h3>Matriz de sincronización</h3>
+  <img class="shot" src="img/sync.jpg" alt="Matriz de sincronización">
+  <p><b>✦ Rellenar casillas vacías con lo deducible del plan</b> completa fuegos (HPT, TAI), vigilancia (NAI activas), mando y control (DP abiertos), ingenieros, maniobra y bajas del motor. Lo marca «(auto)» para que el EM lo revise y lo complete; nunca sobrescribe lo escrito. <b>⬇ CSV</b> la exporta.</p>
+</section>
+
+<section class="page">
+  <h2><span class="n">8</span>Exposición al comandante</h2>
+  <img class="shot" src="img/brief.jpg" alt="Exposición al comandante">
+  <ol class="steps">
+    <li><span>Adjudique todos los turnos y complete FACDS, fortalezas, debilidades y conclusión en <b>Resumen y evaluación</b>.</span></li>
+    <li><span>Abra <b>Resultados › Exposición al comandante</b>: COA (o COA refinada), resultado de cada turno frente al motor, robustez frente a todas las COA enemigas (Monte Carlo), riesgos, incidencias de la DSM, ramas y conclusión.</span></li>
+    <li><span><b>Imprimir</b> (o guardar como PDF desde el navegador) o <b>Copiar como texto</b> para pegarlo en una presentación.</span></li>
+  </ol>
+  <div class="box gold"><b>Buenas prácticas que la app vigila:</b> el Asistente avisa de cada turno adjudicado <b>sin reacción roja</b> o sin contrarreacción azul (la confrontación se juega, no sólo se calcula) y la estadística marca como «no valorable» una COA enemiga sin despliegue por turnos.</div>
+</section>
+
+<section class="page">
+  <h2><span class="n">9</span>Cómo calcula el motor y glosario</h2>
+  <ol class="steps">
+    <li><span><b>FE por unidad</b> = FE del tipo (ST 100-3) × cantidad × potencia actual × % empeñado, sumados en el punto de contacto.</span></li>
+    <li><span><b>Ratio efectivo</b> = FE azul ÷ FE rojo × modificadores (terreno, obstáculos, fuegos, sorpresa, moral, ISR/C2/GE).</span></li>
+    <li><span><b>Margen</b> = ratio ÷ ratio mínimo de la tarea → seis resultados, de éxito decisivo a fracaso decisivo.</span></li>
+    <li><span><b>Bajas</b> por la tabla BCTP; romper el contacto a tiempo reduce las propias; las rojas se concentran en el HPT.</span></li>
+    <li><span><b>Monte Carlo</b> (2.000 iteraciones, semilla fija) para probabilidades reproducibles. Lo que no es exacto se muestra «&gt; 99 %» o «&lt; 1 %», nunca «100 %» ni «0 %».</span></li>
+    <li><span><b>Cometidos con condición</b> (fijar, bloquear, contener): el ratio y las bajas se calculan como información, pero el resultado lo decide el árbitro y no entra en P(éxito) (página 15).</span></li>
+  </ol>
+  <table><tr><th>Término</th><th>Significado</th><th>Término</th><th>Significado</th></tr>
+    <tr><td>COA / ECOA</td><td>Línea de acción propia / enemiga</td><td>MLCOA / MDCOA</td><td>Más probable / más peligrosa</td></tr>
+    <tr><td>DP</td><td>Punto de decisión</td><td>CCIR (PIR, FFIR, EEFI)</td><td>Necesidades críticas de información</td></tr>
+    <tr><td>NAI / TAI</td><td>Área de interés / de objetivos</td><td>HPT / HVT</td><td>Objetivo de alta rentabilidad / alto valor</td></tr>
+    <tr><td>F.E.</td><td>Equivalente de fuerza</td><td>FFIR-1</td><td>Umbral de potencia propia</td></tr>
+    <tr><td>FACDS</td><td>Factible, aceptable, completa, distinguible, adecuada</td><td>DC</td><td>Condición decisiva</td></tr>
+    <tr><td>F.E. supuesto</td><td>F.E. personalizado, sin validar por el Departamento</td><td>SEG / A DISP</td><td>Segregada de… / a disposición</td></tr>
+  </table>
+  <div class="box"><b>Atajos útiles:</b> «Duplicar COA con su plan» para crear variantes; «Copiar del turno anterior» en Planes; «Sugerir» en las células usa las reacciones previstas en los eventos críticos.</div>
+  <p class="small">TACTICAL PLANNING WARGAME ENGINE v0.3.9 · Departamento de Guerra Anfibia · EIMGAF · Uso didáctico.</p>
+</section>
+
+<section class="page">
+  <h2><span class="n">10</span>Despliegue enemigo por pareja COA × ECOA</h2>
+  <p>Por defecto, cada COA enemiga tiene <b>un despliegue general</b> que vale frente a todas las COA propias. Si el enemigo reacciona de otra forma frente a una COA concreta (por ejemplo, desplaza su reserva hacia la playa donde desembarca el esfuerzo principal), en <b>4 Planes COA / ECOA</b> seleccione la pareja y marque <b>«Despliegue propio frente a {COA}»</b>.</p>
+  <img class="shot" src="img/pareja.jpg" alt="Despliegue propio de la pareja">
+  <ol class="steps">
+    <li><span>El despliegue de la pareja se crea copiando el general; cámbielo turno a turno. Las demás parejas siguen con el general.</span></li>
+    <li><span>Desmarque la casilla para volver al general. <b>✦ Interpretar con IA</b> con la pareja seleccionada escribe en el despliegue de esa pareja.</span></li>
+  </ol>
+  <img class="shot" src="img/matriz.jpg" alt="Matriz COA × COA enemiga con avisos">
+  <p class="small">La matriz avisa cuando una pareja deja fuerzas rojas sin oposición en algún sector (datos ficticios).</p>
+</section>
+
+<section class="page">
+  <h2><span class="n">11</span>Plano (beta) y adjudicación por efectos</h2>
+  <img class="shot" src="img/plano.jpg" alt="Plano con la bandeja sin situar">
+  <p><b>Plano (beta)</b>: esquema que la app deduce de los sectores, las medidas de control y los planes. Lo que no tiene localización <b>no se adivina</b>: queda en la bandeja <b>«SIN SITUAR»</b>. Arrastre medidas y NAI para situarlas o corregirlas; la posición se guarda en la operación (<b>Restablecer posiciones</b> la deshace). Un DP se dibuja junto a la primera de sus NAI que esté situada.</p>
+  <div class="grid2">
+    <div><img class="shot" src="img/efectos.jpg" alt="Adjudicación por efectos"></div>
+    <div><p><b>Adjudicación por efectos</b>: en los turnos de conformación o sin enfrentamientos (casilla «Encadena» desmarcada), el árbitro valora cada condición o precondición (control del mar, superioridad aérea local, amenaza costera neutralizada u otra) como <b>logrado, parcial o no logrado</b>.</p>
+      <div class="box gold">Todas logradas → éxito; alguna no lograda → fracaso; en otro caso, éxito parcial. La app lo propone como «Sugerido por los efectos»; el árbitro lo aplica o lo cambia. No modifica la estadística ni las bajas.</div></div>
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="n">12</span>Organización operativa y relaciones de apoyo</h2>
+  <div class="grid2">
+    <div><img class="shot fit" style="max-height:104mm" src="img/org.jpg" alt="Organización operativa de una LA"></div>
+    <div>
+      <p><b>Organización operativa por LA.</b> Cada COA propia puede tener la suya, en <b>1 Datos de planeamiento › Pasos 1–3 y COA propias › Organización operativa</b>. Vale para toda la LA; no cambia por fase.</p>
+      <ol class="steps">
+        <li><span><b>＋ Agrupación</b>: póngale nombre y cometido (esfuerzo principal, secundario, reserva, apoyo o seguridad).</span></li>
+        <li><span><b>＋ Unidad</b>: elija unidades del ORBAT con su %. Una misma unidad puede repartirse entre agrupaciones (en el ejemplo, la compañía de carros al 50 %).</span></li>
+        <li><span>En <b>4 Planes COA / ECOA</b> la agrupación aparece como <b>▣ Nombre · cometido</b> y se empeña como una sola unidad. El motor la descompone en sus partes: el cálculo es el mismo que empeñando las unidades una a una. En la confrontación se lee «Agrupación Norte (Batallón 1, Cía. de carros 50 %)».</span></li>
+      </ol>
+      <p class="small">La IA la lee de los documentos (agrupaciones, cometido y unidades). La exposición incluye su tabla.</p>
+    </div>
+  </div>
+  <div class="box gold">Si una unidad suma <b>más del 100 %</b> entre las agrupaciones de la LA, la app lo avisa y marca «revise los %». La <b>reserva no empeñada</b> no entra en la estadística.</div>
+  <h3>Mando apoyado y mandos que apoyan, por fase</h3>
+  <div class="grid2 mid">
+    <div><img class="shot fit" src="img/apoyo.jpg" alt="Mando apoyado y mandos que apoyan en las fases"></div>
+    <div>
+      <p>En <b>1 Datos de planeamiento › Operación y escenario › Fases de la operación</b>, bajo cada fase: <b>mando apoyado</b> (uno) y <b>mandos que apoyan</b> (los que haga falta, con «＋ añadir…»).</p>
+      <p>Es <b>información para el Estado Mayor</b>: no cambia el cálculo y la app no genera avisos sobre ella. La exposición incluye la tabla «Relaciones de apoyo por fase».</p>
+    </div>
+  </div>
+  <img class="shot fit" style="max-height:34mm" src="img/apoyo-turno.jpg" alt="Cabecera del turno con la relación de apoyo">
+  <div class="box small"><b>Vincular el turno a su fase.</b> La cabecera del turno muestra la fase y su relación de apoyo. La fase se toma, por este orden: <b>①</b> la elegida <b>a mano en el turno</b> (selector en la cabecera, como en la captura); <b>②</b> la del <b>evento crítico</b> del turno (<b>3 Preparación › Eventos críticos › Fase</b>); <b>③</b> la que más coincide <b>en tiempo</b>, sólo si los dos extremos de la fase son horas (H+12, D-1…). Una fase definida por acontecimientos («Recepción de la orden → D») o un empate no se deducen: el turno queda «fase sin vincular»; elíjala a mano.</div>
+</section>
+
+<section class="page">
+  <h2><span class="n">13</span>Fijar, bloquear y contener</h2>
+  <p>Fijar, bloquear y contener son <b>cometidos con condición</b>: se cumplen si el enemigo no puede hacer algo en un lugar y un tiempo, no por ganar un combate. Por eso son tareas propias, separadas de la defensa precipitada y de la preparada.</p>
+  <div class="grid2">
+    <div><img class="shot fit" src="img/org-plan.jpg" alt="Enfrentamiento de fijar en Planes, con su condición"><p class="small">En Planes: tarea «Fijar», condición y agrupación empeñada (▣).</p></div>
+    <div><img class="shot fit" src="img/fijar.jpg" alt="Valoración del árbitro en la confrontación"><p class="small">En la confrontación: el árbitro valora el cometido.</p></div>
+  </div>
+  <ol class="steps">
+    <li><span>En <b>4 Planes COA / ECOA</b>, elija la tarea <b>Fijar</b>, <b>Bloquear</b> o <b>Contener</b>. Aparecen cuatro campos: <b>condición</b> (qué no debe poder hacer el enemigo), <b>entidad enemiga</b> (cualquier unidad roja, también la superior aunque el F.E. esté en sus subordinadas), <b>lugar</b> y <b>ventana o duración</b>.</span></li>
+    <li><span>En la <b>confrontación</b>, el árbitro elige en «Cometido cumplido»: <b>cumplido</b> (éxito), <b>en parte</b> (éxito parcial) o <b>no cumplido</b> (fracaso). Mientras no lo valore, el enfrentamiento queda <b>pendiente</b> y no cuenta para el resultado sugerido del turno.</span></li>
+    <li><span>El <b>ratio y las bajas</b> se siguen calculando y se muestran en gris, como información (sin barra de probabilidades); las bajas desgastan a la unidad en los turnos siguientes.</span></li>
+  </ol>
+  <div class="box red"><b>Fuera de P(éxito).</b> Estos cometidos no entran en la probabilidad de éxito ni en «todas las DC»: un fijar de 1:2 frente a un batallón no hunde la estadística de la COA. La matriz y la exposición lo dicen: «sin contar 2 cometidos con condición: 1 cumplido, 1 pendiente». Si <b>todo el esfuerzo principal</b> de la COA son cometidos con condición, P(éxito) muestra <b>«—»</b>: decide la valoración del árbitro. El <b>color de la celda</b> no cambia el porcentaje, pero lo matiza: pasa a ámbar si un cometido con condición del esfuerzo principal está pendiente o «en parte», y a rojo si está «no cumplido». La leyenda de la matriz lo recuerda, y al pasar el ratón la celda lo explica cuando es el cometido lo que ha cambiado el color. La exposición lista cada cometido con su valoración. «Canalizar» no está incluido.</div>
+  <p class="small">Las operaciones anteriores que usaban «defensa precipitada» para fijar no se convierten solas: cambie la tarea en Planes. La IA ya interpreta fijar, bloquear y contener con su condición.</p>
+</section>
+
+<section class="page">
+  <h2><span class="n">14</span>F.E. supuestos, analogías y unidades segregadas</h2>
+  <p>Un <b>F.E. personalizado</b> («Custom F.E.») es un <b>supuesto</b> del planeador: no sale de la tabla ST 100-3 y la tabla de analogías de las FAS está pendiente de validación por el Departamento. Un F.E. por <b>analogía</b> es el de una unidad propia que toma un tipo de la tabla: por ejemplo, un batallón de desembarco como «Infantry Bn (Light)», 0,48. También está pendiente de validación. La app marca los dos en todos los sitios donde influyen, el supuesto en ámbar y la analogía en azul; <b>no cambia ningún valor</b>.</p>
+  <img class="shot fit" style="max-height:82mm" src="img/supuesto.jpg" alt="ORBAT con F.E. supuestos, analogías y unidades segregadas">
+  <div class="grid2 mid">
+    <div><img class="shot fit s80" src="img/supuesto-ed.jpg" alt="Editor de unidad con F.E. supuesto"></div>
+    <div><table><tr><th>Dónde</th><th>Cómo se ve</th></tr>
+      <tr><td>ORBAT</td><td>«0.45 FE · supuesto» y «0.48 FE · analogía»; el editor lo explica.</td></tr>
+      <tr><td>Planes y listas</td><td>«[0.45 FE · supuesto]» o «[0.48 FE · analogía]» junto al nombre.</td></tr>
+      <tr><td>Confrontación</td><td>«⚠ Incluye F.E. supuestos» y «F.E. por analogía», con las unidades.</td></tr>
+      <tr><td>Estadística</td><td>Aviso con el número de supuestos y nota con el de analogías.</td></tr>
+      <tr><td>Exposición</td><td>Listas de F.E. supuestos y por analogía (con el tipo de la tabla), en pantalla y en el texto copiado.</td></tr>
+    </table></div>
+  </div>
+  <div class="box gold"><b>Unidades segregadas.</b> En «Relación con la superior», <b>Segregada (de…)</b> es una relación propia, distinta de agregada. Pide la <b>unidad de origen</b> y la <b>unidad de destino</b>; el árbol la muestra como «SEG de …» o «SEG → …» (en el ejemplo, la sección de zapadores, segregada a la Agrupación Norte). Si un documento dice «segregada» y no se lee ni el origen ni el destino, la app lo avisa. También está <b>A disposición</b> (A DISP). La IA y la importación reconocen «segregada de …», «segregada a …», las dos juntas («segregada del Bn Y al Grupo Z») y «a disposición».</div>
+</section>
+
+</body>
+</html>
